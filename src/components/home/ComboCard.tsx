@@ -89,7 +89,7 @@ export function ComboCard({ bundle, vendorName, layout }: ComboCardProps) {
             {isBox ? (
               <p className="text-xs text-muted-foreground">Sum of the items above at today’s prices</p>
             ) : (
-              <PriceDisplay price={bundle.price} discountedPrice={bundle.discounted_price} className="text-xl" />
+              <PriceDisplay taxNote price={bundle.price} discountedPrice={bundle.discounted_price} className="text-xl" />
             )}
             <StockBadge status={bundle.stock_status} available={bundle.available_stock} />
           </div>

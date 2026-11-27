@@ -148,6 +148,10 @@ export function ReviewStep({ catalog }: { catalog: Product[] }) {
         // The order may have been placed: trying again with the same key can't place it twice.
         return stop({ error: "We couldn’t confirm your order because the connection dropped. Try again: you won’t be charged or sent the order twice." });
       }
+      if (e instanceof ApiError && e.code === "profile_incomplete") {
+        // Orders need a full name and both a verified mobile number and email (My Profile adds them).
+        return stop({ error: `${e.message} Go to My Profile (/account/profile) to add it, then place your order.` });
+      }
       if (e instanceof ApiError && e.code === "session_expired") return stop({ error: "Your session has ended. Please sign in again." });
       if (e instanceof ApiError && e.code === "address_not_found") return stop({ error: "That address wasn’t found. Choose another delivery address." });
       return stop({ error: "Your order couldn’t be placed right now. Please try again." });

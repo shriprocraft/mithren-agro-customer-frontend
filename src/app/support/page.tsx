@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LifeBuoy, Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supportEmail, supportMailto, supportWhatsApp, supportWhatsAppLink } from "@/config/support";
+import { getSiteContent } from "@/services/site-content";
 import { BackToAccountLink } from "@/components/account/BackToAccountLink";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Container } from "@/components/layout/Container";
@@ -49,7 +50,13 @@ const groups: { title: string; faqs: Faq[] }[] = [
   },
 ];
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  // Published FAQs and contact details (Super Admin: Content and Settings) replace the built-in ones.
+  const site = await getSiteContent();
+  const faqGroups = site?.faqs.length
+    ? [{ title: "Frequently asked questions", faqs: site.faqs.map((f): Faq => ({ q: f.question, a: f.answer })) }]
+    : groups;
+  const email = site?.support.support_email || supportEmail;
   return (
     <main id="main-content" className="flex-1">
       <Container className="max-w-4xl pt-4 pb-10 sm:pt-6 lg:pt-8">
@@ -59,7 +66,7 @@ export default function SupportPage() {
         <p className="mt-2 text-muted-foreground">Answers about orders, tracking, addresses and your account.</p>
 
         <div id="faqs" className="mt-8 scroll-mt-6 space-y-8 lg:scroll-mt-36">
-          {groups.map((group) => (
+          {faqGroups.map((group) => (
             <section key={group.title} aria-labelledby={`faq-${group.title}`}>
               <h2 id={`faq-${group.title}`} className="font-heading text-lg font-semibold">{group.title}</h2>
               <div className="mt-3"><FaqList faqs={group.faqs} /></div>
@@ -75,11 +82,11 @@ export default function SupportPage() {
               </p>
               <p className="mt-3 text-sm">
                 <span className="text-muted-foreground">Email: </span>
-                <a href={supportMailto} className="font-medium break-all text-primary underline-offset-4 hover:underline">{supportEmail}</a>
+                <a href={email === supportEmail ? supportMailto : `mailto:${email}`} className="font-medium break-all text-primary underline-offset-4 hover:underline">{email}</a>
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button asChild>
-                  <a href={supportMailto}><Mail aria-hidden="true" />Email support</a>
+                  <a href={email === supportEmail ? supportMailto : `mailto:${email}`}><Mail aria-hidden="true" />Email support</a>
                 </Button>
                 {supportWhatsApp && (
                   <Button asChild variant="outline">

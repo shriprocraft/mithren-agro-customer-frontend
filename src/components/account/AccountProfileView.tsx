@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CircleCheck, Pencil } from "lucide-react";
 import { AccountPageHeader } from "@/components/account/AccountPageHeader";
+import { AddContact } from "@/components/account/AddContact";
 import { TextField } from "@/components/account/TextField";
 import { LoadingState } from "@/components/checkout/PageState";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export function AccountProfileView({ service = accountProfileService }: { servic
     <div className="space-y-6">
       <AccountPageHeader
         title="My Profile"
-        description="Your account details. Your mobile number is the verified contact you sign in with; email and mobile can’t be changed here."
+        description="Your account details. Add both your mobile number and your email: either one then signs you in to this same account, and both are needed to place an order."
         action={editing === null && <Button variant="outline" onClick={() => { setEditing(profile.full_name ?? ""); setStatus({ kind: "idle" }); }}><Pencil aria-hidden="true" />Edit name</Button>}
       />
       {status.kind === "saved" && (
@@ -102,6 +103,22 @@ export function AccountProfileView({ service = accountProfileService }: { servic
             <div><dt className="text-muted-foreground">Mobile number</dt><dd className="mt-0.5 font-medium">{profile.phone ?? "Not added"}</dd></div>
             <div><dt className="text-muted-foreground">Account type</dt><dd className="mt-0.5 font-medium">Customer account</dd></div>
           </dl>
+          {(!profile.phone || !profile.email) && (
+            <div className="mt-5 grid gap-4 border-t border-border pt-5">
+              <p className="text-sm text-muted-foreground">
+                Add your {!profile.phone ? "mobile number" : "email"} to place orders and to sign in either way. We’ll send a one-time code to check it.
+              </p>
+              <AddContact
+                channel={!profile.phone ? "phone" : "email"}
+                service={service}
+                onLinked={(updated, merged) => {
+                  setLoad({ kind: "ready", profile: updated });
+                  setStatus({ kind: "saved" });
+                  announce(merged ? "Added. Your other account was combined into this one." : "Added to your account.");
+                }}
+              />
+            </div>
+          )}
         </section>
       )}
     </div>

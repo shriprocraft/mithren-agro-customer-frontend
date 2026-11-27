@@ -1,3 +1,4 @@
+import { readPincode } from "@/lib/pincode";
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { createApiClient, type ApiClient } from "@/lib/api-client";
 import type { MarketplaceCriteria, SortOption } from "@/lib/marketplace";
@@ -13,6 +14,9 @@ const SORTS: Record<SortOption, string> = { relevance: "relevance", "price-asc":
 /** The API query for marketplace criteria. Prices: whole rupees in the URL, paise in the API. */
 export function searchQuery(criteria: MarketplaceCriteria): Record<string, string> {
   const query: Record<string, string> = { include_bundles: "true", sort: SORTS[criteria.sort] };
+  // The browser's delivery pincode: fruits and vegetables only from sellers delivering there.
+  const pincode = readPincode();
+  if (pincode) query.pincode = pincode;
   if (criteria.query) query.q = criteria.query;
   if (criteria.categories.length) query.category = criteria.categories.join(",");
   if (criteria.minPrice != null) query.min_price = String(criteria.minPrice * 100);

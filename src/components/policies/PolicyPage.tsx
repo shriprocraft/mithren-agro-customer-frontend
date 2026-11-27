@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { FileWarning } from "lucide-react";
+import { paragraphs, type SitePage } from "@/services/site-content";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Container } from "@/components/layout/Container";
 import { policyLinks } from "@/components/policies/policy-links";
@@ -16,6 +17,8 @@ export interface PolicySection {
 }
 
 interface PolicyPageProps {
+  /** The version published in the Super Admin Portal, which replaces the built-in text. */
+  managed?: SitePage | null;
   href: (typeof policyLinks)[number]["href"];
   title: string;
   summary: ReactNode;
@@ -45,8 +48,10 @@ export function PolicyLink({ href, children }: { href: string; children: ReactNo
 
 // Shared layout for the five policy pages: title, draft notice, a contents list (sticky beside the
 // text from lg), numbered sections and links to the other policies. Body text is set for reading:
-// 65–75 characters a line, 1.7 line height.
-export function PolicyPage({ href, title, summary, sections }: PolicyPageProps) {
+// 65–75 characters a line, 1.7 line height. A version the Super Admin published (Content → Site pages,
+// at this page's address) replaces the built-in text; until then the built-in draft is shown.
+export function PolicyPage({ href, title, summary, sections, managed }: PolicyPageProps) {
+  if (managed) return <ManagedPolicy href={href} page={managed} />;
   return (
     <main id="main-content" className="flex-1">
       <Container className="pt-4 pb-12 sm:pt-6 lg:pt-8">
@@ -108,6 +113,38 @@ export function PolicyPage({ href, title, summary, sections }: PolicyPageProps) 
             </nav>
           </div>
         </div>
+      </Container>
+    </main>
+  );
+}
+
+
+function ManagedPolicy({ href, page }: { href: string; page: { title: string; body: string; updated_at: string } }) {
+  return (
+    <main id="main-content" className="flex-1">
+      <Container className="pt-4 pb-12 sm:pt-6 lg:pt-8">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: page.title }]} />
+        <header className="mt-3 max-w-3xl">
+          <Heading as="h1" variant="h1" className="text-[1.75rem] sm:text-4xl">{page.title}</Heading>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Last updated: {new Date(page.updated_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+          </p>
+        </header>
+        <div className="mt-8 max-w-3xl space-y-3 text-[0.9375rem] leading-[1.7] whitespace-pre-line text-foreground/85">
+          {paragraphs(page.body).map((text, i) => <p key={i}>{text}</p>)}
+        </div>
+        <nav aria-labelledby="related-title" className="mt-10 max-w-3xl rounded-3xl bg-soft p-5 ring-1 ring-border sm:p-6">
+          <h2 id="related-title" className="font-heading text-base font-semibold">Other policies</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {policyLinks.filter((link) => link.href !== href).map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary/40 hover:text-primary">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </Container>
     </main>
   );

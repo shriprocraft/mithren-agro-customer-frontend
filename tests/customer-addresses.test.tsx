@@ -192,7 +192,7 @@ describe("account profile view", () => {
   it("shows the verified contacts read-only and saves only the name", async () => {
     const service = {
       get: vi.fn(async () => profile),
-      updateName: vi.fn(async (name: string) => ({ ...profile, full_name: name.trim() })),
+      requestContact: vi.fn(), verifyContact: vi.fn(), updateName: vi.fn(async (name: string) => ({ ...profile, full_name: name.trim() })),
     } satisfies ProfileService;
     render(<AnnouncerProvider><AccountProfileView service={service} /></AnnouncerProvider>);
 
@@ -209,7 +209,7 @@ describe("account profile view", () => {
   });
 
   it("refuses a one-letter name without calling the API", async () => {
-    const service = { get: vi.fn(async () => profile), updateName: vi.fn() } satisfies ProfileService;
+    const service = { get: vi.fn(async () => profile), requestContact: vi.fn(), verifyContact: vi.fn(), updateName: vi.fn() } satisfies ProfileService;
     render(<AnnouncerProvider><AccountProfileView service={service} /></AnnouncerProvider>);
 
     fireEvent.click(await screen.findByRole("button", { name: /edit name/i }));

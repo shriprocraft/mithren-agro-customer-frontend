@@ -5,6 +5,7 @@ import { MotionConfig } from "framer-motion";
 import { AddressBookProvider } from "@/context/AddressBookContext";
 import { AnnouncerProvider } from "@/context/AnnouncerContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { DeliveryPincodeProvider } from "@/context/DeliveryPincodeContext";
 import { CartProvider } from "@/context/CartContext";
 import { CheckoutProvider } from "@/context/CheckoutContext";
 import { OrdersProvider } from "@/context/OrdersContext";
@@ -40,7 +41,9 @@ export function AppProviders({
               <WishlistProvider {...(wishlistService !== undefined && { service: wishlistService })}>
                 <AddressBookProvider>
                   <CheckoutProvider>
-                    <OrdersProvider {...(ordersService !== undefined && { service: ordersService })}>{children}</OrdersProvider>
+                    <OrdersProvider {...(ordersService !== undefined && { service: ordersService })}>
+                      <DeliveryPincodeProvider>{children}</DeliveryPincodeProvider>
+                    </OrdersProvider>
                   </CheckoutProvider>
                 </AddressBookProvider>
               </WishlistProvider>

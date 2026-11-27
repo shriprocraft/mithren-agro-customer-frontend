@@ -21,7 +21,7 @@ import type { Product } from "@/types/catalog";
 // can't be chosen. "Buy now" checks out just this option at the chosen quantity and leaves the cart as
 // it is; it is the logo-gold action and shows a spinner until checkout has opened. The two buttons
 // share one row at every width, so both stay on the first screen on phones.
-export function PurchasePanel({ product, seller }: { product: Product; seller?: string }) {
+export function PurchasePanel({ product, seller, pincode }: { product: Product; seller?: string; pincode?: string | null }) {
   const router = useRouter();
   const { start } = useCheckout();
   const [variantId, setVariantId] = useState(() => defaultVariant(product)?.id);
@@ -40,10 +40,23 @@ export function PurchasePanel({ product, seller }: { product: Product; seller?: 
     startOpening(() => router.push("/checkout/address"));
   };
 
+  // Fruits and vegetables whose seller doesn't deliver to the visitor's pincode can't be bought.
+  if (product.deliverable === false) {
+    return (
+      <div role="alert" className="mt-6 rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+        <p className="font-semibold text-destructive">Not deliverable to pincode {pincode ?? "you chose"}</p>
+        <p className="mt-1 text-muted-foreground">
+          This seller doesn&apos;t deliver fruits and vegetables to your pincode. Change your pincode in the header, or browse
+          what&apos;s available near you.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <PriceDisplay price={selection.price} discountedPrice={selection.discounted_price} className="text-[1.75rem]" />
+        <PriceDisplay taxNote price={selection.price} discountedPrice={selection.discounted_price} className="text-[1.75rem]" />
         <span className="text-sm text-muted-foreground">per {selection.description}</span>
         {saving > 0 && (
           <span className="rounded-full bg-highlight/60 px-2.5 py-0.5 text-xs font-semibold text-foreground">You save {formatPrice(saving)}</span>

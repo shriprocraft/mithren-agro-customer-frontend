@@ -196,14 +196,15 @@ describe("marketplace search through the API", () => {
   const product = (id: string) => ({ id, name: id }) as Product;
 
   it("maps every criterion to the API query (prices in paise)", () => {
-    expect(searchQuery(emptyCriteria)).toEqual({ include_bundles: "true", sort: "relevance" });
+    // The browser's delivery pincode (600002 in tests) limits fruits and vegetables to sellers delivering there.
+    expect(searchQuery(emptyCriteria)).toEqual({ include_bundles: "true", sort: "relevance", pincode: "600002" });
     expect(
       searchQuery(criteria({
         query: "dal", categories: ["fruits", "vegetables"], minPrice: 10, maxPrice: 250, availability: ["in_stock"], sellers: ["v1", "v2"],
         units: ["1 kg"], seasonal: true, onSale: true, sort: "price-desc",
       })),
     ).toEqual({
-      include_bundles: "true", sort: "price_desc", q: "dal", category: "fruits,vegetables", min_price: "1000", max_price: "25000",
+      include_bundles: "true", sort: "price_desc", pincode: "600002", q: "dal", category: "fruits,vegetables", min_price: "1000", max_price: "25000",
       stock: "in_stock", vendor: "v1,v2", unit: "1 kg", seasonal: "true", on_sale: "true",
     });
   });

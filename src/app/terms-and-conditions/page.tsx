@@ -1,3 +1,4 @@
+import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
 import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { policyConfig, policyPlaceholders } from "@/config/policies";
@@ -191,9 +192,11 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const managed = await getSitePage("terms-and-conditions");
   return (
     <PolicyPage
+      managed={managed}
       href="/terms-and-conditions"
       title="Terms and Conditions"
       summary={<p>The terms for using the Mithren Agro website and buying products through it, and how they fit with our other policies.</p>}

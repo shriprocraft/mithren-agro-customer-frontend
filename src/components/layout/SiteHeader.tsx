@@ -2,7 +2,7 @@ import { AccountMenu } from "@/components/layout/AccountMenu";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { CartMenu } from "@/components/layout/CartMenu";
 import { Container } from "@/components/layout/Container";
-import { DeliveryLocationSelector } from "@/components/layout/DeliveryLocationSelector";
+import { DeliveryPincodeButton } from "@/context/DeliveryPincodeContext";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { WishlistMenu } from "@/components/layout/WishlistMenu";
 import type { Product } from "@/types/catalog";
@@ -44,7 +44,7 @@ export function SiteHeader({ catalog }: SiteHeaderProps) {
               <AccountMenu />
             </div>
           </div>
-          <DeliveryLocationSelector className="w-full" />
+          <DeliveryPincodeButton className="w-full" />
         </div>
         <HeaderSearch className="col-span-2 w-full lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[36rem] lg:justify-self-center xl:h-12 [body:has(#home-search)_&]:hidden" />
       </Container>

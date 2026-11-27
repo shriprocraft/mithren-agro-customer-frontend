@@ -259,7 +259,7 @@ describe("policy pages", () => {
     ["return-policy", "Return Policy", /10-day return option applies only to eligible women’s apparel/],
   ])("%s renders with the draft notice and its key rule", async (route, title, rule) => {
     const { default: Page } = await import(`@/app/${route}/page`);
-    render(<Page />);
+    render(await Page());
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByText("Draft for legal review.")).toBeInTheDocument();
     expect(document.body.textContent).toMatch(rule);
@@ -268,7 +268,7 @@ describe("policy pages", () => {
 
   it("the return policy keeps produce and groceries out of the return window but open to problem reports", async () => {
     const { default: Page } = await import("@/app/return-policy/page");
-    render(<Page />);
+    render(await Page());
     expect(document.body.textContent).toMatch(/does not apply to fruits, vegetables, groceries/);
     expect(document.body.textContent).toMatch(/report an incorrect, damaged, defective, missing or materially misdescribed product/);
   });

@@ -9,7 +9,7 @@ export interface QuoteItemInput {
   quantity: number;
 }
 
-export type QuoteLineIssue = "out_of_stock" | "insufficient_stock" | "above_max_quantity" | "below_min_quantity";
+export type QuoteLineIssue = "out_of_stock" | "insufficient_stock" | "above_max_quantity" | "below_min_quantity" | "not_deliverable";
 export type QuoteBlockerCode = "empty" | "unavailable_items" | "out_of_stock" | "insufficient_stock" | "quantity_limits";
 
 export interface QuoteLine {

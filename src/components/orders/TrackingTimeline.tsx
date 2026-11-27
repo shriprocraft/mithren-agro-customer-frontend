@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BadgeCheck, Check, ClipboardCheck, House, Package, PackageOpen, Truck, XCircle, type LucideIcon } from "lucide-react";
 import { formatOrderTime } from "@/components/orders/OrderDetails";
 import { SplitNotice } from "@/components/orders/SellerParts";
@@ -25,6 +26,25 @@ const icons: Record<(typeof orderStatuses)[number], LucideIcon> = {
  * ringed and labelled "Current", pending stages are outlined and muted. The connecting line is green
  * up to the current stage. Vertical on phones, horizontal from md up. State is also given as text.
  */
+const COURIER_STAGES = ["order_placed", "order_confirmed", "ready_for_dispatch"] as const;
+const COURIER_LABELS = { order_placed: "Order Placed", order_confirmed: "Accepted", ready_for_dispatch: "Packed" } as const;
+
+/** Shown on orders with items shipped by courier rather than delivered by Mithren Agro. */
+export function CourierNotice({ mixed = false }: { mixed?: boolean }) {
+  return (
+    <div role="note" className="mb-5 flex gap-3 rounded-2xl border border-primary/30 bg-secondary p-4 text-sm text-secondary-foreground">
+      <Truck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+      <p>
+        <span className="font-semibold">
+          {mixed ? "Items other than fruits and vegetables will be delivered within 7 working days." : "Your order will be delivered within 7 working days."}
+        </span>{" "}
+        If not received within 7 working days, please contact our Support Team.{" "}
+        <Link href="/support#contact" className="font-semibold text-primary underline underline-offset-4">Contact Support</Link>
+      </p>
+    </div>
+  );
+}
+
 export function TrackingTimeline({ order }: { order: Order }) {
   const reachedAt = Object.fromEntries(order.history.map((event) => [event.status, event.at]));
   if (order.status === "cancelled") {
@@ -40,17 +60,24 @@ export function TrackingTimeline({ order }: { order: Order }) {
       </p>
     );
   }
-  const currentIndex = orderStatuses.indexOf(order.status);
+  // Courier orders (no fruits or vegetables) show only placed, accepted and packed: the courier delivers them.
+  const courier = order.fulfilment === "courier";
+  const stages: readonly (typeof orderStatuses)[number][] = courier ? COURIER_STAGES : orderStatuses;
+  const labels: Record<string, string> = courier ? { ...orderStatusLabels, ...COURIER_LABELS } : orderStatusLabels;
+  const position = stages.indexOf(order.status as (typeof orderStatuses)[number]);
+  // A courier order past "packed" (shipped) still shows packed: the courier delivers it.
+  const currentIndex = courier && position === -1 ? stages.length - 1 : position;
 
   return (
     <>
     {/* Split orders: a seller rejecting its part is said here, not hidden behind the stages. */}
     <SplitNotice order={order} />
-    <ol aria-label="Order progress" className="grid gap-0 md:grid-cols-6">
-      {orderStatuses.map((status, index) => {
+    {(order.fulfilment === "courier" || order.fulfilment === "mixed") && <CourierNotice mixed={order.fulfilment === "mixed"} />}
+    <ol aria-label="Order progress" className={cn("grid gap-0", courier ? "md:grid-cols-3" : "md:grid-cols-6")}>
+      {stages.map((status, index) => {
         const state = index < currentIndex ? "completed" : index === currentIndex ? "current" : "pending";
         const Icon = state === "completed" ? Check : icons[status];
-        const isLast = index === orderStatuses.length - 1;
+        const isLast = index === stages.length - 1;
         return (
           <li key={status} aria-current={state === "current" ? "step" : undefined} className="relative flex gap-4 pb-8 md:flex-col md:items-center md:gap-3 md:pb-0 md:text-center">
             {/* Connector to the next stage: vertical on phones, horizontal from md. */}
@@ -75,7 +102,7 @@ export function TrackingTimeline({ order }: { order: Order }) {
             </span>
             <div className="min-w-0 pt-1 md:px-1 md:pt-0">
               <p className={cn("font-medium", state === "pending" && "text-muted-foreground")}>
-                {orderStatusLabels[status]}
+                {labels[status]}
                 {state === "current" && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground md:mt-1 md:ml-0 md:block md:w-fit md:mx-auto">Current</span>}
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground">

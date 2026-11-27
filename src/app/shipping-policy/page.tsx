@@ -1,3 +1,4 @@
+import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
 import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { orderStatusLabels } from "@/lib/orders";
@@ -92,9 +93,11 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function ShippingPolicyPage() {
+export default async function ShippingPolicyPage() {
+  const managed = await getSitePage("shipping-policy");
   return (
     <PolicyPage
+      managed={managed}
       href="/shipping-policy"
       title="Shipping Policy"
       summary={<p>Where we deliver, how orders are processed and delivered, and what happens if a delivery is delayed, fails or arrives with a problem.</p>}

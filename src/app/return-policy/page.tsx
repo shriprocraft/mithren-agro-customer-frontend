@@ -1,3 +1,4 @@
+import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
 import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { policyConfig } from "@/config/policies";
@@ -92,9 +93,11 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function ReturnPolicyPage() {
+export default async function ReturnPolicyPage() {
+  const managed = await getSitePage("return-policy");
   return (
     <PolicyPage
+      managed={managed}
       href="/return-policy"
       title="Return Policy"
       summary={<p>Eligible {eligibleCategoryLabel} can be returned within {windowDays} days of delivery. Other categories have no routine return, but problems with any product are always reviewed.</p>}

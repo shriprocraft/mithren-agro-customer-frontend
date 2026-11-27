@@ -94,6 +94,10 @@ export interface Product {
    * (lib/bundles.ts), so the advertised price, the cart line and checkout always agree.
    */
   bundle_items?: BundleItem[];
+  /** Fruits, vegetables (and combo boxes of them): delivered locally, only where the seller delivers. */
+  local_delivery?: boolean;
+  /** Only when the catalogue was read with a pincode: whether this item can be delivered there. */
+  deliverable?: boolean;
   /** Short merchandising label on combo cards, e.g. "Family size". Never a discount claim. */
   badge?: string;
   /**

@@ -127,6 +127,11 @@ export function CartView({ catalog, vendorNames }: { catalog: Product[]; vendorN
                       <Trash2 aria-hidden="true" />
                     </Button>
                   </div>
+                  {issue === "not_deliverable" && (
+                    <p className="mt-1 flex items-center gap-1 text-sm text-destructive">
+                      <AlertTriangle className="size-4" aria-hidden="true" /> Not deliverable to your pincode: remove to continue
+                    </p>
+                  )}
                   {issue === "out_of_stock" && (
                     <p className="mt-1 flex items-center gap-1 text-sm text-destructive">
                       <AlertTriangle className="size-4" aria-hidden="true" /> Out of stock: remove to continue

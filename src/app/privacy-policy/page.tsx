@@ -1,3 +1,4 @@
+import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
 import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { siteConfig } from "@/config/site";
@@ -170,9 +171,11 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const managed = await getSitePage("privacy-policy");
   return (
     <PolicyPage
+      managed={managed}
       href="/privacy-policy"
       title="Privacy Policy"
       summary={<p>What personal information Mithren Agro collects, why, who it is shared with, how long it is kept and the choices you have.</p>}

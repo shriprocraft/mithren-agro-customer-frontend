@@ -94,6 +94,8 @@ export interface SellerPartItem {
 
 /** Each seller's part of a split (multi-seller) order, with its own status. */
 export interface SellerPart {
+  /** "courier": this seller's items ship by courier (shown as accepted and packed only). */
+  fulfilment?: "local" | "courier";
   /** The seller's order number, e.g. SO-000123. */
   reference: string;
   vendor_id?: string;
@@ -148,6 +150,9 @@ export interface Order {
   cancel_reason?: string;
   /** Each seller's part (one per seller). `status` follows the parts still going ahead. */
   seller_parts?: SellerPart[];
+  /** "courier": no fruits or vegetables, shipped by courier (statuses stop at packed, delivered within
+   * 7 working days); "local": delivered by Mithren Agro; "mixed": some of each (see seller_parts). */
+  fulfilment?: "local" | "courier" | "mixed";
   split_status?: SplitStatus;
   /** Paise: what is due on delivery, without parts sellers rejected or cancelled (0 once cancelled). */
   payable_total?: number;

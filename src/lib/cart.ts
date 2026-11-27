@@ -106,7 +106,8 @@ export function parseCart(value: unknown): CartItem[] | null {
 }
 
 /** "insufficient_stock" comes only from the server quote: the sample catalogue has no stock numbers. */
-export type LineIssue = "out_of_stock" | "insufficient_stock" | "above_max_quantity" | "below_min_quantity";
+/** not_deliverable: a fruit or vegetable item its seller doesn't deliver to the delivery pincode (server quote). */
+export type LineIssue = "out_of_stock" | "insufficient_stock" | "above_max_quantity" | "below_min_quantity" | "not_deliverable";
 
 export interface CartLine {
   /** Identifies the line as stored (product + option); use it to change or remove the line. */
@@ -164,6 +165,7 @@ export function summarize(lines: CartLine[]) {
 /** Why checkout cannot continue with these lines, or null when it can. */
 export function checkoutBlocker(lines: CartLine[]): string | null {
   if (lines.length === 0) return "Your cart is empty.";
+  if (lines.some((line) => line.issue === "not_deliverable")) return "Some fruits or vegetables can't be delivered to your pincode. Remove them to continue.";
   if (lines.some((line) => line.issue === "out_of_stock")) return "Remove out-of-stock items to continue.";
   if (lines.some((line) => line.issue === "insufficient_stock")) return "There isn't enough stock for some items. Lower their quantity to continue.";
   if (lines.some((line) => line.issue === "above_max_quantity" || line.issue === "below_min_quantity")) {

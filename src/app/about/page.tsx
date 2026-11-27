@@ -1,3 +1,4 @@
+import { getSitePage, paragraphs } from "@/services/site-content";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/layout/PageLoading";
 import type { Metadata } from "next";
@@ -34,12 +35,16 @@ const steps = [
 
 async function AboutPageContent() {
   const categories = await getCategories();
+  // The About Us text the Super Admin published (Content → Site pages → about-us) replaces the built-in text:
+  // its first paragraph introduces the page, the rest form "Who we are".
+  const managed = await getSitePage("about-us");
+  const [intro, ...story] = managed ? paragraphs(managed.body) : [];
   return (
     <main id="main-content" className="flex-1">
       <OpportunityHero
         breadcrumb="About Us"
         eyebrow="About us"
-        title="About Mithren Agro"
+        title={managed?.title ?? "About Mithren Agro"}
         image={{ src: "/images/home/hero-slide-farm-crate.jpg", alt: "Mithren Agro crate full of fresh vegetables on a farm table at sunrise" }}
         actions={
           <>
@@ -49,8 +54,8 @@ async function AboutPageContent() {
         }
       >
         <p>
-          Connecting farms, fresh produce, and communities through a convenient agricultural marketplace. Discover quality produce and explore
-          opportunities to grow with Mithren Agro.
+          {intro ??
+            "Connecting farms, fresh produce, and communities through a convenient agricultural marketplace. Discover quality produce and explore opportunities to grow with Mithren Agro."}
         </p>
       </OpportunityHero>
 
@@ -59,6 +64,9 @@ async function AboutPageContent() {
           <div>
             <SectionTitle id="who-title" eyebrow="Who we are">A marketplace built around farms</SectionTitle>
           </div>
+          {story.length > 0 ? (
+            <div className="space-y-4 text-muted-foreground">{story.map((text, i) => <p key={i}>{text}</p>)}</div>
+          ) : (
           <div className="space-y-4 text-muted-foreground">
             <p>
               Mithren Agro brings independent farmers, stores and brands together in one storefront, so customers can buy fresh produce and
@@ -69,6 +77,7 @@ async function AboutPageContent() {
               Agents, and as investors who want to learn about the business.
             </p>
           </div>
+          )}
         </section>
 
         <section aria-labelledby="shop-title">

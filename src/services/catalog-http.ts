@@ -23,7 +23,10 @@ interface ProductPage {
   total: number;
 }
 
-export function createHttpCatalog(client: ApiClient): CatalogReader {
+/** With a pincode, fruits and vegetables are limited to sellers delivering there (the API decides). */
+export function createHttpCatalog(client: ApiClient, pincode?: string | null): CatalogReader {
+  const where: Record<string, string> = pincode ? { pincode } : {};
+
   async function knownCategoryIds(): Promise<Set<string>> {
     return new Set((await categories()).map((category) => category.id));
   }
@@ -51,7 +54,7 @@ export function createHttpCatalog(client: ApiClient): CatalogReader {
       if (filter.seasonal !== undefined) query.seasonal = String(filter.seasonal);
       const items: Product[] = [];
       for (let offset = 0; ; offset += PAGE_SIZE) {
-        const page = await client.request<ProductPage>(apiEndpoints.catalog.products, { query: { ...query, offset: String(offset) } });
+        const page = await client.request<ProductPage>(apiEndpoints.catalog.products, { query: { ...query, ...where, offset: String(offset) } });
         items.push(...page.products);
         if (page.products.length === 0 || items.length >= page.total) break;
       }
@@ -59,13 +62,14 @@ export function createHttpCatalog(client: ApiClient): CatalogReader {
     },
 
     async bundles(filter = {}) {
-      const query = filter.comboBox === undefined ? undefined : { combo_box: String(filter.comboBox) };
-      return keepPlaced((await client.request<{ products: Product[] }>(apiEndpoints.catalog.bundles, { query })).products);
+      const query = { ...where, ...(filter.comboBox === undefined ? {} : { combo_box: String(filter.comboBox) }) };
+      const sent = Object.keys(query).length ? query : undefined;
+      return keepPlaced((await client.request<{ products: Product[] }>(apiEndpoints.catalog.bundles, { query: sent })).products);
     },
 
     async product(id) {
       try {
-        const item = await client.request<Product>(apiEndpoints.catalog.product(id));
+        const item = await client.request<Product>(apiEndpoints.catalog.product(id), pincode ? { query: where } : undefined);
         return (await keepPlaced([item]))[0];
       } catch (error) {
         // An unknown, hidden or malformed id: the page shows "not found". Anything else is a real failure.
@@ -76,7 +80,7 @@ export function createHttpCatalog(client: ApiClient): CatalogReader {
 
     async related(id, limit) {
       try {
-        const response = await client.request<{ products: Product[] }>(apiEndpoints.catalog.related(id), { query: { limit: String(limit) } });
+        const response = await client.request<{ products: Product[] }>(apiEndpoints.catalog.related(id), { query: { ...where, limit: String(limit) } });
         return keepPlaced(response.products);
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return [];

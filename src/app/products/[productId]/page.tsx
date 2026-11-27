@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { pincodeFromCookie } from "@/lib/pincode";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -92,7 +94,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
           <Heading as="h1" variant="h1" className="text-[1.625rem] sm:text-3xl lg:text-4xl">{product.name}</Heading>
 
           {/* Price, availability and seller follow the chosen option, so they live in the panel. */}
-          <PurchasePanel product={product} seller={seller} />
+          <PurchasePanel product={product} seller={seller} pincode={pincodeFromCookie((await cookies()).toString())} />
 
           <section aria-labelledby="details-title" className="mt-8">
             <h2 id="details-title" className="font-heading text-base font-semibold">Product details</h2>

@@ -1,3 +1,4 @@
+import { readPincode } from "@/lib/pincode";
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { createApiClient, type ApiClient } from "@/lib/api-client";
 import type { Quote, QuoteItemInput } from "@/types/checkout";
@@ -14,7 +15,8 @@ export function createHttpCheckoutQuotes(client: ApiClient): CheckoutQuoteServic
     quote: (items, addressId) =>
       client.request<Quote>(apiEndpoints.checkout.quote, {
         method: "POST",
-        body: { items, ...(addressId && { address_id: addressId }) },
+        // Without a saved address, the browser's delivery pincode decides what fruit and veg can be delivered.
+        body: { items, ...(addressId ? { address_id: addressId } : readPincode() ? { pincode: readPincode() } : {}) },
         timeoutMs: 10_000,
       }),
   };

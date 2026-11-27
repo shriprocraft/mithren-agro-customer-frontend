@@ -1,3 +1,4 @@
+import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
 import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { canRequestCancellation, policyConfig } from "@/config/policies";
@@ -137,9 +138,11 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function CancellationRefundPolicyPage() {
+export default async function CancellationRefundPolicyPage() {
+  const managed = await getSitePage("cancellation-refund-policy");
   return (
     <PolicyPage
+      managed={managed}
       href="/cancellation-refund-policy"
       title="Cancellation and Refund Policy"
       summary={

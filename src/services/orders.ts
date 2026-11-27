@@ -50,6 +50,7 @@ export interface ApiOrder {
   cancelled_by?: Order["cancelled_by"];
   cancel_reason?: string;
   seller_parts?: SellerPart[];
+  fulfilment?: "local" | "courier" | "mixed";
   split_status?: SplitStatus;
   payable_total?: number;
 }
@@ -97,6 +98,7 @@ export function toOrder(order: ApiOrder): Order {
     ...(order.cancelled_by && { cancelled_by: order.cancelled_by }),
     ...(order.cancel_reason && { cancel_reason: order.cancel_reason }),
     seller_parts: order.seller_parts ?? [],
+    ...(order.fulfilment && { fulfilment: order.fulfilment }),
     ...(order.split_status && { split_status: order.split_status }),
     ...(order.payable_total !== undefined && { payable_total: order.payable_total }),
   };

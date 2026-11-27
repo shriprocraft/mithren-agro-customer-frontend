@@ -7,8 +7,8 @@ const MAILTO =
   "mailto:support@mithrenagro.in?subject=Customer%20Support%20Inquiry%20-%20Mithren%20Agro&body=Hi%20Mithren%20Agro%20Team,%0D%0A%0D%0AI%20need%20help%20with:%20";
 
 describe("Contact us on the Help & support page", () => {
-  it("shows the support email and an Email support button that opens the mail app filled in", () => {
-    render(<SupportPage />);
+  it("shows the support email and an Email support button that opens the mail app filled in", async () => {
+    render(await SupportPage());
     const contact = screen.getByRole("region", { name: "Contact us" });
     expect(supportEmail).toBe("support@mithrenagro.in");
     expect(supportMailto).toBe(MAILTO);
@@ -18,8 +18,8 @@ describe("Contact us on the Help & support page", () => {
     expect(contact).not.toHaveTextContent(/will be added here before launch/i);
   });
 
-  it("offers WhatsApp only once a support number is set", () => {
-    render(<SupportPage />);
+  it("offers WhatsApp only once a support number is set", async () => {
+    render(await SupportPage());
     const contact = screen.getByRole("region", { name: "Contact us" });
     const whatsapp = within(contact).queryByRole("link", { name: /whatsapp/i });
     if (supportWhatsApp) expect(whatsapp).toHaveAttribute("href", expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=/));
