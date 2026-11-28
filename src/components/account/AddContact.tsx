@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { TextField } from "@/components/account/TextField";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
@@ -14,6 +14,21 @@ import type { AccountProfile, ProfileService } from "@/services/profile";
 // same account-already-exists answer applies.
 
 type Channel = "phone" | "email";
+
+/** The API's wait before another code can be sent to the same number or email (OTP_RESEND_COOLDOWN_SECONDS). */
+export const RESEND_AFTER_SECONDS = 30;
+
+/** Plain words for a code that couldn't be sent. */
+function sendError(err: unknown, channel: Channel): string {
+  if (err instanceof ApiError) {
+    if (err.code === "provider_not_configured") {
+      return channel === "phone" ? "Codes by text message aren’t available right now. Please try again later." : "Codes by email aren’t available right now. Please try again later.";
+    }
+    if (err.code === "auth_unavailable") return `The code couldn’t be sent to that ${channel === "phone" ? "number" : "email"} right now. Please try again shortly.`;
+    return err.message;
+  }
+  return "The code couldn’t be sent. Try again.";
+}
 
 /** The API's `account_already_exists`: how the account that already has this contact signs in (masked). */
 export interface ExistingAccount {
@@ -47,6 +62,21 @@ export function AddContact({ channel, service, onLinked, onSignInInstead, direct
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [existing, setExisting] = useState<ExistingAccount | null>(null);
+  // Resend: a new code can be asked for once the API's cooldown has passed.
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  useEffect(() => {
+    if (challenge === null || wait === 0) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [challenge, wait]);
+  const sent = (id: string) => {
+    setChallenge(id);
+    setCode("");
+    setNow(Date.now());
+    setResendAt(Date.now() + RESEND_AFTER_SECONDS * 1000);
+  };
 
   const saveDirect = direct && channel === "phone" && service.savePhone ? service.savePhone : null;
 
@@ -80,9 +110,21 @@ export function AddContact({ channel, service, onLinked, onSignInInstead, direct
     setBusy(true);
     setError(null);
     try {
-      setChallenge(await service.requestContact(channel, value.trim()));
+      sent(await service.requestContact(channel, value.trim()));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "The code couldn’t be sent. Try again.");
+      setError(sendError(err, channel));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      sent(await service.requestContact(channel, value.trim()));
+    } catch (err) {
+      setError(sendError(err, channel));
     } finally {
       setBusy(false);
     }
@@ -138,13 +180,21 @@ export function AddContact({ channel, service, onLinked, onSignInInstead, direct
       <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send code"}</Button>
     </form>
   ) : (
-    <form noValidate onSubmit={(e) => void verify(e)} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-      <TextField name={`code-${channel}`} label={`Code sent to ${value.trim()}`} value={code} onChange={(v) => { setCode(v); setError(null); }}
-        inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" error={error ?? undefined} />
-      <div className="flex gap-2">
-        <Button type="submit" disabled={busy}>{busy ? "Checking…" : "Verify"}</Button>
-        <Button type="button" variant="outline" onClick={() => { setChallenge(null); setCode(""); setError(null); }}>Change</Button>
+    <form noValidate onSubmit={(e) => void verify(e)} className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <TextField name={`code-${channel}`} label={`Code sent to ${value.trim()}`} value={code} onChange={(v) => { setCode(v); setError(null); }}
+          inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" error={error ?? undefined} />
+        <div className="flex gap-2">
+          <Button type="submit" disabled={busy}>{busy ? "Checking…" : "Verify"}</Button>
+          <Button type="button" variant="outline" onClick={() => { setChallenge(null); setCode(""); setError(null); }}>Change</Button>
+        </div>
       </div>
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+        {channel === "phone" ? "We texted a 6-digit code to your mobile number." : "We emailed a 6-digit code to you."}
+        <Button type="button" variant="ghost" className="h-auto px-1 py-0" disabled={busy || wait > 0} onClick={() => void resend()}>
+          {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
+        </Button>
+      </p>
     </form>
   );
 }

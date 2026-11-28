@@ -52,3 +52,35 @@ describe("adding the other sign-in contact", () => {
     expect(onSignInInstead).toHaveBeenCalledWith(expect.objectContaining({ channel: "email" }));
   });
 });
+
+describe("the texted code on Complete Your Profile", () => {
+  it("offers Resend code once the 30 s cooldown passes and sends a fresh code", async () => {
+    const realNow = Date.now.bind(Date);
+    try {
+      const requestContact = vi.fn(async () => "challenge-1").mockResolvedValueOnce("challenge-1").mockResolvedValueOnce("challenge-2");
+      const svc = service({ requestContact });
+      render(<AddContact channel="phone" service={svc} onLinked={vi.fn()} />);
+      fireEvent.change(screen.getByLabelText(/Add your mobile number/), { target: { value: "9876543210" } });
+      fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+      expect(await screen.findByText("We texted a 6-digit code to your mobile number.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Resend code in \d+s/ })).toBeDisabled();
+      // 31 s later (the countdown re-reads the clock every second).
+      vi.spyOn(Date, "now").mockImplementation(() => realNow() + 31_000);
+      fireEvent.click(await screen.findByRole("button", { name: "Resend code" }, { timeout: 4000 }));
+      await waitFor(() => expect(requestContact).toHaveBeenCalledTimes(2));
+      fireEvent.change(await screen.findByLabelText(/Code sent to/), { target: { value: "654321" } });
+      fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+      await waitFor(() => expect(svc.verifyContact).toHaveBeenCalledWith("phone", "challenge-2", "654321"));
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("explains in plain words when the text message can't be sent", async () => {
+    const svc = service({ requestContact: vi.fn(async () => { throw new ApiError("auth_unavailable", "Sign-in is unavailable right now.", 503); }) });
+    render(<AddContact channel="phone" service={svc} onLinked={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/Add your mobile number/), { target: { value: "9876543210" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(await screen.findByText("The code couldn’t be sent to that number right now. Please try again shortly.")).toBeInTheDocument();
+  });
+});
