@@ -118,6 +118,60 @@ describe("tracking an order split across sellers at different stages", () => {
       .toEqual(["shipped", "shipped", "shipped", "accepted", "awaiting_acceptance", "packed", "delivered"]);
   });
 
+  it("shows a single-seller order out for delivery and then delivered, with the delivery partner's times", async () => {
+    const single = (status: "out_for_delivery" | "delivered") => {
+      const o = order(status === "delivered" ? "delivered" : "shipped", {
+        status, fulfilment: "local",
+        history: [
+          { status: "order_placed", at: "2026-11-28T04:30:00Z" }, { status: "order_confirmed", at: "2026-11-28T05:00:00Z" },
+          { status: "ready_for_dispatch", at: "2026-11-28T06:00:00Z" }, { status: "out_for_delivery", at: "2026-11-28T07:00:00Z" },
+          ...(status === "delivered" ? [{ status: "delivered" as const, at: "2026-11-28T11:15:17Z" }] : []),
+        ],
+      });
+      o.items = o.items.slice(0, 1);
+      o.seller_parts = o.seller_parts!.slice(0, 1);
+      return o;
+    };
+    await track(single("out_for_delivery"));
+    expect(await screen.findByText("Out for Delivery", { selector: "dd" })).toBeInTheDocument();
+    const bar = within(screen.getByRole("list", { name: "Order progress" })).getAllByRole("listitem");
+    expect(bar[4]).toHaveAttribute("aria-current", "step");
+    expect(bar[4]!.querySelector("time")).toHaveAttribute("dateTime", "2026-11-28T07:00:00Z");
+    expect(bar[5]).toHaveTextContent("Pending");
+  });
+
+  it("shows a single-seller order delivered at the delivery partner's time", async () => {
+    const o = order("delivered", {
+      status: "delivered", fulfilment: "local",
+      history: [
+        { status: "order_placed", at: "2026-11-28T04:30:00Z" }, { status: "order_confirmed", at: "2026-11-28T05:00:00Z" },
+        { status: "ready_for_dispatch", at: "2026-11-28T06:00:00Z" }, { status: "out_for_delivery", at: "2026-11-28T07:00:00Z" },
+        { status: "delivered", at: "2026-11-28T11:15:17Z" },
+      ],
+    });
+    o.items = o.items.slice(0, 1);
+    o.seller_parts = o.seller_parts!.slice(0, 1);
+    await track(o);
+    expect(await screen.findByText("Delivered", { selector: "dd" })).toBeInTheDocument();
+    const bar = within(screen.getByRole("list", { name: "Order progress" })).getAllByRole("listitem");
+    expect(bar[5]).toHaveAttribute("aria-current", "step");
+    expect(bar[5]!.querySelector("time")).toHaveAttribute("dateTime", "2026-11-28T11:15:17Z");
+    expect(bar[4]!.querySelector("time")).toHaveAttribute("dateTime", "2026-11-28T07:00:00Z");
+    expect(screen.queryByText(/Partially/)).toBeNull();
+  });
+
+  it("keeps saying partially delivered while the courier seller has only packed", async () => {
+    const o = order("delivered", { status: "ready_for_dispatch" });
+    o.seller_parts![1] = { ...o.seller_parts![1]!, status: "packed",
+      timeline: [...o.seller_parts![1]!.timeline!, { stage: "packed", at: "2026-11-28T08:00:00Z" }] };
+    await track(o);
+    expect(await screen.findByText("Partially Delivered", { selector: "dd" })).toBeInTheDocument();
+    const mango = within(screen.getByRole("list", { name: "Ratnagiri Orchards progress" })).getAllByRole("listitem");
+    expect(mango[4]).toHaveAttribute("aria-current", "step");
+    const balm = within(screen.getByRole("list", { name: "Herbal Basics progress" })).getAllByRole("listitem");
+    expect(balm[2]).toHaveAttribute("aria-current", "step");
+  });
+
   it("keeps a single-seller order on the one progress bar, with no partial summary", async () => {
     const single = order("shipped", { status: "out_for_delivery" });
     single.seller_parts = single.seller_parts!.slice(0, 1);
