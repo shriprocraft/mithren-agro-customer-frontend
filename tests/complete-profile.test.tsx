@@ -96,6 +96,43 @@ describe("Complete Your Profile, right after sign-in", () => {
     expect(router.push).toHaveBeenCalledWith("/login?next=%2Fproducts&method=phone");
   });
 
+  it("while SMS codes are off, saves the mobile number with Save & Continue and goes back to the shop", async () => {
+    const start = { ...customer({ email: "asha@gmail.com", full_name: "Asha Rao" }), phone_codes: false };
+    const { service, set } = auth(start);
+    const svc = profiles({
+      savePhone: vi.fn(async (phone: string) => {
+        set({ ...customer({ ...start, phone: "+919876543210" }), phone_verified: false, phone_codes: false });
+        return { profile: { id: "c1", full_name: "Asha Rao", email: start.email, phone: "+91" + phone, phone_verified: false }, merged: false };
+      }),
+    });
+    render(<AppProviders authService={service}><CompleteProfileView service={svc} /></AppProviders>);
+    fireEvent.change(await screen.findByLabelText(/Add your mobile number/), { target: { value: "9876543210" } });
+    expect(screen.queryByRole("button", { name: "Send code" })).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save & Continue" })));
+    expect(svc.savePhone).toHaveBeenCalledWith("9876543210");
+    expect(svc.requestContact).not.toHaveBeenCalled();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/products"));
+  });
+
+  it("while SMS codes are off, a number on another account still says sign in with that account", async () => {
+    const { service } = auth({ ...customer({ email: "new@gmail.com", full_name: "Asha Rao" }), phone_codes: false });
+    const svc = profiles({
+      savePhone: vi.fn(async () => {
+        throw new ApiError("account_already_exists", "An account already exists with this phone number. Please sign in using that existing account.", 409, undefined,
+          { channel: "phone", sign_in_with: [{ method: "phone", hint: "+91 ******3210" }, { method: "email", hint: null }] });
+      }),
+    });
+    render(<AppProviders authService={service}><CompleteProfileView service={svc} /></AppProviders>);
+    fireEvent.change(await screen.findByLabelText(/Add your mobile number/), { target: { value: "9876543210" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save & Continue" })));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("An account already exists with this phone number. Please sign in using that existing account.");
+    expect(alert).toHaveTextContent("mobile number +91 ******3210 or email");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Sign in with that account" })));
+    expect(service.signOut).toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith("/login?next=%2Fproducts&method=phone");
+  });
+
   it("leaves a complete account alone: it goes straight back without asking again", async () => {
     const { service } = auth(customer({ full_name: "Asha Rao", email: "a@example.com", phone: "+919876543210" }));
     render(<AppProviders authService={service}><CompleteProfileView service={profiles()} /></AppProviders>);

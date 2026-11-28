@@ -72,7 +72,9 @@ export function CompleteProfileView({ service = accountProfileService }: { servi
       </span>
       <Heading as="h1" id="complete-title" variant="h2" className="mt-4">Complete Your Profile</Heading>
       <p className="mt-2 text-sm text-muted-foreground">
-        {contact === "phone"
+        {contact === "phone" && customer.phone_codes === false
+          ? "Add your full name and mobile number. We’ll use your mobile number for your orders and deliveries."
+          : contact === "phone"
           ? "Add your full name and mobile number. Your mobile number is verified with a one-time code and linked to this account, so you can sign in with either."
           : contact === "email"
             ? "Add your full name and email address. Your email is verified with a one-time code and linked to this account, so you can sign in with either."
@@ -100,10 +102,11 @@ export function CompleteProfileView({ service = accountProfileService }: { servi
             channel={contact}
             service={service}
             onLinked={async (_, merged) => {
-              setNotice(merged ? "Added. Your other account was combined into this one." : contact === "phone" ? "Mobile number added." : "Email added.");
+              setNotice(merged ? "Added. Your other account was combined into this one." : contact === "phone" ? "Mobile number saved." : "Email added.");
               await auth.refreshSession();
             }}
             onSignInInstead={(existing) => void signInInstead(existing)}
+            direct={contact === "phone" && customer.phone_codes === false}
           />
         )}
       </div>

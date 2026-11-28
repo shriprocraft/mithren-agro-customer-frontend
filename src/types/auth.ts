@@ -10,7 +10,11 @@ export interface AuthenticatedCustomer {
   email: string | null;
   /** E.164, such as +919876543210. */
   phone: string | null;
-  /** What Complete Your Profile still needs (from the API): a full name and both a verified phone and email. */
+  /** True when `phone` was verified with a code; false when it was saved without one (SMS codes off). */
+  phone_verified?: boolean;
+  /** Whether a mobile number can be verified by SMS code right now. False: Complete Your Profile saves it directly. */
+  phone_codes?: boolean;
+  /** What Complete Your Profile still needs (from the API): a full name, a phone and a verified email. */
   missing?: ("full_name" | "phone" | "email")[];
   /** False right after a sign-in that left the account incomplete: the app keeps the customer on Complete Your Profile. */
   profile_complete?: boolean;

@@ -100,17 +100,20 @@ export function AccountProfileView({ service = accountProfileService }: { servic
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div><dt className="text-muted-foreground">Full name</dt><dd className="mt-0.5 font-medium">{profile.full_name ?? "Not added"}</dd></div>
             <div><dt className="text-muted-foreground">Email address</dt><dd className="mt-0.5 font-medium break-all">{profile.email ?? "Not added"}</dd></div>
-            <div><dt className="text-muted-foreground">Mobile number</dt><dd className="mt-0.5 font-medium">{profile.phone ?? "Not added"}</dd></div>
+            <div><dt className="text-muted-foreground">Mobile number</dt><dd className="mt-0.5 font-medium">{profile.phone ?? "Not added"}{profile.phone && profile.phone_verified === false && <span className="font-normal text-muted-foreground"> (not verified)</span>}</dd></div>
             <div><dt className="text-muted-foreground">Account type</dt><dd className="mt-0.5 font-medium">Customer account</dd></div>
           </dl>
           {(!profile.phone || !profile.email) && (
             <div className="mt-5 grid gap-4 border-t border-border pt-5">
               <p className="text-sm text-muted-foreground">
-                Add your {!profile.phone ? "mobile number" : "email"} to place orders and to sign in either way. We’ll send a one-time code to check it.
+                {!profile.phone && profile.phone_codes === false
+                  ? "Add your mobile number to place orders."
+                  : <>Add your {!profile.phone ? "mobile number" : "email"} to place orders and to sign in either way. We’ll send a one-time code to check it.</>}
               </p>
               <AddContact
                 channel={!profile.phone ? "phone" : "email"}
                 service={service}
+                direct={!profile.phone && profile.phone_codes === false}
                 onLinked={(updated, merged) => {
                   setLoad({ kind: "ready", profile: updated });
                   setStatus({ kind: "saved" });

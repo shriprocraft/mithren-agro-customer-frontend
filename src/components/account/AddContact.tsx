@@ -10,6 +10,8 @@ import type { AccountProfile, ProfileService } from "@/services/profile";
 // when they signed in by phone), verified with a one-time code. Afterwards both sign-in methods open this
 // same account. An empty, incomplete account already holding the contact is merged in; any other account
 // is refused with `account_already_exists`, and the customer is told to sign in with that account instead.
+// While SMS codes are off (`direct`), the mobile number is saved without a code ("Save & Continue"); the
+// same account-already-exists answer applies.
 
 type Channel = "phone" | "email";
 
@@ -29,9 +31,11 @@ const copy = {
     check: (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()), invalid: "Enter a valid email address." },
 };
 
-export function AddContact({ channel, service, onLinked, onSignInInstead }: {
+export function AddContact({ channel, service, onLinked, onSignInInstead, direct = false }: {
   channel: Channel;
   service: ProfileService;
+  /** Phone only, while SMS codes are off: save the number without a code. */
+  direct?: boolean;
   onLinked: (profile: AccountProfile, merged: boolean) => void;
   /** Offered with the "account already exists" message: sign out of this account and sign in with that one. */
   onSignInInstead?: (existing: ExistingAccount) => void;
@@ -43,6 +47,32 @@ export function AddContact({ channel, service, onLinked, onSignInInstead }: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [existing, setExisting] = useState<ExistingAccount | null>(null);
+
+  const saveDirect = direct && channel === "phone" && service.savePhone ? service.savePhone : null;
+
+  const conflict = (err: unknown) => {
+    if (err instanceof ApiError && (err.code === "account_already_exists" || err.code === "contact_in_use")) {
+      const details = (err.details ?? {}) as Partial<ExistingAccount>;
+      setExisting({ channel, message: err.message, sign_in_with: details.sign_in_with ?? [] });
+      return true;
+    }
+    return false;
+  };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!c.check(value)) return setError(c.invalid);
+    setBusy(true);
+    setError(null);
+    try {
+      const linked = await saveDirect!(value.trim());
+      onLinked(linked.profile, linked.merged);
+    } catch (err) {
+      if (!conflict(err)) setError(err instanceof ApiError ? err.message : "Your mobile number couldn’t be saved. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,12 +97,7 @@ export function AddContact({ channel, service, onLinked, onSignInInstead }: {
       const linked = await service.verifyContact(channel, challenge!, code.trim());
       onLinked(linked.profile, linked.merged);
     } catch (err) {
-      if (err instanceof ApiError && (err.code === "account_already_exists" || err.code === "contact_in_use")) {
-        const details = (err.details ?? {}) as Partial<ExistingAccount>;
-        setExisting({ channel, message: err.message, sign_in_with: details.sign_in_with ?? [] });
-        return;
-      }
-      setError(err instanceof ApiError ? err.message : "The code couldn’t be checked. Try again.");
+      if (!conflict(err)) setError(err instanceof ApiError ? err.message : "The code couldn’t be checked. Try again.");
     } finally {
       setBusy(false);
     }
@@ -93,6 +118,16 @@ export function AddContact({ channel, service, onLinked, onSignInInstead }: {
           <Button variant="outline" onClick={() => { setExisting(null); setChallenge(null); setCode(""); setValue(""); }}>Use a different {what}</Button>
         </div>
       </div>
+    );
+  }
+
+  if (saveDirect) {
+    return (
+      <form noValidate onSubmit={(e) => void save(e)} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <TextField name="add-phone" label="Add your mobile number" value={value} onChange={(v) => { setValue(v); setError(null); }}
+          inputMode={c.inputMode} autoComplete={c.autoComplete} placeholder={c.placeholder} error={error ?? undefined} />
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save & Continue"}</Button>
+      </form>
     );
   }
 
