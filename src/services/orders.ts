@@ -1,3 +1,4 @@
+import { normalizePartStatus } from "@/lib/orders";
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { createApiClient, type ApiClient } from "@/lib/api-client";
 import type { Quote, QuoteItemInput } from "@/types/checkout";
@@ -97,7 +98,7 @@ export function toOrder(order: ApiOrder): Order {
     ...(order.cancelled_at && { cancelled_at: order.cancelled_at }),
     ...(order.cancelled_by && { cancelled_by: order.cancelled_by }),
     ...(order.cancel_reason && { cancel_reason: order.cancel_reason }),
-    seller_parts: order.seller_parts ?? [],
+    seller_parts: (order.seller_parts ?? []).map((part) => ({ ...part, status: normalizePartStatus(part.status) })),
     ...(order.fulfilment && { fulfilment: order.fulfilment }),
     ...(order.split_status && { split_status: order.split_status }),
     ...(order.payable_total !== undefined && { payable_total: order.payable_total }),

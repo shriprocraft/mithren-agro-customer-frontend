@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, Check, ClipboardCheck, House, Package, PackageOpen, Truck, XCircle, type LucideIcon } from "lucide-react";
 import { formatOrderTime } from "@/components/orders/OrderDetails";
 import { SplitNotice } from "@/components/orders/SellerParts";
-import { orderStatusDescriptions, orderStatusLabels } from "@/lib/orders";
+import { orderStatusDescriptions, orderStatusLabels, splitProgress } from "@/lib/orders";
 import { cn } from "@/lib/utils";
 import { orderStatuses, type CancelledBy, type Order } from "@/types/order";
 
@@ -45,6 +45,21 @@ export function CourierNotice({ mixed = false }: { mixed?: boolean }) {
   );
 }
 
+/** Sellers at different stages: what the ones ahead have done (the bar follows the one furthest behind). */
+function PartialProgress({ order }: { order: Order }) {
+  const partial = splitProgress(order);
+  if (!partial) return null;
+  return (
+    <p role="status" className="mb-6 flex gap-3 rounded-2xl border border-primary/30 bg-secondary p-4 text-sm text-secondary-foreground">
+      <Truck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+      <span>
+        <span className="font-semibold">{partial.label}.</span> {partial.note}{" "}
+        <span className="text-muted-foreground">The steps below follow the seller furthest behind.</span>
+      </span>
+    </p>
+  );
+}
+
 export function TrackingTimeline({ order }: { order: Order }) {
   const reachedAt = Object.fromEntries(order.history.map((event) => [event.status, event.at]));
   if (order.status === "cancelled") {
@@ -72,6 +87,7 @@ export function TrackingTimeline({ order }: { order: Order }) {
     <>
     {/* Split orders: a seller rejecting its part is said here, not hidden behind the stages. */}
     <SplitNotice order={order} />
+    <PartialProgress order={order} />
     {(order.fulfilment === "courier" || order.fulfilment === "mixed") && <CourierNotice mixed={order.fulfilment === "mixed"} />}
     <ol aria-label="Order progress" className={cn("grid gap-0", courier ? "md:grid-cols-3" : "md:grid-cols-6")}>
       {stages.map((status, index) => {

@@ -1,9 +1,51 @@
-import { AlertTriangle, Ban, CheckCircle2, Clock, Store, Users, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Check, CheckCircle2, Clock, Store, Users, type LucideIcon } from "lucide-react";
 import { formatPrice } from "@/lib/formatters";
-import { isDroppedPart, sellerPartLabel } from "@/lib/orders";
+import { courierPartStageLabels, isDroppedPart, partStageIndex, partStageLabels, sellerPartLabel } from "@/lib/orders";
 import { cn } from "@/lib/utils";
 import { cleanUnitText } from "@/lib/variants";
-import type { Order, SellerPart, SellerPartItem } from "@/types/order";
+import type { Order, SellerPart, SellerPartItem, SellerPartStage } from "@/types/order";
+
+const shortTime = (iso: string) =>
+  new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
+
+/**
+ * One seller's own progress: placed → confirmed → ready for dispatch → out for delivery → delivered (a
+ * courier part: placed → confirmed → packed), with the time each step was reached. So a seller that has
+ * dispatched or delivered is visible even while another seller hasn't.
+ */
+export function SellerPartTracker({ part }: { part: SellerPart }) {
+  const labels: Partial<Record<SellerPartStage, string>> = part.fulfilment === "courier" ? courierPartStageLabels : partStageLabels;
+  const stages = (Object.keys(labels) as SellerPartStage[]);
+  const current = Math.min(partStageIndex[part.status], stages.length - 1);
+  const at = Object.fromEntries((part.timeline ?? []).map((step) => [step.stage, step.at])) as Partial<Record<SellerPartStage, string>>;
+  // Older responses have no timeline: the current step still shows the part's last change.
+  if (!at[stages[current]!]) at[stages[current]!] = part.updated_at;
+  return (
+    <ol aria-label={`${part.seller_name} progress`} className="mt-3 grid gap-2 sm:grid-flow-col sm:auto-cols-fr sm:gap-1">
+      {stages.map((stage, index) => {
+        const state = index < current ? "completed" : index === current ? "current" : "pending";
+        return (
+          <li key={stage} aria-current={state === "current" ? "step" : undefined} className="flex items-start gap-2 sm:flex-col sm:items-center sm:text-center">
+            <span className={cn(
+              "grid size-6 shrink-0 place-items-center rounded-full text-[0.65rem] font-semibold",
+              state === "pending" ? "border border-border text-muted-foreground" : "bg-primary text-primary-foreground",
+              state === "current" && "ring-2 ring-secondary",
+            )}>
+              {state === "completed" ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
+            </span>
+            <span className="min-w-0 text-xs">
+              <span className={cn("block font-medium", state === "pending" && "text-muted-foreground")}>
+                {labels[stage]}
+                <span className="sr-only">{state === "completed" ? " (completed)" : state === "current" ? " (current step)" : " (pending)"}</span>
+              </span>
+              {state !== "pending" && at[stage] && <time dateTime={at[stage]} className="block text-muted-foreground">{shortTime(at[stage]!)}</time>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 const partIcon = (part: SellerPart): LucideIcon =>
   isDroppedPart(part.status) ? Ban : part.status === "awaiting_acceptance" ? Clock : CheckCircle2;
@@ -78,7 +120,7 @@ export function SellerParts({ order }: { order: Order }) {
     <section aria-labelledby="seller-parts-title" className="surface-card rounded-3xl p-5">
       <h2 id="seller-parts-title" className="font-heading text-lg font-semibold">Sellers in this order</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Your order is split across {parts.length} sellers. Each one accepts and sends their items separately.
+        Your order is split across {parts.length} sellers. Each one accepts and sends their items separately, so each has its own progress below.
       </p>
       <ul aria-label="Sellers in this order" className="mt-4 space-y-3">
         {parts.map((part) => {
@@ -113,6 +155,7 @@ export function SellerParts({ order }: { order: Order }) {
                   {label}
                 </span>
               </div>
+              {!dropped && <SellerPartTracker part={part} />}
               {dropped && (
                 <p className="mt-2 text-sm text-destructive">
                   These items won’t be delivered and you won’t be charged for them.

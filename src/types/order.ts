@@ -92,6 +92,17 @@ export interface SellerPartItem {
   image_src?: string;
 }
 
+/** A milestone one seller's part reached (from its seller order): placed, accepted, packed (ready for
+ * dispatch), shipped (out for delivery) or delivered. */
+export const sellerPartStages = ["placed", "accepted", "packed", "shipped", "delivered"] as const;
+export type SellerPartStage = (typeof sellerPartStages)[number];
+
+export interface SellerPartStep {
+  stage: SellerPartStage;
+  /** ISO timestamp. */
+  at: string;
+}
+
 /** Each seller's part of a split (multi-seller) order, with its own status. */
 export interface SellerPart {
   /** "courier": this seller's items ship by courier (shown as accepted and packed only). */
@@ -110,6 +121,8 @@ export interface SellerPart {
   /** Paise. */
   amount: number;
   items: SellerPartItem[];
+  /** The milestones this part reached, oldest first (absent from older API responses). */
+  timeline?: SellerPartStep[];
 }
 
 /** For multi-seller orders whose sellers don't all agree (absent when they do). */
