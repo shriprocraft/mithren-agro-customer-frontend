@@ -12,18 +12,23 @@ interface AddressFormProps {
   submitLabel: string;
   onSubmit: (address: AddressInput) => void;
   onCancel?: () => void;
+  /** Called as the PIN code is typed, so checkout can check delivery to it. */
+  onPincodeChange?: (pincode: string) => void;
 }
 
 // Delivery address form. Errors appear after the first submit attempt (or once a field is left),
 // are tied to their fields with aria-describedby, and focus moves to the first invalid field.
-export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onCancel }: AddressFormProps) {
+export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onCancel, onPincodeChange }: AddressFormProps) {
   const [values, setValues] = useState<AddressInput>(initial);
   const [touched, setTouched] = useState<Partial<Record<keyof AddressInput, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const errors = validateAddress(values);
   const visible = (field: keyof AddressInput) => (submitted || touched[field] ? errors[field] : undefined);
 
-  const set = (field: keyof AddressInput) => (value: string) => setValues((v) => ({ ...v, [field]: value }));
+  const set = (field: keyof AddressInput) => (value: string) => {
+    setValues((v) => ({ ...v, [field]: value }));
+    if (field === "pincode") onPincodeChange?.(value.trim());
+  };
   const blur = (field: keyof AddressInput) => () => setTouched((t) => ({ ...t, [field]: true }));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {

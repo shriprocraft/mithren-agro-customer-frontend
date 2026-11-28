@@ -6,16 +6,19 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, MapPin, Pencil, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { AddressForm } from "@/components/checkout/AddressForm";
 import { LoadingState, MessageState } from "@/components/checkout/PageState";
+import { PincodeMismatchNotice, UndeliverableItems } from "@/components/checkout/PincodeNotice";
 import { Button } from "@/components/ui/button";
 import { useAddressBook } from "@/context/AddressBookContext";
 import { useCheckout } from "@/context/CheckoutContext";
+import { useDeliveryPincode } from "@/context/DeliveryPincodeContext";
 import { useToast } from "@/context/ToastContext";
 import { useCheckoutLines } from "@/hooks/useCheckoutLines";
 import { useCheckoutQuote } from "@/hooks/useCheckoutQuote";
 import { useDeliveryAddress } from "@/hooks/useDeliveryAddress";
 import { addressTypeLabels, formatAddressLine, isValidAddress } from "@/lib/address";
 import { checkoutBlocker } from "@/lib/cart";
-import { applyQuote } from "@/lib/checkout-quote";
+import { otherBlocker, undeliverableNames } from "@/lib/checkout-quote";
+import { isPincode } from "@/lib/pincode";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/catalog";
 
@@ -23,16 +26,30 @@ type Mode = { kind: "list" } | { kind: "add" } | { kind: "edit"; id: string };
 
 // Choose, add, edit or remove a delivery address, then continue to review. The chosen address is
 // kept in the checkout session, so it survives a refresh and coming back from the review step.
+// The items are checked against the chosen (or typed) address's pincode, which decides what fruit and veg
+// can be delivered: a pincode different from the browsing one is pointed out, and items that can't be
+// delivered there are listed here, before the review step.
 export function AddressStep({ catalog }: { catalog: Product[] }) {
   const router = useRouter();
   const toast = useToast();
   const book = useAddressBook();
   const { session, selectAddress } = useCheckout();
   const { lines, items, isBuyNow, ready } = useCheckoutLines(catalog);
-  // The server's stock check (backend catalogue only). The review step checks again with the address.
-  const { state: quote } = useCheckoutQuote(items, null, ready);
   const { activeAddress } = useDeliveryAddress();
+  const { pincode: browsingPincode } = useDeliveryPincode();
   const [mode, setMode] = useState<Mode | null>(null);
+  // The PIN code typed in the add/edit form, checked as soon as it is complete.
+  const [typedPincode, setTypedPincode] = useState<string | null>(null);
+
+  const { addresses } = book;
+  // With no choice in this checkout: the address chosen in the header, then the default, then the first.
+  const selected = addresses.find((a) => a.id === session.address_id) ?? activeAddress ?? addresses.find((a) => a.id === book.defaultId) ?? addresses[0];
+  const current: Mode = mode ?? (addresses.length === 0 ? { kind: "add" } : { kind: "list" });
+  const editing = current.kind === "edit" ? addresses.find((a) => a.id === current.id) : undefined;
+  const formPincode = typedPincode ?? editing?.pincode ?? null;
+  const checkPincode = current.kind === "list" ? selected?.pincode ?? null : isPincode(formPincode) ? formPincode : null;
+  // The server's stock and delivery check (backend catalogue only), against that pincode.
+  const { state: quote } = useCheckoutQuote(items, null, ready, isPincode(checkPincode) ? checkPincode : null);
   const [error, setError] = useState<string | null>(null);
   // One change at a time, so a double click can't save an address twice.
   const busy = useRef(false);
@@ -52,7 +69,15 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
 
   if (!ready || !book.hydrated) return <LoadingState label="Loading your details…" />;
 
-  const blocker = checkoutBlocker(lines) ?? (quote.status === "ready" ? applyQuote(lines, items, quote.quote).blocker : null);
+  // Delivery to the pincode is shown with the address instead: choosing another address can fix it.
+  const blocker = checkoutBlocker(lines) ?? (quote.status === "ready" ? otherBlocker(quote.quote) : null);
+  const undeliverable = quote.status === "ready" ? undeliverableNames(quote.quote) : [];
+  const pincodeChecks = isPincode(checkPincode) && (
+    <div className="mt-4 grid gap-3">
+      <PincodeMismatchNotice addressPincode={checkPincode} browsingPincode={browsingPincode} />
+      <UndeliverableItems addressPincode={checkPincode} names={undeliverable} />
+    </div>
+  );
   if (blocker) {
     return (
       <MessageState icon={ShoppingCart} title={lines.length === 0 ? "There’s nothing to check out" : "Your cart needs attention"}
@@ -61,11 +86,6 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
       </MessageState>
     );
   }
-
-  const { addresses } = book;
-  // With no choice in this checkout: the address chosen in the header, then the default, then the first.
-  const selected = addresses.find((a) => a.id === session.address_id) ?? activeAddress ?? addresses.find((a) => a.id === book.defaultId) ?? addresses[0];
-  const current: Mode = mode ?? (addresses.length === 0 ? { kind: "add" } : { kind: "list" });
 
   const continueToReview = () => {
     if (!selected || !isValidAddress(selected)) {
@@ -76,15 +96,21 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
     router.push("/checkout/review");
   };
 
+  const changeMode = (next: Mode) => {
+    setTypedPincode(null);
+    setMode(next);
+  };
+
   if (current.kind === "add" || current.kind === "edit") {
-    const editing = current.kind === "edit" ? addresses.find((a) => a.id === current.id) : undefined;
     return (
       <section aria-labelledby="address-form-title" className="surface-card rounded-3xl p-5 sm:p-6">
         <h2 id="address-form-title" className="font-heading text-lg font-semibold">{editing ? "Edit address" : "Add a delivery address"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{book.storage === "account" ? "Saved to your account." : "Saved in this browser only, for this demo."}</p>
+        {pincodeChecks}
         <div className="mt-5">
           <AddressForm
             initial={editing}
+            onPincodeChange={setTypedPincode}
             submitLabel={editing ? "Save changes" : "Save and use this address"}
             onSubmit={(input) =>
               void once(async () => {
@@ -105,10 +131,10 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
                   else toast.info("Address selected for this order", { id: "address", description: "This browser isn’t letting the site keep it for next time." });
                 }
                 setError(null);
-                setMode({ kind: "list" });
+                changeMode({ kind: "list" });
               })
             }
-            onCancel={addresses.length > 0 ? () => setMode({ kind: "list" }) : undefined}
+            onCancel={addresses.length > 0 ? () => changeMode({ kind: "list" }) : undefined}
           />
         </div>
       </section>
@@ -119,7 +145,7 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
     <section aria-labelledby="address-list-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="address-list-title" className="font-heading text-lg font-semibold">Deliver to</h2>
-        <Button variant="outline" onClick={() => setMode({ kind: "add" })}><Plus aria-hidden="true" />Add a new address</Button>
+        <Button variant="outline" onClick={() => changeMode({ kind: "add" })}><Plus aria-hidden="true" />Add a new address</Button>
       </div>
       {isBuyNow && <p className="mt-2 text-sm text-muted-foreground">Buying one item now. Your cart is left as it is.</p>}
       <fieldset className="mt-4">
@@ -142,7 +168,7 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
                   </span>
                 </label>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" aria-label={`Edit address for ${address.full_name}`} onClick={() => setMode({ kind: "edit", id: address.id })}>
+                  <Button variant="ghost" size="icon" aria-label={`Edit address for ${address.full_name}`} onClick={() => changeMode({ kind: "edit", id: address.id })}>
                     <Pencil aria-hidden="true" />
                   </Button>
                   <Button variant="ghost" size="icon" aria-label={`Remove address for ${address.full_name}`}
@@ -160,13 +186,14 @@ export function AddressStep({ catalog }: { catalog: Product[] }) {
           })}
         </ul>
       </fieldset>
+      {pincodeChecks}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={continueToReview}>Continue to review<ArrowRight aria-hidden="true" /></Button>
         <Button asChild variant="outline"><Link href={isBuyNow ? "/products" : "/cart"}>{isBuyNow ? "Back to shopping" : "Back to cart"}</Link></Button>
       </div>
       <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-        <MapPin className="size-4" aria-hidden="true" /> Delivery to your area is not checked in this preview.
+        <MapPin className="size-4" aria-hidden="true" /> Fruits and vegetables are checked against the delivery address pincode.
       </p>
     </section>
   );

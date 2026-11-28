@@ -6,19 +6,23 @@ import type { Quote, QuoteItemInput } from "@/types/checkout";
 // Server prices for checkout (POST /checkout/quote): the only source of prices and totals at checkout.
 
 export interface CheckoutQuoteService {
-  /** Prices the items. An address id is sent only for an address in the customer's backend account. */
-  quote(items: QuoteItemInput[], addressId?: string | null): Promise<Quote>;
+  /** Prices the items. An address id is sent only for an address in the customer's backend account; otherwise
+   * `pincode` (the delivery address's, when known) or the browsing pincode decides what can be delivered. */
+  quote(items: QuoteItemInput[], addressId?: string | null, pincode?: string | null): Promise<Quote>;
 }
 
 export function createHttpCheckoutQuotes(client: ApiClient): CheckoutQuoteService {
   return {
-    quote: (items, addressId) =>
-      client.request<Quote>(apiEndpoints.checkout.quote, {
+    quote: (items, addressId, pincode) => {
+      // Without a saved address: the delivery address's pincode, else the browsing pincode, decides what fruit
+      // and veg can be delivered.
+      const deliverTo = pincode || readPincode();
+      return client.request<Quote>(apiEndpoints.checkout.quote, {
         method: "POST",
-        // Without a saved address, the browser's delivery pincode decides what fruit and veg can be delivered.
-        body: { items, ...(addressId ? { address_id: addressId } : readPincode() ? { pincode: readPincode() } : {}) },
+        body: { items, ...(addressId ? { address_id: addressId } : deliverTo ? { pincode: deliverTo } : {}) },
         timeoutMs: 10_000,
-      }),
+      });
+    },
   };
 }
 

@@ -159,7 +159,7 @@ describe("review step with a server quote", () => {
 
     const placeButton = await screen.findByRole("button", { name: /place order/i });
     expect(screen.getAllByText("₹80").length).toBeGreaterThan(0);
-    expect(quoteMock).toHaveBeenLastCalledWith([{ product_id: "p-tomatoes", variant_id: "1kg", quantity: 2 }], "a1");
+    expect(quoteMock).toHaveBeenLastCalledWith([{ product_id: "p-tomatoes", variant_id: "1kg", quantity: 2 }], "a1", "560001");
 
     // The price changed on the server: nothing is ordered, the new total is shown with a notice.
     await act(async () => fireEvent.click(placeButton));

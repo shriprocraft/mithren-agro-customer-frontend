@@ -30,9 +30,9 @@ export function quoteErrorMessage(error: unknown): string {
  * after a newer request was sent are ignored. `refresh` asks again at once and returns the new quote,
  * for the final check before an order is placed.
  */
-export function useCheckoutQuote(items: CartItem[], addressId: string | null, enabled = true) {
+export function useCheckoutQuote(items: CartItem[], addressId: string | null, enabled = true, pincode: string | null = null) {
   const service = enabled ? checkoutQuotes : null;
-  const key = useMemo(() => JSON.stringify({ items: toQuoteItems(items), addressId }), [items, addressId]);
+  const key = useMemo(() => JSON.stringify({ items: toQuoteItems(items), addressId, pincode }), [items, addressId, pincode]);
   const [state, setState] = useState<QuoteState>(
     checkoutQuotes ? { status: "loading", quote: null } : { status: "error", quote: null, message: QUOTE_UNAVAILABLE },
   );
@@ -42,10 +42,10 @@ export function useCheckoutQuote(items: CartItem[], addressId: string | null, en
   const fetchQuote = useCallback(async (): Promise<Quote | null> => {
     if (!service) return null;
     const request = ++latest.current;
-    const { items: payload, addressId: address } = JSON.parse(key) as { items: ReturnType<typeof toQuoteItems>; addressId: string | null };
+    const { items: payload, addressId: address, pincode: deliverTo } = JSON.parse(key) as { items: ReturnType<typeof toQuoteItems>; addressId: string | null; pincode: string | null };
     setState((previous) => ({ status: "loading", quote: "quote" in previous ? previous.quote : null }));
     try {
-      const quote = await service.quote(payload, address);
+      const quote = await service.quote(payload, address, deliverTo);
       if (request === latest.current) setState({ status: "ready", quote });
       return quote;
     } catch (error) {

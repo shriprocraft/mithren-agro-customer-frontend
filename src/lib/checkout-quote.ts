@@ -57,6 +57,16 @@ export function applyQuote(lines: CartLine[], items: CartItem[], quote: Quote): 
   };
 }
 
+/** The names of the items that can't be delivered to the pincode the quote was checked against. */
+export function undeliverableNames(quote: Quote | null | undefined): string[] {
+  return [...new Set((quote?.lines ?? []).filter((line) => line.issue === "not_deliverable").map((line) => line.name))];
+}
+
+/** The first reason checkout can't continue other than delivery to the pincode (shown separately). */
+export function otherBlocker(quote: Quote | null | undefined): string | null {
+  return quote?.blockers.find((b) => b.code !== "not_deliverable")?.message ?? null;
+}
+
 /** What the customer agreed to when reviewing: items, quantities, prices and the total. */
 export function quoteFingerprint(quote: Quote): string {
   return JSON.stringify([

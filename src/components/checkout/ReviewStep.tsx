@@ -12,13 +12,14 @@ import { useAddressBook } from "@/context/AddressBookContext";
 import { useBackendCustomerId } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useCheckout } from "@/context/CheckoutContext";
+import { useDeliveryPincode } from "@/context/DeliveryPincodeContext";
 import { useOrders } from "@/context/OrdersContext";
 import { useCheckoutLines } from "@/hooks/useCheckoutLines";
 import { quoteErrorMessage, useCheckoutQuote } from "@/hooks/useCheckoutQuote";
 import { addressTypeLabels, formatAddressLine, isValidAddress } from "@/lib/address";
 import { checkoutBlocker, summarize } from "@/lib/cart";
 import { ApiError } from "@/lib/api-client";
-import { applyQuote, quoteFingerprint, toQuoteItems } from "@/lib/checkout-quote";
+import { applyQuote, otherBlocker, quoteFingerprint, toQuoteItems, undeliverableNames } from "@/lib/checkout-quote";
 import type { Product } from "@/types/catalog";
 import type { Quote } from "@/types/checkout";
 
@@ -38,7 +39,9 @@ export function ReviewStep({ catalog }: { catalog: Product[] }) {
   // The server prices this order for this address. Only an address from the customer's account is
   // sent: browser-stored addresses mean nothing to the API.
   const quoteAddressId = backendCustomerId && address ? address.id : null;
-  const { state: quote, refresh } = useCheckoutQuote(items, quoteAddressId, ready && addressesReady);
+  // A browser-stored address is checked by its pincode (an account address by its id, which has it).
+  const { state: quote, refresh } = useCheckoutQuote(items, quoteAddressId, ready && addressesReady, address?.pincode ?? null);
+  const { pincode: browsingPincode } = useDeliveryPincode();
   const placing = useRef(false);
   // One key per order attempt at one price: a retry after a lost response returns the same order.
   const attempt = useRef<{ version: string; key: string } | null>(null);
@@ -65,6 +68,32 @@ export function ReviewStep({ catalog }: { catalog: Product[] }) {
       : quoted
         ? quoted.blocker
         : checkoutBlocker(lines);
+  // Items that can't be delivered to the address pincode: say which, to which pincode, and why.
+  const undeliverable = hasItems && quote.quote ? undeliverableNames(quote.quote) : [];
+  if (blocker && undeliverable.length > 0 && address) {
+    const pin = address.pincode;
+    const noun = undeliverable.length === 1 ? "item" : "items";
+    const other = otherBlocker(quote.quote);
+    return (
+      <MessageState icon={MapPin} title="Your cart needs attention"
+        actions={
+          <>
+            <Button asChild><Link href="/checkout/address">Change delivery address</Link></Button>
+            <Button asChild variant="outline"><Link href="/cart">Return to cart</Link></Button>
+          </>
+        }>
+        <p>
+          {browsingPincode && browsingPincode !== pin
+            ? `Your delivery address pincode (${pin}) does not match your browsing pincode (${browsingPincode}), and the following ${noun} cannot be delivered to ${pin}:`
+            : `The following ${noun} cannot be delivered to your delivery address pincode (${pin}):`}
+        </p>
+        <ul aria-label={`Items that can’t be delivered to ${pin}`} className="mt-3 inline-block list-disc text-left font-medium text-foreground">
+          {undeliverable.map((name) => <li key={name}>{name}</li>)}
+        </ul>
+        {other && <p className="mt-3">{other}</p>}
+      </MessageState>
+    );
+  }
   if (blocker) {
     return (
       <MessageState icon={ShoppingCart} title={!hasItems ? "There’s nothing to review" : "Your cart needs attention"}
