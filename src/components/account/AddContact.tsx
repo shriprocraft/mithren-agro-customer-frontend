@@ -8,9 +8,19 @@ import type { AccountProfile, ProfileService } from "@/services/profile";
 
 // Adds the customer's other sign-in contact (the mobile number when they signed in by email, or the email
 // when they signed in by phone), verified with a one-time code. Afterwards both sign-in methods open this
-// same account. An empty account already holding the contact is merged in; one with orders is refused.
+// same account. An empty, incomplete account already holding the contact is merged in; any other account
+// is refused with `account_already_exists`, and the customer is told to sign in with that account instead.
 
 type Channel = "phone" | "email";
+
+/** The API's `account_already_exists`: how the account that already has this contact signs in (masked). */
+export interface ExistingAccount {
+  channel: Channel;
+  message: string;
+  sign_in_with: { method: "phone" | "email" | "google"; hint: string | null }[];
+}
+
+const METHOD_LABEL = { phone: "mobile number", email: "email", google: "Google" } as const;
 
 const copy = {
   phone: { label: "Mobile number", placeholder: "10-digit mobile number", inputMode: "tel" as const, autoComplete: "tel-national",
@@ -19,13 +29,20 @@ const copy = {
     check: (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()), invalid: "Enter a valid email address." },
 };
 
-export function AddContact({ channel, service, onLinked }: { channel: Channel; service: ProfileService; onLinked: (profile: AccountProfile, merged: boolean) => void }) {
+export function AddContact({ channel, service, onLinked, onSignInInstead }: {
+  channel: Channel;
+  service: ProfileService;
+  onLinked: (profile: AccountProfile, merged: boolean) => void;
+  /** Offered with the "account already exists" message: sign out of this account and sign in with that one. */
+  onSignInInstead?: (existing: ExistingAccount) => void;
+}) {
   const c = copy[channel];
   const [value, setValue] = useState("");
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [existing, setExisting] = useState<ExistingAccount | null>(null);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -50,11 +67,34 @@ export function AddContact({ channel, service, onLinked }: { channel: Channel; s
       const linked = await service.verifyContact(channel, challenge!, code.trim());
       onLinked(linked.profile, linked.merged);
     } catch (err) {
+      if (err instanceof ApiError && (err.code === "account_already_exists" || err.code === "contact_in_use")) {
+        const details = (err.details ?? {}) as Partial<ExistingAccount>;
+        setExisting({ channel, message: err.message, sign_in_with: details.sign_in_with ?? [] });
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "The code couldn’t be checked. Try again.");
     } finally {
       setBusy(false);
     }
   };
+
+  if (existing) {
+    const what = channel === "phone" ? "phone number" : "email address";
+    return (
+      <div role="alert" className="grid gap-3 rounded-2xl border border-warning/40 bg-highlight/20 p-4 text-sm">
+        <p className="font-semibold">An account already exists with this {what}. Please sign in using that existing account.</p>
+        {existing.sign_in_with.length > 0 && (
+          <p className="text-muted-foreground">
+            That account signs in with {existing.sign_in_with.map((m) => (m.hint ? `${METHOD_LABEL[m.method]} ${m.hint}` : METHOD_LABEL[m.method])).join(" or ")}.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {onSignInInstead && <Button onClick={() => onSignInInstead(existing)}>Sign in with that account</Button>}
+          <Button variant="outline" onClick={() => { setExisting(null); setChallenge(null); setCode(""); setValue(""); }}>Use a different {what}</Button>
+        </div>
+      </div>
+    );
+  }
 
   return challenge === null ? (
     <form noValidate onSubmit={(e) => void send(e)} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">

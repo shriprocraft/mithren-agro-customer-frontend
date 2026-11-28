@@ -6,6 +6,7 @@ import { AddressBookProvider } from "@/context/AddressBookContext";
 import { AnnouncerProvider } from "@/context/AnnouncerContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { DeliveryPincodeProvider } from "@/context/DeliveryPincodeContext";
+import { ProfileGate } from "@/components/account/ProfileGate";
 import { CartProvider } from "@/context/CartContext";
 import { CheckoutProvider } from "@/context/CheckoutContext";
 import { OrdersProvider } from "@/context/OrdersContext";
@@ -42,7 +43,10 @@ export function AppProviders({
                 <AddressBookProvider>
                   <CheckoutProvider>
                     <OrdersProvider {...(ordersService !== undefined && { service: ordersService })}>
-                      <DeliveryPincodeProvider>{children}</DeliveryPincodeProvider>
+                      <DeliveryPincodeProvider>
+                        <ProfileGate />
+                        {children}
+                      </DeliveryPincodeProvider>
                     </OrdersProvider>
                   </CheckoutProvider>
                 </AddressBookProvider>

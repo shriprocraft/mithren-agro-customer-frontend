@@ -32,12 +32,16 @@ export function LoginView() {
 
   // Only an explicit destination redirects, so opening /login while signed in shows the panel below.
   // A new customer without a name is asked for one first (NameStep refreshes the session when done).
-  const onboarding = signedIn && auth.needsName;
+  // An account missing its name, phone or email goes straight to Complete Your Profile (ProfileGate keeps it there).
+  const incomplete = signedIn && auth.session?.customer.profile_complete === false;
+  const onboarding = signedIn && !incomplete && auth.needsName;
   useEffect(() => {
-    if (signedIn && !onboarding && rawNext) router.replace(next);
-  }, [signedIn, onboarding, rawNext, next, router]);
+    if (incomplete) router.replace(`/account/complete-profile?next=${encodeURIComponent(next)}`);
+    else if (signedIn && !onboarding && rawNext) router.replace(next);
+  }, [signedIn, incomplete, onboarding, rawNext, next, router]);
 
   if (auth.status === "loading") return <LoadingState label="Checking your sign-in…" />;
+  if (incomplete) return <LoadingState label="Taking you to Complete Your Profile…" />;
   if (signedIn && !onboarding && rawNext) return <LoadingState label="Taking you back…" />;
 
   return (

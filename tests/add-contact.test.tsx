@@ -34,13 +34,21 @@ describe("adding the other sign-in contact", () => {
     expect(svc.verifyContact).toHaveBeenCalledWith("phone", "challenge-1", "123456");
   });
 
-  it("explains a contact that belongs to another account with orders", async () => {
-    const svc = service({ verifyContact: vi.fn(async () => { throw new ApiError("contact_in_use", "This email belongs to another account that has orders. Contact our Support Team to combine the accounts.", 409); }) });
-    render(<AddContact channel="email" service={svc} onLinked={vi.fn()} />);
+  it("says an account already exists with that email, naming how it signs in", async () => {
+    const svc = service({ verifyContact: vi.fn(async () => {
+      throw new ApiError("account_already_exists", "An account already exists with this email address. Please sign in using that existing account.", 409, undefined,
+        { channel: "email", sign_in_with: [{ method: "email", hint: "o***@example.com" }, { method: "google", hint: null }] });
+    }) });
+    const onSignInInstead = vi.fn();
+    render(<AddContact channel="email" service={svc} onLinked={vi.fn()} onSignInInstead={onSignInInstead} />);
     fireEvent.change(screen.getByLabelText(/Add your email address/), { target: { value: "other@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send code" }));
     fireEvent.change(await screen.findByLabelText(/Code sent to other@example.com/), { target: { value: "654321" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
-    expect(await screen.findByText(/belongs to another account that has orders/)).toBeInTheDocument();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("An account already exists with this email address. Please sign in using that existing account.");
+    expect(alert).toHaveTextContent("email o***@example.com or Google");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with that account" }));
+    expect(onSignInInstead).toHaveBeenCalledWith(expect.objectContaining({ channel: "email" }));
   });
 });

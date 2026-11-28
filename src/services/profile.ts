@@ -10,6 +10,8 @@ export interface AccountProfile {
   email: string | null;
   /** E.164, such as +919876543210. */
   phone: string | null;
+  missing?: ("full_name" | "phone" | "email")[];
+  profile_complete?: boolean;
 }
 
 export interface ProfileService {
