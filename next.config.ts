@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
 
+/** The /api/v1 proxy to the backend at `target` (an https origin, or http://localhost for testing). */
+export function apiProxyRewrites(target: string | undefined) {
+  const origin = target?.trim().replace(/\/+$/, "");
+  if (!origin) return [];
+  const url = new URL(origin);
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if ((url.protocol !== "https:" && !(local && url.protocol === "http:")) || url.pathname !== "/" || url.search) {
+    throw new Error("API_PROXY_TARGET must be an https origin like https://api.example.com");
+  }
+  return [{ source: "/api/v1/:path*", destination: `${url.origin}/api/v1/:path*` }];
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -18,6 +30,13 @@ const nextConfig: NextConfig = {
       // and /search?q=… lead there with the same query string.
       { source: "/search", destination: "/products", permanent: false },
     ];
+  },
+  // API_PROXY_TARGET (server-only, e.g. https://5-223-83-231.sslip.io): the browser calls /api/v1 on this
+  // site and Vercel forwards it to the backend, so the session cookie is first-party (SameSite=Lax works and
+  // browsers that block third-party cookies still sign in). Set NEXT_PUBLIC_API_BASE_URL to this site's own
+  // origin + /api/v1 to use it. Unset: no proxy (local development calls the backend directly).
+  async rewrites() {
+    return apiProxyRewrites(process.env.API_PROXY_TARGET);
   },
   turbopack: {
     rules: {

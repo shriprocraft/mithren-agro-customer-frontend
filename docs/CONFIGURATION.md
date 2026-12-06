@@ -7,6 +7,7 @@ Nothing here has a default production value: no URL was invented. When a value i
 | Variable | Used by | When empty or invalid |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | The customer backend (`src/config/api.ts`): sign-in in `backend` mode and address lookup | Sign-in can't use `backend` mode; a detected position shows "no address" and the customer types it |
+| `API_PROXY_TARGET` | Server-only. The backend origin (e.g. `https://5-223-83-231.sslip.io`) that this site's `/api/v1/*` forwards to (`next.config.ts`). On Vercel, set it and set `NEXT_PUBLIC_API_BASE_URL` to the site's own origin + `/api/v1`, so the session cookie is first-party | No proxy: the browser calls `NEXT_PUBLIC_API_BASE_URL` directly (local development) |
 | `NEXT_PUBLIC_AUTH_MODE` | Sign-in adapter: `backend` (needs the URL above) or `mock` (development mock: nothing is verified, ignored in production builds) | Sign-in is unavailable and **no order can be placed** |
 | `NEXT_PUBLIC_CATALOG_SOURCE` | Catalogue (`src/services/catalog.ts`): `backend` reads products, combo boxes, categories and vendors from the API (`GET /catalog/*`), cached for a few minutes. The build reads it too, so the backend must be reachable when building | The sample catalogue in `src/data` |
 | `NEXT_PUBLIC_SELLER_AGENT_APPLY_URL` | "Apply as a Seller Agent" on `/agent-benefits` | Disabled "Seller Agent applications: coming soon" |
