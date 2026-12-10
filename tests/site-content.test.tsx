@@ -1,7 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { AnnouncementBar, DEFAULT_ANNOUNCEMENT } from "@/components/layout/AnnouncementBar";
+import { DEFAULT_FOOTER_ABOUT, SiteFooter } from "@/components/layout/SiteFooter";
 import { PolicyPage } from "@/components/policies/PolicyPage";
-import { paragraphs } from "@/services/site-content";
+import { announcementMessage, paragraphs, type SiteContent } from "@/services/site-content";
+
+const site = (over: Partial<SiteContent> = {}): SiteContent => ({
+  pages: [],
+  faqs: [],
+  support: { support_email: null, support_phone: null, address: null, hours: null },
+  announcements: [],
+  ...over,
+});
+const text = { announcement_bar: null, footer_about: null, support_intro: null, contact_intro: null };
 
 describe("content published in the Super Admin Portal", () => {
   it("replaces a policy page's built-in draft with the published version", () => {
@@ -23,5 +34,26 @@ describe("content published in the Super Admin Portal", () => {
 
   it("splits text into paragraphs on blank lines", () => {
     expect(paragraphs("One\n\n  Two  \n\n\nThree")).toEqual(["One", "Two", "Three"]);
+  });
+
+  it("shows a running announcement, else the saved strip text, else the built-in message", () => {
+    expect(announcementMessage(null)).toBeNull();
+    expect(announcementMessage(site({ text: { ...text, announcement_bar: "Fresh from local farms" } }))).toBe("Fresh from local farms");
+    expect(
+      announcementMessage(site({ text: { ...text, announcement_bar: "Strip" }, announcements: [{ message: "Weekend delivery", ends_at: "2026-12-12T00:00:00Z" }] })),
+    ).toBe("Weekend delivery");
+    expect(announcementMessage(site())).toBeNull(); // an API without storefront text
+    const { rerender } = render(<AnnouncementBar message={null} />);
+    expect(screen.getByText(DEFAULT_ANNOUNCEMENT)).toBeInTheDocument();
+    rerender(<AnnouncementBar message="Weekend delivery" />);
+    expect(screen.getByText("Weekend delivery")).toBeInTheDocument();
+  });
+
+  it("uses the saved footer About text, or the built-in one", () => {
+    const { rerender } = render(<SiteFooter categories={[]} />);
+    expect(screen.getByText(DEFAULT_FOOTER_ABOUT)).toBeInTheDocument();
+    rerender(<SiteFooter categories={[]} about="A farm marketplace for Coimbatore." />);
+    expect(screen.getByText("A farm marketplace for Coimbatore.")).toBeInTheDocument();
+    expect(screen.queryByText(DEFAULT_FOOTER_ABOUT)).toBeNull();
   });
 });

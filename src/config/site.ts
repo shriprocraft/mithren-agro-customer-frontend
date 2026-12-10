@@ -7,3 +7,13 @@ export const siteConfig = {
   locale: "en-IN",
   currency: "INR",
 } as const;
+
+/** The footer's closing lines, word for word as approved (the year is part of the approved text). */
+export const footerCredit = {
+  copyright: "© 2026 Mithren Agro. All rights reserved.",
+  ownership: "Mithren Agro is owned and operated by Mithren Agro.",
+  craftedBy: "Crafted & Engineered by",
+  developer: "Shri Pro Craft",
+  href: "https://shriprocraft.com/",
+  services: "Application Development · Technology Infrastructure · Maintenance",
+} as const;

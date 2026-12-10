@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Container } from "@/components/layout/Container";
 import { policyLinks } from "@/components/policies/policy-links";
-import { siteConfig } from "@/config/site";
+import { footerCredit } from "@/config/site";
 import { shopHref } from "@/lib/browse";
 import type { Category } from "@/types/catalog";
 
@@ -45,11 +45,15 @@ const SHOP_COLUMN_CATEGORIES = 4;
 
 // Brand and About on the left, then Shop and More categories (the category list split in two so neither
 // column runs long), Customer support, Policies and Grow with us. Phones: the brand block, then two
-// columns; tablets three; desktops one row. Then the bottom bar: copyright and the preview notices, centred
-// and wrapping naturally on small screens. Last, on its own full-width line (so it is centred on the
-// viewport, not beside other text), the "Powered by Shri Pro Craft" credit. It is the one link that leaves
-// the site, so it opens in a new tab (noopener noreferrer) and says so.
-export function SiteFooter({ categories }: { categories: Category[] }) {
+// columns; tablets three; desktops one row. Then the centred bottom band: copyright and ownership, a short
+// rule, and the "Crafted & Engineered by Shri Pro Craft" credit with its services line (text in
+// footerCredit, the same wording as the Super Admin portal). The credit is the one link that leaves the
+// site, so it opens in a new tab (noopener noreferrer) and says so.
+/** The built-in About paragraph, used until the Super Admin saves one (Content > Storefront text). */
+export const DEFAULT_FOOTER_ABOUT =
+  "A marketplace connecting farms, fresh produce and communities: produce, pantry staples, farm supplies and women’s apparel from independent sellers, in one cart.";
+
+export function SiteFooter({ categories, about }: { categories: Category[]; about?: string | null }) {
   const categoryLinks = categories.map((category) => ({ href: shopHref(category.slug), label: category.name }));
   const shopLinks = [{ href: "/products", label: "All products" }, ...categoryLinks.slice(0, SHOP_COLUMN_CATEGORIES)];
   const moreLinks = [...categoryLinks.slice(SHOP_COLUMN_CATEGORIES), { href: "/#combo-offers", label: "Combo offers" }];
@@ -61,10 +65,7 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <BrandMark className="h-14" />
           <div>
             <h2 className="font-heading text-sm font-semibold text-foreground">About Mithren Agro</h2>
-            <p className="mt-2 max-w-sm text-[0.8125rem] leading-relaxed text-muted-foreground">
-              A marketplace connecting farms, fresh produce and communities: produce, pantry staples, farm supplies and women’s apparel from
-              independent sellers, in one cart.
-            </p>
+            <p className="mt-2 max-w-sm text-[0.8125rem] leading-relaxed text-muted-foreground">{about || DEFAULT_FOOTER_ABOUT}</p>
           </div>
           <Link href="/about" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/40 px-4 text-sm font-medium text-primary transition-colors outline-none hover:border-primary hover:bg-soft focus-visible:ring-2 focus-visible:ring-ring">
             About us
@@ -80,26 +81,27 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <p className="text-xs leading-relaxed text-muted-foreground">Seller registration for farmers, stores and brands will open here.</p>
         </div>
       </Container>
-      <div className="border-t border-border bg-band">
-        <Container className="py-4 text-center text-[0.8125rem] leading-relaxed sm:text-sm text-pretty text-secondary-foreground">
-          <p>
-            © {siteConfig.legalName} All rights reserved. · Policies are drafts under legal review
+      <div className="border-t border-border bg-band px-4 py-7 text-center sm:py-8">
+        <div className="mx-auto max-w-2xl space-y-1 text-[0.8125rem] leading-relaxed text-pretty text-secondary-foreground sm:text-sm">
+          <p>{footerCredit.copyright}</p>
+          <p>{footerCredit.ownership}</p>
+        </div>
+        <div aria-hidden="true" className="mx-auto my-4 h-px w-16 bg-border" />
+        <div className="mx-auto max-w-2xl space-y-1">
+          <p className="text-sm text-muted-foreground sm:text-[0.9375rem]">
+            {footerCredit.craftedBy}{" "}
+            <a
+              href={footerCredit.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${footerCredit.developer} (opens in a new tab)`}
+              className="rounded font-semibold text-foreground underline-offset-4 transition-colors outline-none hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {footerCredit.developer}
+            </a>
           </p>
-        </Container>
-      </div>
-      <div className="border-t border-border px-4 py-4 text-center text-sm sm:text-[0.9375rem]">
-        <p className="text-muted-foreground">
-          Powered by{" "}
-          <a
-            href="https://shriprocraft.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Shri Pro Craft (opens in a new tab)"
-            className="rounded font-semibold text-foreground underline-offset-4 transition-colors outline-none hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Shri Pro Craft
-          </a>
-        </p>
+          <p className="text-xs tracking-wide text-pretty text-muted-foreground sm:text-[0.8125rem]">{footerCredit.services}</p>
+        </div>
       </div>
     </footer>
   );

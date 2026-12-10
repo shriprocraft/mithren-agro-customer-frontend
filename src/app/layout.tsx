@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { PageBackdrop } from "@/components/layout/PageBackdrop";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { announcementMessage, getSiteContent } from "@/services/site-content";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { StoreLoadingBody } from "@/components/layout/StoreLoadingBody";
 import { siteConfig } from "@/config/site";
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 // (never sample data); the page itself then shows its own error state (app/error.tsx).
 async function CatalogFrame({ children }: { children: ReactNode }) {
   let catalog: { categories: Category[]; items: Product[] } | null = null;
+  // Super Admin content (announcement strip, footer About text); null falls back to the built-in text.
+  const sitePromise = getSiteContent();
   try {
     const [categories, products, bundles] = await Promise.all([getCategories(), getProducts(), getBundles()]);
     catalog = { categories, items: [...products, ...bundles] };
@@ -79,10 +82,11 @@ async function CatalogFrame({ children }: { children: ReactNode }) {
     unstable_rethrow(error); // Next.js's own rendering signals pass through; only real failures are handled here.
     console.error("[catalog] The store frame couldn't load the catalogue:", error);
   }
+  const site = await sitePromise;
 
   return (
     <CatalogCategoriesProvider categories={catalog?.categories ?? []}>
-      <AnnouncementBar />
+      <AnnouncementBar message={announcementMessage(site)} />
       <SiteHeader catalog={catalog?.items ?? []} />
       {!catalog && (
         <Container>
@@ -93,7 +97,7 @@ async function CatalogFrame({ children }: { children: ReactNode }) {
         </Container>
       )}
       {children}
-      <SiteFooter categories={catalog?.categories ?? []} />
+      <SiteFooter categories={catalog?.categories ?? []} about={site?.text?.footer_about} />
     </CatalogCategoriesProvider>
   );
 }

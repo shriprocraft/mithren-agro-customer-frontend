@@ -230,23 +230,22 @@ describe("footer", () => {
     expect(more).toEqual(["Oil", "Cosmetics", "Fancy Items", "Women Apparels", "Fertilizers", "Combo offers"]);
   });
 
-  it("keeps copyright and the preview notices in one row, with the Shri Pro Craft credit on its own centred line below", () => {
+  it("closes with the approved copyright, ownership and Shri Pro Craft lines, centred, in that order", () => {
     const { container } = render(<SiteFooter categories={categories} />);
     const credit = screen.getByRole("link", { name: "Shri Pro Craft (opens in a new tab)" });
     expect(credit).toHaveAttribute("href", "https://shriprocraft.com/");
     expect(credit).toHaveAttribute("target", "_blank");
     expect(credit).toHaveAttribute("rel", "noopener noreferrer");
-    const creditLine = credit.closest("p")!;
-    expect(creditLine.textContent!.replace(/\s+/g, " ").trim()).toBe("Powered by Shri Pro Craft");
-    expect(creditLine.parentElement).toHaveClass("text-center");
-    const notices = screen.getByText(/All rights reserved/);
-    expect(notices.textContent!.replace(/\s+/g, " ").trim()).toBe(
-      "© Mithren Agro Pvt. Ltd. All rights reserved. · Policies are drafts under legal review",
-    );
-    // The credit is the footer's last line, after the notices.
-    expect(container.querySelector("footer")!.lastElementChild).toContainElement(creditLine);
-    expect(notices.compareDocumentPosition(creditLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getAllByText(/Powered by/)).toHaveLength(1);
+    const band = container.querySelector("footer")!.lastElementChild!;
+    expect(band).toHaveClass("text-center");
+    const lines = [...band.querySelectorAll("p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
+    expect(lines).toEqual([
+      "© 2026 Mithren Agro. All rights reserved.",
+      "Mithren Agro is owned and operated by Mithren Agro.",
+      "Crafted & Engineered by Shri Pro Craft",
+      "Application Development · Technology Infrastructure · Maintenance",
+    ]);
+    expect(band.textContent).not.toMatch(/Pvt\. Ltd\.|Technology Partner|Technical Support|Powered by/);
   });
 });
 

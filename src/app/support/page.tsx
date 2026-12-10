@@ -57,13 +57,15 @@ export default async function SupportPage() {
     ? [{ title: "Frequently asked questions", faqs: site.faqs.map((f): Faq => ({ q: f.question, a: f.answer })) }]
     : groups;
   const email = site?.support.support_email || supportEmail;
+  const whatsapp = site?.support.whatsapp || supportWhatsApp;
+  const { support_phone: phone, hours, address } = site?.support ?? {};
   return (
     <main id="main-content" className="flex-1">
       <Container className="max-w-4xl pt-4 pb-10 sm:pt-6 lg:pt-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Help & support" }]} />
         <div className="mt-2"><BackToAccountLink /></div>
         <Heading as="h1" variant="h1" className="mt-2 text-[1.625rem] sm:text-4xl">Help &amp; support</Heading>
-        <p className="mt-2 text-muted-foreground">Answers about orders, tracking, addresses and your account.</p>
+        <p className="mt-2 text-muted-foreground">{site?.text?.support_intro || "Answers about orders, tracking, addresses and your account."}</p>
 
         <div id="faqs" className="mt-8 scroll-mt-6 space-y-8 lg:scroll-mt-36">
           {faqGroups.map((group) => (
@@ -78,19 +80,27 @@ export default async function SupportPage() {
             <div className="min-w-0">
               <h2 id="contact-title" className="font-heading text-lg font-semibold">Contact us</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Can’t find your answer? Email our customer support team. Include your order ID (MA-…) if your question is about an order.
+                {site?.text?.contact_intro || "Can’t find your answer? Email our customer support team. Include your order ID (MA-…) if your question is about an order."}
               </p>
               <p className="mt-3 text-sm">
                 <span className="text-muted-foreground">Email: </span>
                 <a href={email === supportEmail ? supportMailto : `mailto:${email}`} className="font-medium break-all text-primary underline-offset-4 hover:underline">{email}</a>
               </p>
+              {phone && (
+                <p className="mt-1 text-sm">
+                  <span className="text-muted-foreground">Phone: </span>
+                  <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="font-medium text-primary underline-offset-4 hover:underline">{phone}</a>
+                </p>
+              )}
+              {hours && <p className="mt-1 text-sm"><span className="text-muted-foreground">Hours: </span>{hours}</p>}
+              {address && <p className="mt-1 text-sm whitespace-pre-line"><span className="text-muted-foreground">Address: </span>{address}</p>}
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button asChild>
                   <a href={email === supportEmail ? supportMailto : `mailto:${email}`}><Mail aria-hidden="true" />Email support</a>
                 </Button>
-                {supportWhatsApp && (
+                {whatsapp && (
                   <Button asChild variant="outline">
-                    <a href={supportWhatsAppLink(supportWhatsApp)} target="_blank" rel="noopener noreferrer">
+                    <a href={supportWhatsAppLink(whatsapp)} target="_blank" rel="noopener noreferrer">
                       <MessageCircle aria-hidden="true" />Chat on WhatsApp<span className="sr-only"> (opens WhatsApp)</span>
                     </a>
                   </Button>
