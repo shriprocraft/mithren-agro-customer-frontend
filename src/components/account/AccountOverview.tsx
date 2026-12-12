@@ -34,7 +34,7 @@ export function AccountOverview() {
   const count = (ready: boolean, text: string) => (ready ? text : "Loading…");
 
   const shortcuts = [
-    { href: "/account/orders", Icon: Package, title: "My Orders", detail: count(ordersReady, `${orders.length} ${orders.length === 1 ? "order" : "orders"}`) },
+    { href: "/account/orders", Icon: Package, title: "My orders", detail: count(ordersReady, `${orders.length} ${orders.length === 1 ? "order" : "orders"}`) },
     {
       href: "/account/addresses", Icon: MapPin, title: "My Addresses",
       detail: count(addressesReady, `${addresses.length} saved${defaultAddress ? ` · Default: ${defaultAddress.city}` : ""}`),

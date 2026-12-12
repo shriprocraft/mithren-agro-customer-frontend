@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrdersList } from "@/components/account/OrdersList";
 import { VideoCard } from "@/components/home/VideoCard";
@@ -59,28 +59,47 @@ describe("Investor Opportunities page", () => {
     render(await Page());
   };
 
-  it("says coming soon and introduces the six domains", async () => {
+  it("introduces the six domains, without a coming-soon badge or a shop button", async () => {
     await openPage();
     expect(screen.getByRole("heading", { level: 1, name: "Investor Opportunities" })).toBeInTheDocument();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-    expect(screen.getByText(/investment opportunities are being prepared and will be available soon/)).toBeInTheDocument();
-    for (const name of ["Crop Production", "Dairy Farming", "Fish Farming", "Poultry Farming", "Biogas & Composting", "Agri Forestry"]) {
+    expect(screen.queryByText("Coming soon")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Shop fresh produce/ })).toBeNull();
+    for (const name of ["Crop Production", "Dairy Farming", "Fish Farming", "Poultry Farming", "Biogas & Composting", "Agroforestry"]) {
       expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
+    expect(document.body.textContent).not.toMatch(/Agri Forestry/);
+  });
+
+  it("opens each domain in a dialog with its details, 4–6 locations and an Explore more link", async () => {
+    await openPage();
+    const triggers = screen.getAllByRole("button", { name: /Crop Production|Dairy Farming|Fish Farming|Poultry Farming|Biogas & Composting|Agroforestry/ });
+    expect(triggers).toHaveLength(6);
+    for (const trigger of triggers) {
+      await act(async () => fireEvent.click(trigger));
+      const dialog = screen.getByRole("dialog");
+      const places = [...dialog.querySelectorAll('[aria-label="Active and pilot locations"] li')].map((li) => li.textContent);
+      expect(places.length).toBeGreaterThanOrEqual(4);
+      expect(places.length).toBeLessThanOrEqual(6);
+      expect(places).toEqual(expect.arrayContaining(["Salem", "Coimbatore", "Kodaikanal"]));
+      const explore = within(dialog).getByRole("link", { name: /Explore more/ });
+      expect(explore).toHaveAttribute("href", "https://investor.mithrenagro.com");
+      expect(explore).toHaveAttribute("target", "_blank");
+      expect(explore).toHaveAttribute("rel", "noopener noreferrer");
+      await act(async () => fireEvent.keyDown(dialog, { key: "Escape" }));
     }
   });
 
-  it("offers no amounts, plans, portal or way to invest", async () => {
+  it("links to the Investor Portal below the domains, and offers no amounts or way to invest here", async () => {
     await openPage();
+    const portal = screen.getByRole("link", { name: /Visit the Investor Portal/ });
+    expect(portal).toHaveAttribute("href", "https://investor.mithrenagro.com");
+    expect(portal).toHaveAttribute("rel", "noopener noreferrer");
     const text = document.querySelector("main")!.textContent!;
-    expect(text).not.toMatch(/₹|contribution|choose a plan|portal|\d+(\.\d+)?\s*%|guaranteed/i);
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(text).not.toMatch(/₹|contribution|choose a plan|\d+(\.\d+)?\s*%|guaranteed/i);
     expect(document.querySelector("form, input")).toBeNull();
-    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs.every((href) => href?.startsWith("/") && !href.startsWith("//"))).toBe(true);
-    expect(hrefs.some((href) => href?.startsWith("/investors/"))).toBe(false);
   });
 
-  it("sends the old plan and project URLs to the Coming Soon page", async () => {
+  it("sends the old plan and project URLs to the Investor Opportunities page", async () => {
     const { default: config } = await import("../next.config");
     await expect(config.redirects!()).resolves.toContainEqual({ source: "/investors/:path+", destination: "/investors", permanent: false });
   });
@@ -91,28 +110,31 @@ describe("Investor Opportunities page", () => {
     await expect(config.redirects!()).resolves.toContainEqual({ source: "/search", destination: "/products", permanent: false });
   });
 
-  it("has no route or link to the Investor Portal anywhere in the app", () => {
+  it("never links to the old investor frontend build", () => {
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e): string[] => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
-    const hits = files("src").filter((f) => /investor-frontend|investorPortal|INVESTOR_PORTAL/.test(readFileSync(f, "latin1")));
+    const hits = files("src").filter((f) => /investor-frontend/.test(readFileSync(f, "latin1")));
     expect(hits).toEqual([]);
   });
 });
 
 describe("Agent Benefits page", () => {
-  it("presents both agent roles as proposals with disabled applications", async () => {
+  const openPage = async () => {
     vi.resetModules();
     const { default: Page } = await import("@/app/agent-benefits/page");
     render(<Page />);
+  };
+
+  it("presents both roles, with the Seller Portal link and a Delivery Agent form", async () => {
+    await openPage();
     expect(screen.getByRole("heading", { level: 2, name: "Seller Agent" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Delivery Agent" })).toBeInTheDocument();
-    expect(screen.getByText("Proposed benefits — subject to final company policy")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Explore Seller Opportunities/ })).toHaveAttribute("href", "#seller-agent");
-    expect(screen.getByRole("link", { name: /Explore Delivery Opportunities/ })).toHaveAttribute("href", "#delivery-agent");
-    for (const name of [/Seller Agent applications: coming soon/, /Delivery Agent applications: coming soon/]) {
-      expect(screen.getByRole("button", { name })).toBeDisabled();
-    }
-    expect(screen.getByRole("heading", { name: "Become a Mithren Agent" })).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/guaranteed (income|earnings|salary)|fixed salary/i);
+    expect(screen.getByRole("link", { name: /Explore seller opportunities/ })).toHaveAttribute("href", "#seller-agent");
+    expect(screen.getByRole("link", { name: /Explore delivery opportunities/ })).toHaveAttribute("href", "#delivery-agent");
+    const seller = screen.getByRole("link", { name: /Apply as a Seller Agent/ });
+    expect(seller).toHaveAttribute("href", "https://seller.mithrenagro.com");
+    expect(seller).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("button", { name: /Apply as a Delivery Agent/ })).toBeEnabled();
+    expect(document.body.textContent).not.toMatch(/guaranteed (income|earnings|salary)|fixed salary|mithrenagro@gmail\.com|mailto:/i);
   });
 });
 

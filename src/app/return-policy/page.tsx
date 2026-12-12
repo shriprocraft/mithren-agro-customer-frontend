@@ -41,7 +41,7 @@ const sections: PolicySection[] = [
         </ul>
         <p>
           Items excluded from returns even within apparel: <Placeholder>[for example innerwear or items marked non-returnable on the listing — to be confirmed]</Placeholder>.
-          These conditions are provisional and will be confirmed before the service launches.
+          These conditions may be updated; the version shown when you place an order applies.
         </p>
       </>
     ),
@@ -68,9 +68,10 @@ const sections: PolicySection[] = [
     content: (
       <p>
         Once the returned item has been received and checked, we will offer a resolution such as an exchange for another size (where available) or a
-        refund to the original payment method. A refund is complete only once it has been processed and you have been informed; processing
-        timelines: <Placeholder>[to be confirmed]</Placeholder>. If the item does not meet the conditions, we will explain why and arrange for it to be
-        sent back to you.
+        refund. For Cash on Delivery orders (currently all orders), a refund is paid by bank transfer or UPI after we have verified the order and your
+        payment details; if online payments are introduced, refunds for them go back to the original payment method. A refund is complete once it
+        has been processed and you have been told. If the item does not meet the conditions, we will explain why and arrange for it to be sent back
+        to you.
       </p>
     ),
   },
@@ -88,7 +89,7 @@ const sections: PolicySection[] = [
   },
   {
     id: "contact",
-    title: "Contact",
+    title: "Contact and grievance redressal",
     content: <ContactDetails />,
   },
 ];

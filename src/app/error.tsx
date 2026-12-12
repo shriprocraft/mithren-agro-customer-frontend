@@ -19,8 +19,7 @@ export default function StoreError({ error, reset }: { error: Error & { digest?:
         <CloudOff className="size-10 text-muted-foreground" aria-hidden="true" />
         <h1 className="mt-4 font-heading text-2xl font-semibold">We couldn’t reach the store</h1>
         <p className="mt-2 max-w-md text-muted-foreground">
-          Products, prices and stock come live from the store’s server, which isn’t responding right now. Nothing is shown rather than out-of-date
-          or made-up listings. Please try again in a moment.
+          We couldn’t load the store right now. Please try again in a moment.
         </p>
         {error.digest && <p className="mt-2 font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

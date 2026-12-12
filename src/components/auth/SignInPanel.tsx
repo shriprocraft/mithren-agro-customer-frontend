@@ -18,7 +18,7 @@ const codeOf = (error: unknown): AuthErrorCode => (error instanceof AuthError ? 
 const waitOf = (error: unknown): number => (error instanceof AuthError && error.retryAfterSeconds ? error.retryAfterSeconds : 0);
 
 /** Channels offered; only the ones whose backend flow exists (config/auth.ts). */
-const CHANNELS = ([["phone", "Phone", Smartphone], ["email", "Email", Mail]] as const).filter(
+const CHANNELS = ([["phone", "Mobile", Smartphone], ["email", "Email", Mail]] as const).filter(
   ([value]) => value === "phone" || authFeatures.emailOtp,
 );
 

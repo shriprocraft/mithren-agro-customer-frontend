@@ -5,10 +5,10 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
-// Facts about the current preview were checked against the code: no analytics, no cookies set by the
-// site, no payment provider, no account server; addresses, orders, cart, wishlist and the demo
-// profile live in the visitor's browser storage only. The live-service sections describe intended
-// practices and must be confirmed (and reviewed by a lawyer, including for the DPDP Act, 2023).
+// Checked against the code: no analytics or advertising cookies; a server session cookie after sign-in;
+// before sign-in the cart, wishlist and addresses live in the browser's local storage; signed-in profiles,
+// addresses, wishlists and orders are stored by the backend. Google sign-in keeps only the Google account
+// ID and verified email (app/services/google_sign_in.py). Payments are Cash on Delivery only.
 
 const sections: PolicySection[] = [
   {
@@ -23,7 +23,7 @@ const sections: PolicySection[] = [
         <p>
           <strong>Accounts and orders.</strong> When you sign in, your profile, saved delivery addresses, wishlist and orders are stored in your
           customer account on our servers. Before you sign in, your cart, wishlist and any delivery addresses you enter are kept only in your own
-          browser’s storage on your device. The website takes no online payments: orders are Cash on Delivery.
+          browser’s local storage on your device. Orders are currently paid by Cash on Delivery; the website takes no online payments.
         </p>
       </>
     ),
@@ -35,9 +35,10 @@ const sections: PolicySection[] = [
       <>
         <ul>
           <li><strong>Account and contact information:</strong> your name, email address and mobile number when you create an account or contact us.</li>
+          <li><strong>Google sign-in:</strong> if you sign in with Google, we receive your Google account ID and your verified email address from your Google account. We never receive your Google password, and we ask for your name ourselves.</li>
           <li><strong>Delivery addresses:</strong> recipient name, mobile number, address, landmark, city, state and PIN code.</li>
           <li><strong>Orders and transactions:</strong> the products, options (such as weight or size) and quantities you order, order amounts, order status and delivery history.</li>
-          <li><strong>Payment information:</strong> when payments are introduced, payments will be processed by a payment service provider. We expect to receive only a confirmation and limited details (such as the payment method type and transaction reference), not your full card or bank credentials.</li>
+          <li><strong>Payment information:</strong> orders are currently paid by Cash on Delivery, so we hold no card or bank details for them. For a refund, we ask for the bank account or UPI details to pay it to. If online payments are introduced, a payment service provider will process them and we would receive only a confirmation and limited details (such as the payment method type and transaction reference), not your full card or bank credentials.</li>
           <li><strong>Support communications:</strong> messages you send us and the details needed to resolve them.</li>
           <li><strong>Technical information:</strong> our hosting provider may record standard server logs (such as IP address, browser type and the pages requested) to operate and secure the website.</li>
         </ul>
@@ -51,10 +52,10 @@ const sections: PolicySection[] = [
     content: (
       <>
         <p>
-          The website currently sets no advertising or analytics cookies and uses no third-party analytics. It uses your browser’s local storage to
-          remember your cart, and before you sign in your wishlist and delivery addresses, on your device. Signing in uses a session cookie
-          set by our server. You can remove this data at any time by
-          clearing this site’s data in your browser.
+          The website sets no advertising or analytics cookies and uses no third-party analytics. Before you sign in, your cart, wishlist and
+          delivery addresses are stored in your browser’s local storage on your device. When you sign in, our server sets a session cookie that
+          keeps you signed in, and your profile, addresses, wishlist and orders are stored in your account on our servers. You can remove the data
+          on your device at any time by signing out and clearing this site’s data in your browser.
         </p>
         <p>If we introduce cookies or analytics in future, we will update this policy and, where required, ask for your consent first.</p>
       </>
@@ -66,7 +67,7 @@ const sections: PolicySection[] = [
     content: (
       <ul>
         <li><strong>Order fulfilment:</strong> to process your order, share the necessary details with the seller and the delivery partner, and keep you updated on its status.</li>
-        <li><strong>Payments:</strong> to confirm payments and handle failed or duplicate payments and eligible refunds, through the payment provider.</li>
+        <li><strong>Payments and refunds:</strong> to record Cash on Delivery payments and pay eligible refunds; if online payments are introduced, to confirm them and handle failed or duplicate payments through the payment provider.</li>
         <li><strong>Customer support:</strong> to respond to questions, complaints, cancellation and return requests.</li>
         <li><strong>Service operation and security:</strong> to run, maintain and protect the website and prevent misuse or fraud.</li>
         <li><strong>Legal obligations:</strong> to keep records and respond to lawful requests as required by applicable law.</li>
@@ -83,7 +84,7 @@ const sections: PolicySection[] = [
         <ul>
           <li><strong>Sellers</strong> receive the order details they need to prepare your order.</li>
           <li><strong>Delivery agents and partners</strong> receive your name, delivery address and mobile number to deliver it.</li>
-          <li><strong>Payment providers</strong> process payments under their own terms and security standards.</li>
+          <li><strong>Payment providers</strong>, if online payments are introduced, will process them under their own terms and security standards.</li>
           <li><strong>Technology providers</strong> (such as hosting) process information on our behalf to run the website.</li>
           <li><strong>Authorities</strong>, where disclosure is required by law or to protect rights and safety.</li>
         </ul>
@@ -97,8 +98,8 @@ const sections: PolicySection[] = [
     content: (
       <p>
         We keep personal information only for as long as needed for the purposes above, including order, accounting, tax and dispute-resolution
-        records for the periods required by law. Retention periods: <Placeholder>[to be confirmed with legal advice]</Placeholder>. In the current
-        preview, information stays in your browser until you clear it.
+        records for the periods required by law. Retention periods: <Placeholder>[to be confirmed with legal advice]</Placeholder>. Information
+        stored in your browser before you sign in stays on your device until you clear it.
       </p>
     ),
   },
@@ -107,9 +108,10 @@ const sections: PolicySection[] = [
     title: "Security",
     content: (
       <p>
-        The website is served over an encrypted connection (HTTPS). In the current preview, your details are not transmitted to or stored on our
-        servers. When accounts and server-side storage are introduced, we will use access controls and other reasonable security safeguards
-        appropriate to the information. No method of transmission or storage is completely secure, and we will notify affected users and
+        The website and its server are reached only over encrypted connections (HTTPS). Signing in uses a one-time code or Google, so we store no
+        password for you, and your session is kept in a secure, HTTP-only cookie that the website’s scripts cannot read. On our servers, account
+        data is protected by access controls: only authorised staff can see it, for the purpose of running the service, and the one-time codes we
+        send are stored only in hashed form. No method of transmission or storage is completely secure, and we will notify affected users and
         authorities of personal-data breaches where the law requires.
       </p>
     ),
@@ -160,7 +162,7 @@ const sections: PolicySection[] = [
   },
   {
     id: "contact",
-    title: "Contact and grievances",
+    title: "Contact and grievance redressal",
     content: (
       <>
         <p>For privacy questions, requests or complaints, contact:</p>

@@ -10,8 +10,8 @@ import { formatPrice } from "@/lib/formatters";
 import type { CancelUnavailableReason, Order } from "@/types/order";
 
 export const cancelUnavailableMessages: Record<CancelUnavailableReason, string> = {
-  seller_accepted: "The seller has already accepted this order, so it can no longer be cancelled online. Please contact support if you need help.",
-  packed: "This order has been packed, so it can no longer be cancelled online. Please contact support if you need help.",
+  seller_accepted: "The seller has already accepted this order, so it can no longer be cancelled online. Contact support to ask for a cancellation before it is packed.",
+  packed: "This order has been packed (Ready for Dispatch), so it can no longer be cancelled. Please contact support if you need help.",
 };
 
 function cancelErrorMessage(error: unknown): string {

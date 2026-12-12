@@ -10,11 +10,17 @@ Nothing here has a default production value: no URL was invented. When a value i
 | `API_PROXY_TARGET` | Server-only. The backend origin (e.g. `https://5-223-83-231.sslip.io`) that this site's `/api/v1/*` forwards to (`next.config.ts`). On Vercel, set it and set `NEXT_PUBLIC_API_BASE_URL` to the site's own origin + `/api/v1`, so the session cookie is first-party | No proxy: the browser calls `NEXT_PUBLIC_API_BASE_URL` directly (local development) |
 | `NEXT_PUBLIC_AUTH_MODE` | Sign-in adapter: `backend` (needs the URL above) or `mock` (development mock: nothing is verified, ignored in production builds) | Sign-in is unavailable and **no order can be placed** |
 | `NEXT_PUBLIC_CATALOG_SOURCE` | Catalogue (`src/services/catalog.ts`): `backend` reads products, combo boxes, categories and vendors from the API (`GET /catalog/*`), cached for a few minutes. The build reads it too, so the backend must be reachable when building | The sample catalogue in `src/data` |
-| `NEXT_PUBLIC_SELLER_AGENT_APPLY_URL` | "Apply as a Seller Agent" on `/agent-benefits` | Disabled "Seller Agent applications: coming soon" |
-| `NEXT_PUBLIC_DELIVERY_AGENT_APPLY_URL` | "Apply as a Delivery Agent" on `/agent-benefits` | Disabled "Delivery Agent applications: coming soon" |
 | `NEXT_PUBLIC_VIDEO_FARM_TO_HOME_URL` | Homepage video card "From Farm to Your Home" | Poster image with "Video coming soon"; no play button, nothing downloaded |
 | `NEXT_PUBLIC_VIDEO_GROW_WITH_US_URL` | Homepage video card "Grow With Mithren Agro" | Same |
 | `NEXT_PUBLIC_DEMO_TOOLS` | `true` shows the demo tracking controls in a production build (development always shows them) | Hidden in production |
+
+### Fixed external links
+
+`src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Apply as a Seller Agent" and the footer's "Sell on Mithren Agro"). Both open in a new tab with `rel="noopener noreferrer"`.
+
+### Delivery Agent applications
+
+The "Apply as a Delivery Agent" form posts to `POST {NEXT_PUBLIC_API_BASE_URL}/delivery-applications`. The **backend** emails it to the team: set `DELIVERY_APPLICATIONS_EMAIL` there (defaults to `mithrenagro@gmail.com`) alongside its existing `EMAIL_PROVIDER` / SMTP settings. No address or mail setting is ever sent to the browser. Without `NEXT_PUBLIC_API_BASE_URL` the form says applications can't be sent right now.
 
 ## Running sign-in locally
 

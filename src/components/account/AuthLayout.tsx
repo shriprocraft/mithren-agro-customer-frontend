@@ -13,7 +13,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-linear-to-t from-foreground/70 via-foreground/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-10 text-white">
           <Leaf className="size-8" />
-          <p className="mt-3 font-heading text-2xl leading-snug font-semibold">Produce, pantry staples, farm supplies and apparel from independent sellers, in one cart.</p>
+          <p className="mt-3 font-heading text-2xl leading-snug font-semibold">Fresh produce, pantry staples and farm supplies from independent sellers, in one cart.</p>
         </div>
       </aside>
     </div>

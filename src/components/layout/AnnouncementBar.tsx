@@ -2,7 +2,7 @@ import { Sprout } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 
 /** The built-in message. Deliberately makes no delivery, pricing or freshness promises (scope §2.1, §4.1). */
-export const DEFAULT_ANNOUNCEMENT = "Produce, pantry staples, farm supplies and apparel from independent sellers.";
+export const DEFAULT_ANNOUNCEMENT = "Fresh produce, pantry staples and farm supplies from independent sellers.";
 
 // A thin, secondary strip as in the reference, always the first thing on the page (the homepage hero
 // starts directly under it). The message comes from the Super Admin (a running announcement, else the saved

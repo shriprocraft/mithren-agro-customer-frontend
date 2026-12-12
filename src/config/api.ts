@@ -62,4 +62,6 @@ export const apiEndpoints = {
     order: (orderNumber: string) => `/customer/orders/${encodeURIComponent(orderNumber)}`,
     cancel: (orderNumber: string) => `/customer/orders/${encodeURIComponent(orderNumber)}/cancel`,
   },
+  /** Delivery Agent applications, emailed to the Mithren Agro team by the backend. */
+  deliveryApplications: "/delivery-applications",
 } as const;

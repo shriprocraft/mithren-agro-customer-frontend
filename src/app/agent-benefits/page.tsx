@@ -16,23 +16,23 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Container } from "@/components/layout/Container";
-import { ExternalCta } from "@/components/opportunities/ExternalCta";
+import { DeliveryApplicationDialog } from "@/components/opportunities/DeliveryApplicationDialog";
 import { FaqList, type Faq } from "@/components/opportunities/FaqList";
 import { OpportunityHero } from "@/components/opportunities/OpportunityHero";
 import { ProvisionalNotice } from "@/components/opportunities/ProvisionalNotice";
 import { SectionTitle } from "@/components/opportunities/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/typography";
-import { externalLinks } from "@/config/external-links";
+import { SELLER_SITE_URL } from "@/config/external-links";
 
 export const metadata: Metadata = {
   title: "Agent Benefits",
   description: "How Seller Agents and Delivery Agents could take part in Mithren Agro. Proposed benefits, subject to final company policy.",
 };
 
-// Everything on this page is provisional: benefits and responsibilities are proposals, not company
-// policy. No earnings, salary, employment status, insurance, amount of work or eligibility is
-// promised, and the application buttons stay disabled until NEXT_PUBLIC_*_AGENT_APPLY_URL is set.
+// Benefits and responsibilities are proposals, not company policy: no earnings, salary, employment
+// status, insurance, amount of work or eligibility is promised. Seller Agents register on the Seller
+// Portal; Delivery Agents send their details with the form, which the backend emails to the team.
 
 const agents = {
   seller: {
@@ -88,7 +88,7 @@ const agents = {
 
 const steps: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: ClipboardList, title: "Choose a role", text: "Pick Seller Agent or Delivery Agent, depending on how you would like to take part." },
-  { Icon: FileText, title: "Apply", text: "Submit an application once registration opens. Applications are not being accepted yet." },
+  { Icon: FileText, title: "Apply", text: "Register on the Seller Portal, or send your details with the Delivery Agent form below." },
   { Icon: UserCheck, title: "Verification", text: "Mithren Agro reviews eligibility and completes the verification steps it announces." },
   { Icon: BookOpen, title: "Onboarding", text: "Approved agents receive onboarding, the platform guidelines and the confirmed terms." },
 ];
@@ -108,7 +108,7 @@ const policies = [
 ];
 
 const faqs: Faq[] = [
-  { q: "Can I apply now?", a: "Not yet. Registration has not opened. The application buttons on this page will work once it does." },
+  { q: "How do I apply?", a: "Seller Agents register on the Mithren Agro Seller Portal. Delivery Agents fill in the short form under “Become a Mithren Agent”, and someone from the Mithren Agro team will contact them." },
   { q: "How much will I earn?", a: "Earnings, commissions and payment terms have not been set. They will be confirmed during onboarding, and nothing on this page is a guarantee of income or of a minimum amount of work." },
   { q: "Am I employed by Mithren Agro as an agent?", a: "This page does not describe an employment relationship. The nature of the agent relationship will be defined in the official terms, which will be published before registration opens." },
   { q: "Who can become an agent?", a: "Eligibility and verification requirements will be announced. Meeting them will be required before onboarding." },
@@ -127,10 +127,10 @@ export default function AgentBenefitsPage() {
         actions={
           <>
             <Button asChild className="px-6">
-              <Link href="#seller-agent">Explore Seller Opportunities<ArrowRight aria-hidden="true" /></Link>
+              <Link href="#seller-agent">Explore seller opportunities<ArrowRight aria-hidden="true" /></Link>
             </Button>
             <Button asChild variant="outline" className="px-6">
-              <Link href="#delivery-agent">Explore Delivery Opportunities<ArrowRight aria-hidden="true" /></Link>
+              <Link href="#delivery-agent">Explore delivery opportunities<ArrowRight aria-hidden="true" /></Link>
             </Button>
           </>
         }
@@ -182,9 +182,8 @@ export default function AgentBenefitsPage() {
         <section aria-labelledby="eligibility-title" className="surface-card rounded-3xl p-5 sm:p-8">
           <SectionTitle id="eligibility-title" eyebrow="Eligibility">Who can apply</SectionTitle>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Eligibility and verification requirements will be announced before registration opens. They are expected to cover identity
-            verification and agreement to the agent terms; Delivery Agents may also need to meet requirements that apply to deliveries. None of
-            these has been finalised.
+            Mithren Agro reviews each application and confirms the eligibility and verification steps with you. They are expected to cover
+            identity verification and agreement to the agent terms; Delivery Agents may also need to meet requirements that apply to deliveries.
           </p>
         </section>
 
@@ -236,27 +235,17 @@ export default function AgentBenefitsPage() {
           <Handshake className="absolute -right-6 -bottom-6 size-40 text-primary-foreground/10" aria-hidden="true" />
           <Heading id="cta-title" variant="h2" className="text-primary-foreground lg:text-3xl">Become a Mithren Agent</Heading>
           <p className="mt-2 max-w-xl text-sm text-primary-foreground/85 sm:text-base">
-            Registration has not opened yet. When it does, the applications will be available here.
+            Register as a seller on the Seller Portal, or send your details to join as a Delivery Agent. The Mithren Agro team will be in touch.
           </p>
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap [&_p]:text-primary-foreground/80">
-            <ExternalCta
-              id="apply-seller"
-              href={externalLinks.sellerAgentApplication}
-              label="Apply as a Seller Agent"
-              unavailableLabel="Seller Agent applications: coming soon"
-              unavailableNote="Applications open after the final terms are published."
-              variant="outline"
-              className="disabled:border-transparent disabled:bg-card disabled:text-muted-foreground"
-            />
-            <ExternalCta
-              id="apply-delivery"
-              href={externalLinks.deliveryAgentApplication}
-              label="Apply as a Delivery Agent"
-              unavailableLabel="Delivery Agent applications: coming soon"
-              unavailableNote="Applications open after the final terms are published."
-              variant="outline"
-              className="disabled:border-transparent disabled:bg-card disabled:text-muted-foreground"
-            />
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+            <Button asChild variant="outline" className="border-transparent bg-card text-primary hover:bg-soft">
+              <a href={SELLER_SITE_URL} target="_blank" rel="noopener noreferrer">
+                <Store aria-hidden="true" />
+                Apply as a Seller Agent
+                <span className="sr-only"> on the Seller Portal (opens in a new tab)</span>
+              </a>
+            </Button>
+            <DeliveryApplicationDialog className="border-transparent bg-card text-primary hover:bg-soft" />
           </div>
         </section>
       </Container>

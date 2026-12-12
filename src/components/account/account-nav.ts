@@ -10,14 +10,14 @@ export interface AccountNavItem {
 export const accountNavItems: AccountNavItem[] = [
   { href: "/account", label: "Overview", Icon: LayoutDashboard },
   { href: "/account/profile", label: "My Profile", Icon: UserRound },
-  { href: "/account/orders", label: "My Orders", Icon: Package },
-  { href: "/account/track", label: "Track Orders", Icon: Truck },
+  { href: "/account/orders", label: "My orders", Icon: Package },
+  { href: "/account/track", label: "Track order", Icon: Truck },
   { href: "/account/addresses", label: "My Addresses", Icon: MapPin },
   { href: "/account/wishlist", label: "My Wishlist", Icon: Heart },
-  { href: "/support", label: "Help & Support", Icon: CircleHelp },
+  { href: "/support", label: "Help & support", Icon: CircleHelp },
 ];
 
-/** The section a path belongs to: "/account/orders/MA-…" highlights "My Orders". */
+/** The section a path belongs to: "/account/orders/MA-…" highlights "My orders". */
 export function activeAccountHref(pathname: string): string | null {
   const matches = accountNavItems.filter((item) => pathname === item.href || (item.href !== "/account" && pathname.startsWith(`${item.href}/`)));
   return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;

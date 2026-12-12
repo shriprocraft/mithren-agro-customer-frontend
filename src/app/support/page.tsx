@@ -14,16 +14,16 @@ import { orderStatusLabels } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "Help & support" };
 
-// Answers describe what this preview actually does. No phone number, address, refund promise or delivery
-// promise is given: none has been supplied. Contact us offers the support email (config/support.ts), and
-// a WhatsApp button once a support number is set there.
+// Answers describe what the store actually does (checked against the order, checkout and tracking code).
+// Contact us offers the support email (config/support.ts), the Super Admin's contact details, and a
+// WhatsApp button once a support number is set.
 const groups: { title: string; faqs: Faq[] }[] = [
   {
     title: "Orders and tracking",
     faqs: [
-      { q: "Where can I see my orders?", a: <>In <Link href="/account/orders" className="font-medium text-primary underline-offset-4 hover:underline">My Orders</Link>, or from the account menu in the header. Orders are kept in your account, so you can see them on any device after signing in.</> },
-      { q: "How do I track an order?", a: <>Use “Track order” on the confirmation page or in My Orders, or enter the order ID in <Link href="/account/track" className="font-medium text-primary underline-offset-4 hover:underline">Track Orders</Link>. The status updates as the seller prepares and sends your order; there is no live location or delivery estimate yet.</> },
-      { q: "How do I pay?", a: "Orders are Cash on Delivery: pay in cash when your order arrives. You can cancel an order until a seller accepts it." },
+      { q: "Where can I see my orders?", a: <>In <Link href="/account/orders" className="font-medium text-primary underline-offset-4 hover:underline">My orders</Link>, or from the account menu in the header. Orders are kept in your account, so you can see them on any device after signing in.</> },
+      { q: "How do I track an order?", a: <>Use “Track order” on the confirmation page, open the order in My orders, or go to <Link href="/account/track" className="font-medium text-primary underline-offset-4 hover:underline">Track order</Link>. Each order shows its status as it moves from Order Placed to Delivered, with the progress of each seller’s items. Tracking shows these status updates, not a live map.</> },
+      { q: "How do I pay?", a: "Orders are currently paid by Cash on Delivery: pay in cash when your order arrives. You can ask to cancel an order until it is packed (status “Ready for Dispatch”)." },
     ],
   },
   {
@@ -31,7 +31,7 @@ const groups: { title: string; faqs: Faq[] }[] = [
     faqs: [
       { q: "Do I need an account to check out?", a: "You can browse, search and fill your cart without one, but you need to sign in (with a one-time code sent to your mobile number or email, or with Google) before placing an order. Your cart is kept while you sign in." },
       { q: "How do I change my default address?", a: <>In <Link href="/account/addresses" className="font-medium text-primary underline-offset-4 hover:underline">My Addresses</Link>, choose “Set as default”. Checkout preselects it.</> },
-      { q: "Are delivery charges or taxes added?", a: "Not in this preview. No delivery, tax or discount rules are configured, so the total is the sum of the items." },
+      { q: "Are delivery charges or taxes added?", a: "Any delivery charge or tax is shown at checkout before you place your order." },
     ],
   },
   {
@@ -43,9 +43,9 @@ const groups: { title: string; faqs: Faq[] }[] = [
   {
     title: "Returns, refunds and cancellations",
     faqs: [
-      { q: "Can I cancel an order?", a: <>You can ask to cancel until the order is packed (status “{orderStatusLabels[policyConfig.cancellation.packedStatus]}”). See the <Link href="/cancellation-refund-policy" className="font-medium text-primary underline-offset-4 hover:underline">Cancellation and Refund Policy</Link>.</> },
+      { q: "Can I cancel an order?", a: <>You can ask to cancel an order until it is packed (status “{orderStatusLabels[policyConfig.cancellation.packedStatus]}”). While no seller has accepted it, use “Cancel order” on the order’s page in <Link href="/account/orders" className="font-medium text-primary underline-offset-4 hover:underline">My orders</Link>. After a seller accepts it, contact customer support and we will cancel it if it hasn’t been packed yet. See the <Link href="/cancellation-refund-policy" className="font-medium text-primary underline-offset-4 hover:underline">Cancellation and Refund Policy</Link>.</> },
       { q: "Which products can be returned?", a: <>Eligible {policyConfig.returns.eligibleCategoryLabel} can be returned within {policyConfig.returns.windowDays} days of delivery. Other categories have no routine return, but you can always report an incorrect, damaged, missing or defective item. See the <Link href="/return-policy" className="font-medium text-primary underline-offset-4 hover:underline">Return Policy</Link>.</> },
-      { q: "Are these policies final?", a: "Not yet. The policy pages are drafts awaiting legal review and some details (contacts, timelines, charges) are still to be added." },
+      { q: "Can the policies change?", a: "Our policies may be updated from time to time. The version shown when you place an order applies to that order." },
     ],
   },
 ];

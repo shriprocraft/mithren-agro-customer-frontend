@@ -13,7 +13,7 @@ import { signInHref } from "@/lib/checkout-auth";
 // place of the account (no redirect, so no loops, and the address bar keeps the destination). It sits in
 // each page rather than the layout so the page segment always renders (Next.js instant-navigation
 // validation). A user-experience gate only: the API authorises every account request itself.
-export function RequireSignIn({ children }: { children: ReactNode }) {
+export function RequireSignIn({ children, title = "Sign in to see your account" }: { children: ReactNode; title?: string }) {
   const pathname = usePathname();
   const { status, mode } = useAuth();
   const customerId = useBackendCustomerId();
@@ -28,7 +28,7 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
         <LockKeyhole className="size-6" aria-hidden="true" />
       </span>
       <h1 id="gate-title" className="mt-4 font-heading text-2xl font-semibold">
-        {unavailable ? "Sign-in isn’t available right now" : "Sign in to see your account"}
+        {unavailable ? "Sign-in isn’t available right now" : title}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {unavailable

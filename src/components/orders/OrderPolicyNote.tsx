@@ -39,7 +39,7 @@ export function OrderPolicyNote({ order }: { order: Order }) {
             : order.status === "delivered"
               ? "This order has been delivered."
               : cancellable
-                ? "You can cancel this order until a seller accepts it, with “Cancel order” on its order details or tracking page."
+                ? "You can ask to cancel this order until it is packed (status “Ready for Dispatch”). While no seller has accepted it, use “Cancel order” on its order details or tracking page."
                 : packed
                   ? "This order has been packed, so it can no longer be cancelled. If something is wrong, contact support."
                   : "A seller has accepted this order, so it can no longer be cancelled online. If something is wrong, contact support."}

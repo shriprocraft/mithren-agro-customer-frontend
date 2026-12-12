@@ -28,11 +28,11 @@ export function safeMediaUrl(value: string | undefined): string | null {
   return safeExternalUrl(trimmed);
 }
 
-export const externalLinks = {
-  /** Agent application forms, once they exist. Until then the Agent Benefits page says "coming soon". */
-  sellerAgentApplication: safeExternalUrl(process.env.NEXT_PUBLIC_SELLER_AGENT_APPLY_URL),
-  deliveryAgentApplication: safeExternalUrl(process.env.NEXT_PUBLIC_DELIVERY_AGENT_APPLY_URL),
-} as const;
+/** The Mithren Agro Investor Portal, where investment opportunities are presented. */
+export const INVESTOR_SITE_URL = "https://investor.mithrenagro.com";
+
+/** The Seller Portal, where farmers, stores and brands register and manage their listings. */
+export const SELLER_SITE_URL = "https://seller.mithrenagro.com";
 
 export interface HomeVideo {
   id: string;

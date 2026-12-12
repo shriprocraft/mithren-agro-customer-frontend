@@ -6,7 +6,7 @@ import { Heading } from "@/components/ui/typography";
 
 interface OpportunityHeroProps {
   breadcrumb: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   children: ReactNode;
   actions: ReactNode;
@@ -22,7 +22,7 @@ export function OpportunityHero({ breadcrumb, eyebrow, title, children, actions,
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: breadcrumb }]} />
         <div className="mt-4 grid items-center gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:mt-6 lg:gap-12">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-brand uppercase">{eyebrow}</p>
+            {eyebrow && <p className="text-xs font-semibold tracking-wide text-brand uppercase">{eyebrow}</p>}
             <Heading as="h1" id="page-title" variant="h1" className="mt-2 text-[1.875rem] text-balance sm:text-4xl lg:text-5xl">
               {title}
             </Heading>

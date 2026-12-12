@@ -1,0 +1,84 @@
+import { apiBaseUrl, apiEndpoints } from "@/config/api";
+import { ApiError, createApiClient, type ApiClient } from "@/lib/api-client";
+
+// Delivery Agent applications from Agent Benefits. The backend emails them to the Mithren Agro team;
+// the browser never sees where they go, and nothing is stored here.
+
+export interface DeliveryApplication {
+  name: string;
+  phone: string;
+  address: string;
+  pincode: string;
+  email: string;
+  /** Honeypot: always empty for people. */
+  website?: string;
+}
+
+export type DeliveryApplicationField = Exclude<keyof DeliveryApplication, "website">;
+export type FieldErrors = Partial<Record<DeliveryApplicationField, string>>;
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** A 10-digit Indian mobile number, accepting +91, 91 or 0 in front and spaces or dashes. */
+export function normalisePhone(value: string): string | null {
+  const digits = value.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
+
+/** The same checks the backend makes, so most mistakes are caught before sending. */
+export function validateDeliveryApplication(form: DeliveryApplication): FieldErrors {
+  const errors: FieldErrors = {};
+  const name = form.name.trim();
+  if (!name) errors.name = "Enter your name";
+  else if (name.length < 2) errors.name = "Enter your full name";
+  if (!form.phone.trim()) errors.phone = "Enter your mobile number";
+  else if (!normalisePhone(form.phone)) errors.phone = "Enter a valid 10-digit mobile number";
+  const address = form.address.trim();
+  if (!address) errors.address = "Enter your address";
+  else if (address.length < 5) errors.address = "Enter your full address";
+  if (!form.pincode.trim()) errors.pincode = "Enter your pincode";
+  else if (!/^[1-9]\d{5}$/.test(form.pincode.trim())) errors.pincode = "Enter a valid 6-digit pincode";
+  if (!form.email.trim()) errors.email = "Enter your email address";
+  else if (!EMAIL.test(form.email.trim())) errors.email = "Enter a valid email address";
+  return errors;
+}
+
+export type SubmitResult = { ok: true } | { ok: false; message: string; fields?: FieldErrors };
+
+const UNAVAILABLE = "We couldn’t send your application right now. Please try again in a moment.";
+
+export function createDeliveryApplicationService(client: ApiClient) {
+  return {
+    async submit(form: DeliveryApplication): Promise<SubmitResult> {
+      try {
+        await client.request(apiEndpoints.deliveryApplications, {
+          method: "POST",
+          body: {
+            name: form.name.trim(),
+            phone: form.phone.trim(),
+            address: form.address.trim(),
+            pincode: form.pincode.trim(),
+            email: form.email.trim(),
+            website: form.website ?? "",
+          },
+        });
+        return { ok: true };
+      } catch (error) {
+        if (error instanceof ApiError) {
+          if (error.code === "validation_error") {
+            const fields = (error.details?.fields ?? {}) as FieldErrors;
+            return { ok: false, message: "Please check the highlighted details.", fields };
+          }
+          if (error.code === "rate_limited") return { ok: false, message: error.message };
+        }
+        return { ok: false, message: UNAVAILABLE };
+      }
+    },
+  };
+}
+
+export type DeliveryApplicationService = ReturnType<typeof createDeliveryApplicationService>;
+
+export const deliveryApplicationService: DeliveryApplicationService | null = apiBaseUrl
+  ? createDeliveryApplicationService(createApiClient(apiBaseUrl))
+  : null;

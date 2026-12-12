@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Container } from "@/components/layout/Container";
 import { policyLinks } from "@/components/policies/policy-links";
+import { SELLER_SITE_URL } from "@/config/external-links";
 import { footerCredit } from "@/config/site";
 import { shopHref } from "@/lib/browse";
 import type { Category } from "@/types/catalog";
@@ -10,11 +11,11 @@ import type { Category } from "@/types/catalog";
 // Every link opens a page that exists (scope §8: no dead links). Contact Us and FAQs are sections of
 // the Help & support page until dedicated contact channels exist.
 const supportLinks = [
-  { href: "/support#contact", label: "Contact Us" },
-  { href: "/support", label: "Help & Support" },
+  { href: "/support#contact", label: "Contact us" },
+  { href: "/support", label: "Help & support" },
   { href: "/support#faqs", label: "FAQs" },
-  { href: "/account/orders", label: "My Orders" },
-  { href: "/account/track", label: "Order Tracking" },
+  { href: "/account/orders", label: "My orders" },
+  { href: "/account/track", label: "Track order" },
 ];
 
 const opportunityLinks = [
@@ -47,11 +48,11 @@ const SHOP_COLUMN_CATEGORIES = 4;
 // column runs long), Customer support, Policies and Grow with us. Phones: the brand block, then two
 // columns; tablets three; desktops one row. Then the centred bottom band: copyright and ownership, a short
 // rule, and the "Crafted & Engineered by Shri Pro Craft" credit with its services line (text in
-// footerCredit, the same wording as the Super Admin portal). The credit is the one link that leaves the
-// site, so it opens in a new tab (noopener noreferrer) and says so.
+// footerCredit, the same wording as the Super Admin portal). The credit and "Sell on Mithren Agro" (the
+// Seller Portal) leave the site, so they open in a new tab (noopener noreferrer) and say so.
 /** The built-in About paragraph, used until the Super Admin saves one (Content > Storefront text). */
 export const DEFAULT_FOOTER_ABOUT =
-  "A marketplace connecting farms, fresh produce and communities: produce, pantry staples, farm supplies and women’s apparel from independent sellers, in one cart.";
+  "A marketplace bringing fresh produce from farms to communities, with pantry staples and farm supplies from independent sellers, in one cart.";
 
 export function SiteFooter({ categories, about }: { categories: Category[]; about?: string | null }) {
   const categoryLinks = categories.map((category) => ({ href: shopHref(category.slug), label: category.name }));
@@ -78,7 +79,16 @@ export function SiteFooter({ categories, about }: { categories: Category[]; abou
         <Column id="footer-policies" title="Policies" links={policyLinks} />
         <div className="space-y-5">
           <Column id="footer-grow" title="Grow with us" links={opportunityLinks} />
-          <p className="text-xs leading-relaxed text-muted-foreground">Seller registration for farmers, stores and brands will open here.</p>
+          <a
+            href={SELLER_SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/40 px-4 text-sm font-medium text-primary transition-colors outline-none hover:border-primary hover:bg-soft focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Sell on Mithren Agro
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+            <span className="sr-only"> (opens the Seller Portal in a new tab)</span>
+          </a>
         </div>
       </Container>
       <div className="border-t border-border bg-band px-4 py-7 text-center sm:py-8">

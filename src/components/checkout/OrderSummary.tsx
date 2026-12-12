@@ -12,7 +12,7 @@ interface OrderSummaryProps {
 }
 
 // Used by the cart, review, confirmation and tracking pages so every page shows the same figures.
-// No delivery fee, tax or discount rule is configured in this preview, so none is invented.
+// Charges (delivery, tax) come from the order; with none, delivery shows "No charge" and the total is the subtotal.
 export function OrderSummary({ subtotal, itemCount, charges, total, children }: OrderSummaryProps) {
   return (
     <section aria-labelledby="summary-title" className="surface-card rounded-3xl p-5">
@@ -31,7 +31,7 @@ export function OrderSummary({ subtotal, itemCount, charges, total, children }: 
         {charges.length === 0 && (
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">Delivery</dt>
-            <dd className="text-right text-muted-foreground">Not calculated in this preview</dd>
+            <dd className="text-right text-muted-foreground">No charge</dd>
           </div>
         )}
         <div className="flex justify-between gap-4 border-t pt-3 text-base">

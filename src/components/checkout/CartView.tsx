@@ -83,7 +83,7 @@ export function CartView({ catalog, vendorNames }: { catalog: Product[]; vendorN
         title="Your cart is empty"
         actions={<Button asChild><Link href="/products">Continue shopping</Link></Button>}
       >
-        Browse fresh produce, pantry staples, farm supplies and apparel, then add items here.
+        Browse fresh produce, pantry staples and farm supplies, then add items here.
       </MessageState>
     );
   }

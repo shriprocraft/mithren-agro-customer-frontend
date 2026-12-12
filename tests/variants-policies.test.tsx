@@ -184,8 +184,7 @@ describe("policy rules", () => {
       }) as unknown as Order;
     const placed: [OrderStatus, string] = ["order_placed", "2026-10-20T10:00:00Z"];
     const { rerender } = render(<OrderPolicyNote order={at("order_placed", [placed])} />);
-    expect(screen.getByText(/You can cancel this order until a seller accepts it/)).toBeInTheDocument();
-    expect(screen.queryByText(/until it is packed/)).toBeNull();
+    expect(screen.getByText(/You can ask to cancel this order until it is packed .*While no seller has accepted it, use “Cancel order”/)).toBeInTheDocument();
     // The store says a seller accepted it: it can't be cancelled online, though it isn't packed yet.
     rerender(<OrderPolicyNote order={{ ...at("order_placed", [placed]), cancellable: false, cancel_unavailable: "seller_accepted" }} />);
     expect(screen.getByText(/A seller has accepted this order, so it can no longer be cancelled online/)).toBeInTheDocument();

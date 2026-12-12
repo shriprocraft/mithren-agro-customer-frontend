@@ -16,7 +16,7 @@ export function OrdersList() {
   return (
     <div className="space-y-5">
       <AccountPageHeader
-        title="My Orders"
+        title="My orders"
         description="Your Cash on Delivery orders, newest first."
       />
       {loadError && (

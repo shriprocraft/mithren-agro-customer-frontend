@@ -1,6 +1,6 @@
 import { getSitePage } from "@/services/site-content";
 import type { Metadata } from "next";
-import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
+import { ContactDetails, PolicyLink, PolicyPage, type PolicySection } from "@/components/policies/PolicyPage";
 import { canRequestCancellation, policyConfig } from "@/config/policies";
 import { orderStatusDescriptions, orderStatusLabels } from "@/lib/orders";
 import { orderStatuses } from "@/types/order";
@@ -24,7 +24,7 @@ const sections: PolicySection[] = [
               <tr><th scope="col" className="px-4 py-2.5 font-semibold">Status</th><th scope="col" className="px-4 py-2.5 font-semibold">What it means</th><th scope="col" className="px-4 py-2.5 font-semibold">Can you ask to cancel?</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {orderStatuses.map((status) => (
+              {[...orderStatuses, "cancelled" as const].map((status) => (
                 <tr key={status}>
                   <th scope="row" className="px-4 py-2.5 font-medium text-foreground">{orderStatusLabels[status]}</th>
                   <td className="px-4 py-2.5">{orderStatusDescriptions[status]}</td>
@@ -34,7 +34,7 @@ const sections: PolicySection[] = [
             </tbody>
           </table>
         </div>
-        <p>“{packed}” is the packed status: from that point the order has been packed for delivery.</p>
+        <p>“{packed}” means the order has been packed and is waiting for pickup. An order that is cancelled shows the status “{orderStatusLabels.cancelled}”.</p>
       </>
     ),
   },
@@ -44,13 +44,22 @@ const sections: PolicySection[] = [
     content: (
       <>
         <p>
-          You may request cancellation while the order is “{orderStatusLabels.order_placed}”, “{orderStatusLabels.order_confirmed}” or
-          “{orderStatusLabels.preparing}”, by contacting customer support with your order ID. If the order has not been packed when the request is
-          processed, it will be cancelled and any amount you paid for it refunded to the original payment method.
+          You can ask to cancel an order until it is packed (status “{packed}”), that is, while it is “{orderStatusLabels.order_placed}”,
+          “{orderStatusLabels.order_confirmed}” or “{orderStatusLabels.preparing}”.
         </p>
+        <ul>
+          <li>
+            <strong>Before a seller accepts the order:</strong> open the order in <PolicyLink href="/account/orders">My orders</PolicyLink> and choose “Cancel order”. It is cancelled straight away.
+          </li>
+          <li>
+            <strong>After a seller has accepted it:</strong> contact customer support with your order ID (details below). If the order has not been
+            packed when we process your request, we cancel it.
+          </li>
+        </ul>
         <p>
-          Online self-service cancellation is not yet available on the website; please use the support details below. If your order reaches
-          “{packed}” before the request is processed, the request cannot be accepted.
+          Orders are currently paid by Cash on Delivery, so a cancelled order normally has nothing to pay or refund. If you have paid anything for
+          a cancelled order, it is refunded as described under “Refund processing”. If your order reaches “{packed}” before your request is
+          processed, the request cannot be accepted.
         </p>
       </>
     ),
@@ -120,9 +129,10 @@ const sections: PolicySection[] = [
     title: "Refund processing",
     content: (
       <p>
-        Approved refunds are made to the original payment method unless another method is agreed with you. A refund is complete only once it has
-        been processed and you have been informed; timing also depends on your bank or payment provider. Processing timelines:{" "}
-        <Placeholder>[to be confirmed with the payment provider]</Placeholder>. In the current preview no payments are taken, so no refunds arise.
+        <strong>Cash on Delivery orders</strong> (currently all orders): an approved refund is paid by bank transfer or UPI to an account you give
+        us, after we have verified the order and your payment details. <strong>Online payments</strong>, if they are introduced: approved refunds
+        go back to the original payment method unless another method is agreed with you. A refund is complete once it has been processed and you
+        have been told; the time it takes to reach you also depends on your bank or UPI app.
       </p>
     ),
   },
@@ -133,7 +143,7 @@ const sections: PolicySection[] = [
   },
   {
     id: "contact",
-    title: "Contact",
+    title: "Contact and grievance redressal",
     content: <ContactDetails />,
   },
 ];

@@ -3,7 +3,7 @@ export const siteConfig = {
   name: "Mithren Agro",
   legalName: "Mithren Agro Pvt. Ltd.",
   description:
-    "Farm-to-home marketplace for fresh produce, organic staples, combo boxes, fertilizers and apparel.",
+    "Farm-to-home marketplace for fresh produce, organic staples, combo boxes and fertilizers.",
   locale: "en-IN",
   currency: "INR",
 } as const;

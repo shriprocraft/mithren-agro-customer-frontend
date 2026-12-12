@@ -24,7 +24,7 @@ const principles: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Store, title: "Sellers named on every item", text: "Each listing shows who sells it, so you know where your shopping comes from." },
   { Icon: Scale, title: "Clear pack sizes and prices", text: "Prices are shown per pack, weight or size, and each option is priced on its own." },
   { Icon: BadgeCheck, title: "Labels only after review", text: "Organic or similar labels are shown only once the supporting documents have been reviewed." },
-  { Icon: Layers, title: "One cart for everything", text: "Produce, pantry staples, farm supplies and apparel from different sellers in a single order." },
+  { Icon: Layers, title: "One cart for everything", text: "Fresh produce, pantry staples and farm supplies from different sellers in a single order." },
 ];
 
 const steps = [
@@ -133,7 +133,7 @@ async function AboutPageContent() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
               { href: "/agent-benefits", Icon: Handshake, title: "Agent Benefits", text: "How Seller Agents and Delivery Agents could take part in the marketplace." },
-              { href: "/investors", Icon: TrendingUp, title: "Investor Opportunities", text: "Investment opportunities are being prepared. Coming soon." },
+              { href: "/investors", Icon: TrendingUp, title: "Investor Opportunities", text: "Six agricultural domains and their active locations, with the Investor Portal for details." },
             ].map(({ href, Icon, title, text }) => (
               <Link key={href} href={href} className="group surface-card flex items-start gap-4 rounded-3xl p-5 outline-none hover:shadow-[var(--elevation-overlay)] focus-visible:ring-2 focus-visible:ring-ring sm:p-6">
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary"><Icon className="size-6" aria-hidden="true" /></span>

@@ -12,8 +12,8 @@ import { orderStatusLabels } from "@/lib/orders";
 const accountLinks: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/account", label: "My Account", Icon: LayoutDashboard },
   { href: "/account/profile", label: "My Profile", Icon: UserRound },
-  { href: "/account/orders", label: "My Orders", Icon: Package },
-  { href: "/account/track", label: "Track Orders", Icon: Truck },
+  { href: "/account/orders", label: "My orders", Icon: Package },
+  { href: "/account/track", label: "Track order", Icon: Truck },
   { href: "/account/addresses", label: "My Addresses", Icon: MapPin },
   { href: "/account/wishlist", label: "My Wishlist", Icon: Heart },
 ];

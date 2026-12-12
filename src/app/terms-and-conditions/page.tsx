@@ -4,10 +4,13 @@ import { ContactDetails, Placeholder, PolicyLink, PolicyPage, type PolicySection
 import { policyConfig, policyPlaceholders } from "@/config/policies";
 import { siteConfig } from "@/config/site";
 import { orderStatusLabels } from "@/lib/orders";
+import { orderStatuses } from "@/types/order";
 
 export const metadata: Metadata = { title: "Terms and Conditions" };
 
 const packed = orderStatusLabels[policyConfig.cancellation.packedStatus];
+/** The normal sequence, ending at Delivered; "Cancelled" is described separately. */
+const orderLifecycle = orderStatuses;
 const { windowDays, eligibleCategoryLabel } = policyConfig.returns;
 
 // No clause removes statutory consumer rights; liability limits are qualified "to the extent permitted
@@ -49,7 +52,7 @@ const sections: PolicySection[] = [
       <>
         <p>
           Products are offered by independent sellers on the marketplace; each listing names its seller. We aim to describe products, pack sizes and
-          options (such as weight, pack or size) accurately. Fresh produce is natural: size, colour and weight can vary within the stated pack, and
+          options (such as weight or size) accurately. Fresh produce is natural: size, colour and weight can vary within the stated pack, and
           images are illustrative.
         </p>
         <p>
@@ -64,9 +67,10 @@ const sections: PolicySection[] = [
     title: "Pricing and charges",
     content: (
       <p>
-        Prices are shown in Indian Rupees for the selected option. Any delivery fee, handling fee or tax that applies will be shown before you place
-        your order; none is configured in the current preview. Delivery and other charges: <Placeholder>[to be confirmed]</Placeholder>. If a
-        price is displayed incorrectly because of an obvious error, we may decline or cancel the affected order and will refund any amount paid for it.
+        Prices are shown in Indian Rupees for the selected option. Any delivery fee, handling fee or tax that applies is shown at checkout before
+        you place your order. If a price is displayed incorrectly because of an obvious error, we may decline or cancel the affected order and will
+        refund any amount paid for it, as described in the <PolicyLink href="/cancellation-refund-policy">Cancellation and Refund Policy</PolicyLink>{" "}
+        (for Cash on Delivery orders, by bank transfer or UPI after verification).
       </p>
     ),
   },
@@ -80,7 +84,10 @@ const sections: PolicySection[] = [
           “{orderStatusLabels.order_confirmed}”). We or the seller may decline or cancel an order, or part of it, for reasons such as unavailability,
           an incorrect price, an undeliverable address or suspected misuse; any amount paid for the cancelled part will be refunded.
         </p>
-        <p>Order statuses are: {Object.values(orderStatusLabels).join(" → ")}.</p>
+        <p>
+          Order statuses are: {orderLifecycle.map((status) => orderStatusLabels[status]).join(" → ")}. An order that is cancelled shows the status
+          “{orderStatusLabels.cancelled}”.
+        </p>
       </>
     ),
   },
@@ -89,9 +96,10 @@ const sections: PolicySection[] = [
     title: "Payments",
     content: (
       <p>
-        Online payments, when introduced, will be processed by a third-party payment provider under its own terms. Accepted payment methods:{" "}
-        <Placeholder>[to be confirmed]</Placeholder>. We do not store your full card or bank credentials. Failed, duplicate or incorrect charges are
-        handled as described in the <PolicyLink href="/cancellation-refund-policy">Cancellation and Refund Policy</PolicyLink>.
+        Orders are currently paid by Cash on Delivery: you pay in cash when your order arrives. If online payments are introduced in future, they
+        will be processed by a third-party payment provider under its own terms, and we will not store your full card or bank credentials. Refunds,
+        and any failed, duplicate or incorrect charges, are handled as described in the{" "}
+        <PolicyLink href="/cancellation-refund-policy">Cancellation and Refund Policy</PolicyLink>.
       </p>
     ),
   },

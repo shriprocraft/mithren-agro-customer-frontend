@@ -5,16 +5,18 @@ import { orderStatusLabels } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "Shipping Policy" };
 
-// No delivery times, charges, areas or cold-chain capability are promised: none have been confirmed.
+// No delivery times or cold-chain capability are promised. Areas follow the checkout PIN code check (local
+// sellers' pincodes for fruits, vegetables and spinach; courier elsewhere), and charges are shown at checkout.
 const sections: PolicySection[] = [
   {
     id: "areas",
     title: "Serviceable locations",
     content: (
       <p>
-        We deliver only to areas that we and our sellers can serve. Choose your area with the location selector at the top of the website; once the service is live,
-        delivery will be offered at checkout only to serviceable PIN codes. Serviceable areas: <Placeholder>[list or map of areas — to be confirmed]</Placeholder>.
-        In the current preview, areas are shown for illustration and no deliveries are made.
+        We deliver only to areas that we and our sellers can serve, and checkout checks your PIN code before you place an order. Fresh fruits,
+        vegetables and greens are delivered by local sellers, so they are offered only at PIN codes a seller near you serves. Other products, such
+        as groceries, oils and fertilizers, can be sent to any PIN code we can reach. If an item can’t be delivered to your PIN code, checkout tells
+        you before you order.
       </p>
     ),
   },
@@ -26,7 +28,7 @@ const sections: PolicySection[] = [
   {
     id: "charges",
     title: "Delivery charges",
-    content: <p>Any delivery or handling charge is shown at checkout before you place your order. No delivery charges are configured in the current preview. Charges and any free-delivery threshold: <Placeholder>[to be confirmed]</Placeholder>.</p>,
+    content: <p>Any delivery or handling charge is shown at checkout before you place your order, so you see the full amount before you confirm.</p>,
   },
   {
     id: "processing",
@@ -54,7 +56,7 @@ const sections: PolicySection[] = [
   {
     id: "updates",
     title: "Delivery status updates",
-    content: <p>You can follow each order’s status on its tracking page and in My Orders. Status updates are provided by the seller and delivery agent; in the current preview, tracking is simulated.</p>,
+    content: <p>You can follow each order’s status on its tracking page, in My orders and in Track order. The seller and the delivery agent update the status as your order is prepared, packed, sent and delivered; for an order from several sellers, each seller’s items show their own progress. Tracking shows these status updates, not a live map.</p>,
   },
   {
     id: "availability",
@@ -83,7 +85,7 @@ const sections: PolicySection[] = [
   },
   {
     id: "contact",
-    title: "Support and complaints",
+    title: "Contact and grievance redressal",
     content: (
       <>
         <p>For delivery questions or complaints, contact:</p>

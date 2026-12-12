@@ -107,8 +107,8 @@ describe("placing a COD order with a backend account", () => {
     quoteMock.mockResolvedValue(priced(4000));
     const orders = fakeOrders();
     renderReview(orders);
-    // The cancellation rule as it really is: until a seller accepts it (not "until it is packed").
-    expect(await screen.findByText(/You can cancel it until a seller accepts it\./)).toBeInTheDocument();
+    // One cancellation rule everywhere (C-02): ask to cancel until the order is packed.
+    expect(await screen.findByText(/You can ask to cancel an order until it is packed \(status “Ready for Dispatch”\)\./)).toBeInTheDocument();
     const button = await screen.findByRole("button", { name: /place order/i });
     await act(async () => fireEvent.click(button));
 

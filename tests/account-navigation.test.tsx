@@ -39,8 +39,8 @@ describe("account menu", () => {
     for (const [name, href] of [
       ["My Account", "/account"],
       ["My Profile", "/account/profile"],
-      ["My Orders", "/account/orders"],
-      ["Track Orders", "/account/track"],
+      ["My orders", "/account/orders"],
+      ["Track order", "/account/track"],
       ["My Addresses", "/account/addresses"],
       ["My Wishlist", "/account/wishlist"],
     ]) {

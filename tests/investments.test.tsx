@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
 describe("investment data", () => {
   it("has six domains with two projects each: 12 projects", () => {
     expect(investmentDomains.map((d) => d.name)).toEqual([
-      "Crop Production", "Dairy Farming", "Fish Farming", "Poultry Farming", "Biogas & Composting", "Agri Forestry",
+      "Crop Production", "Dairy Farming", "Fish Farming", "Poultry Farming", "Biogas & Composting", "Agroforestry",
     ]);
     expect(investmentProjects).toHaveLength(12);
     for (const { projects } of projectsByDomain()) expect(projects).toHaveLength(2);

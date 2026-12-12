@@ -30,7 +30,7 @@ async function ProductsPageContent() {
           <div className="max-w-2xl">
             <Heading as="h1" variant="h1" className="text-[1.625rem] sm:text-4xl">Shop the marketplace</Heading>
             <Text variant="muted" className="mt-1.5 sm:text-base">
-              Fresh produce, pantry staples, farm supplies and apparel from independent sellers, in one cart. Search, pick a category, sort or
+              Fresh produce, pantry staples and farm supplies from independent sellers, in one cart. Search, pick a category, sort or
               filter.
             </Text>
           </div>

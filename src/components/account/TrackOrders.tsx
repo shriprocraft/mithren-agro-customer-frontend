@@ -29,7 +29,7 @@ export function TrackOrders() {
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader title="Track Orders" description="Order status updates as the seller prepares and sends your order." />
+      <AccountPageHeader title="Track order" description="Order status updates as the seller prepares and sends your order." />
 
       <form onSubmit={find} noValidate className="surface-card flex flex-col gap-3 rounded-3xl p-5 sm:flex-row sm:items-start sm:p-6">
         <TextField name="order_id" label="Order ID" placeholder="Enter your order ID, e.g. MA-20261024-7K3QX9" value={query} onChange={(v) => { setQuery(v); setError(undefined); }} error={error} autoComplete="off" className="flex-1" />
@@ -40,7 +40,7 @@ export function TrackOrders() {
         <h2 id="active-title" className="font-heading text-lg font-semibold">On the way</h2>
         {active.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            No orders in progress. Delivered orders are listed in <Link href="/account/orders" className="font-medium text-primary underline-offset-4 hover:underline">My Orders</Link>.
+            No orders in progress. Delivered orders are listed in <Link href="/account/orders" className="font-medium text-primary underline-offset-4 hover:underline">My orders</Link>.
           </p>
         ) : (
           <ul className="mt-3 grid gap-3">

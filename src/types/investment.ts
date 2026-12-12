@@ -23,6 +23,12 @@ export interface InvestmentDomain {
   summary: string;
   /** Optional photograph. Without one the UI shows the domain's icon panel. */
   image?: ImageAsset;
+  /** A short paragraph shown at the top of the domain's details dialog. */
+  overview?: string;
+  /** What the work involves, one point per item. */
+  details?: string[];
+  /** Active and pilot locations (towns or districts). */
+  locations?: string[];
 }
 
 export interface InvestmentProject {

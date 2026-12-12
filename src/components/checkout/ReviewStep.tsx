@@ -236,7 +236,7 @@ export function ReviewStep({ catalog }: { catalog: Product[] }) {
           {busy ? "Placing order…" : "Place order"}
         </Button>
         <p className="mt-3 text-xs text-muted-foreground">
-          Cash on Delivery: pay in cash when your order arrives. You can cancel it until a seller accepts it.
+          Cash on Delivery: pay in cash when your order arrives. You can ask to cancel an order until it is packed (status “Ready for Dispatch”).
         </p>
       </OrderSummary>
     </div>
