@@ -113,3 +113,13 @@ describe("facets", () => {
     expect(facets.hasOutOfStock).toBe(catalog.some((p) => p.stock_status === "out_of_stock"));
   });
 });
+
+describe("deactivated categories in old links", () => {
+  it("drops category slugs that aren't live, so no stray filter or empty page remains", () => {
+    const params = new URLSearchParams("category=cosmetics,fruits,womens-apparel");
+    expect(parseCriteria(params, ["fruits", "vegetables"]).categories).toEqual(["fruits"]);
+    expect(parseCriteria(new URLSearchParams("category=cosmetics"), ["fruits"]).categories).toEqual([]);
+    // Without the live list (e.g. building the search request from already-checked criteria) nothing is dropped.
+    expect(parseCriteria(params).categories).toEqual(["cosmetics", "fruits", "womens-apparel"]);
+  });
+});

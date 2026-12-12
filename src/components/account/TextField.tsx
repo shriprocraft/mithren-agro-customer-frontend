@@ -9,6 +9,8 @@ interface TextFieldProps {
   error?: string;
   hint?: string;
   optional?: boolean;
+  /** Marks the label with a red asterisk (screen readers hear "required" from aria-required). */
+  required?: boolean;
   type?: HTMLInputTypeAttribute;
   inputMode?: "text" | "email" | "tel" | "numeric";
   autoComplete?: string;
@@ -18,13 +20,14 @@ interface TextFieldProps {
 }
 
 /** Labelled input with hint and inline error tied by aria-describedby (same look as the address form). */
-export function TextField({ name, label, value, onChange, error, hint, optional, type = "text", inputMode, autoComplete, placeholder, className }: TextFieldProps) {
+export function TextField({ name, label, value, onChange, error, hint, optional, required, type = "text", inputMode, autoComplete, placeholder, className }: TextFieldProps) {
   const id = `field-${name}`;
   const describedBy = [hint && !error && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn("grid gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {required && <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>}
         {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
       </label>
       <input

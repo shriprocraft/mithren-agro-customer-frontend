@@ -33,9 +33,9 @@ export function validateDeliveryApplication(form: DeliveryApplication): FieldErr
   else if (name.length < 2) errors.name = "Enter your full name";
   if (!form.phone.trim()) errors.phone = "Enter your mobile number";
   else if (!normalisePhone(form.phone)) errors.phone = "Enter a valid 10-digit mobile number";
+  // Address is optional; when given, it must be a usable address.
   const address = form.address.trim();
-  if (!address) errors.address = "Enter your address";
-  else if (address.length < 5) errors.address = "Enter your full address";
+  if (address && address.length < 5) errors.address = "Enter your full address";
   if (!form.pincode.trim()) errors.pincode = "Enter your pincode";
   else if (!/^[1-9]\d{5}$/.test(form.pincode.trim())) errors.pincode = "Enter a valid 6-digit pincode";
   if (!form.email.trim()) errors.email = "Enter your email address";

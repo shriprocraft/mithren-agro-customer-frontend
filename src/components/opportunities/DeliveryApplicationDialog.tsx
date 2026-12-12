@@ -14,8 +14,9 @@ import {
   type FieldErrors,
 } from "@/services/delivery-applications";
 
-// "Apply as a Delivery Agent": a five-field form in a dialog. The backend emails it to the team; the
-// applicant only sees a thank-you. Every field is required and checked here and again on the server.
+// "Apply as a Delivery Agent": a short form in a dialog. The backend emails it to the team; the applicant
+// only sees a thank-you. Name, phone number, pincode and email are required (red asterisk); the address
+// is optional. Every field is checked here and again on the server.
 
 const EMPTY: DeliveryApplication = { name: "", phone: "", address: "", pincode: "", email: "", website: "" };
 const ORDER: DeliveryApplicationField[] = ["name", "phone", "address", "pincode", "email"];
@@ -108,15 +109,15 @@ export function DeliveryApplicationDialog({ className, service = deliveryApplica
             <DialogHeader className="text-left">
               <DialogTitle className="font-heading text-xl font-semibold">Apply as a Delivery Agent</DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground">
-                Share your details and the Mithren Agro team will get in touch. All fields are required.
+                Share your details and the Mithren Agro team will get in touch. Fields marked <span aria-hidden="true" className="text-destructive">*</span><span className="sr-only">with an asterisk</span> are required.
               </DialogDescription>
             </DialogHeader>
             <form noValidate onSubmit={onSubmit} className="grid gap-4" aria-label="Delivery Agent application">
-              <TextField name="name" label="Name" value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" />
-              <TextField name="phone" label="Phone number" type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel-national" placeholder="10-digit mobile number" />
-              <TextField name="address" label="Address" value={form.address} onChange={set("address")} error={errors.address} autoComplete="street-address" />
-              <TextField name="pincode" label="Pincode" inputMode="numeric" value={form.pincode} onChange={set("pincode")} error={errors.pincode} autoComplete="postal-code" />
-              <TextField name="email" label="Email" type="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" />
+              <TextField name="name" label="Name" required value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" />
+              <TextField name="phone" label="Phone number" required type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel-national" placeholder="10-digit mobile number" />
+              <TextField name="address" label="Address" optional value={form.address} onChange={set("address")} error={errors.address} autoComplete="street-address" />
+              <TextField name="pincode" label="Pincode" required inputMode="numeric" value={form.pincode} onChange={set("pincode")} error={errors.pincode} autoComplete="postal-code" />
+              <TextField name="email" label="Email" required type="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" />
               {/* Hidden from people and assistive tech; bots that fill it are ignored by the server. */}
               <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                 <label htmlFor="field-website">Website</label>

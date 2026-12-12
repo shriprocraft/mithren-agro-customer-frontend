@@ -14,7 +14,7 @@ const GOOD = { name: "Ravi Kumar", phone: "98765 43210", address: "12, Gandhi Ro
 const fill = (values: Partial<typeof GOOD>) => {
   const labels: Record<keyof typeof GOOD, string> = { name: "Name", phone: "Phone number", address: "Address", pincode: "Pincode", email: "Email" };
   for (const [key, value] of Object.entries(values)) {
-    fireEvent.change(screen.getByLabelText(labels[key as keyof typeof GOOD]), { target: { value } });
+    fireEvent.change(screen.getByLabelText(new RegExp(`^${labels[key as keyof typeof GOOD]}`)), { target: { value } });
   }
 };
 
@@ -25,11 +25,13 @@ const open = async (service: DeliveryApplicationService | null) => {
 };
 
 describe("delivery application validation", () => {
-  it("requires all five fields and checks their format", () => {
+  it("requires name, phone, pincode and email; the address is optional but checked when given", () => {
     expect(Object.keys(validateDeliveryApplication({ name: "", phone: "", address: "", pincode: "", email: "" })).sort()).toEqual(
-      ["address", "email", "name", "phone", "pincode"],
+      ["email", "name", "phone", "pincode"],
     );
     expect(validateDeliveryApplication(GOOD)).toEqual({});
+    expect(validateDeliveryApplication({ ...GOOD, address: "" })).toEqual({});
+    expect(validateDeliveryApplication({ ...GOOD, address: "x" })).toEqual({ address: "Enter your full address" });
     expect(validateDeliveryApplication({ ...GOOD, phone: "12345", pincode: "012345", email: "ravi@" })).toEqual({
       phone: "Enter a valid 10-digit mobile number",
       pincode: "Enter a valid 6-digit pincode",
@@ -61,14 +63,36 @@ describe("delivery application service", () => {
 });
 
 describe("Apply as a Delivery Agent dialog", () => {
-  it("shows errors for empty fields and sends nothing", async () => {
+  it("marks the four required fields with a red asterisk and the address as optional", async () => {
+    const dialog = await open({ submit: vi.fn() });
+    for (const name of ["name", "phone", "pincode", "email"]) {
+      const input = dialog.querySelector(`#field-${name}`)!;
+      expect(input).toHaveAttribute("aria-required", "true");
+      const star = dialog.querySelector(`label[for="field-${name}"] .text-destructive`);
+      expect(star?.textContent).toBe("*");
+    }
+    expect(dialog.querySelector('label[for="field-address"] .text-destructive')).toBeNull();
+    expect(dialog.querySelector('label[for="field-address"]')).toHaveTextContent("Address (optional)");
+  });
+
+  it("shows errors for the empty required fields and sends nothing", async () => {
     const submit = vi.fn();
     const dialog = await open({ submit });
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Submit application" })));
     expect(submit).not.toHaveBeenCalled();
-    for (const message of ["Enter your name", "Enter your mobile number", "Enter your address", "Enter your pincode", "Enter your email address"]) {
+    for (const message of ["Enter your name", "Enter your mobile number", "Enter your pincode", "Enter your email address"]) {
       expect(within(dialog).getByText(message)).toBeInTheDocument();
     }
+    expect(within(dialog).queryByText("Enter your address")).toBeNull();
+  });
+
+  it("sends an application without an address", async () => {
+    const submit = vi.fn().mockResolvedValue({ ok: true });
+    const dialog = await open({ submit });
+    fill({ ...GOOD, address: "" });
+    await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Submit application" })));
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ address: "" }));
+    expect(screen.getByText(/Someone from the Mithren Agro team will contact you shortly/)).toBeInTheDocument();
   });
 
   it("thanks the applicant once the application is sent", async () => {

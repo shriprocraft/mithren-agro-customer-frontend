@@ -46,8 +46,9 @@ export function Marketplace({ products, categories, vendorNames }: MarketplacePr
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [search, setOptimisticSearch] = useOptimistic(params.toString());
-  const committed = parseCriteria(new URLSearchParams(params.toString()));
-  const criteria = parseCriteria(new URLSearchParams(search));
+  const liveCategories = categories.map((category) => category.slug);
+  const committed = parseCriteria(new URLSearchParams(params.toString()), liveCategories);
+  const criteria = parseCriteria(new URLSearchParams(search), liveCategories);
   const { state: found, retry } = useCatalogSearch(committed, products);
   const results = found.products;
   const searching = pending || found.status === "loading";

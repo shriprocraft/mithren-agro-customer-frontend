@@ -49,15 +49,19 @@ const rupees = (value: string | null) => {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 };
 
-/** Reads criteria from URL search params, ignoring anything unknown or malformed. */
-export function parseCriteria(params: URLSearchParams): MarketplaceCriteria {
+/**
+ * Reads criteria from URL search params, ignoring anything unknown or malformed. With `knownCategories`,
+ * category slugs not in that list (for example a category the Super Admin has deactivated) are dropped,
+ * so an old link shows every product instead of an empty page with a stray filter chip.
+ */
+export function parseCriteria(params: URLSearchParams, knownCategories?: readonly string[]): MarketplaceCriteria {
   const sort = params.get("sort");
   let minPrice = rupees(params.get("min"));
   let maxPrice = rupees(params.get("max"));
   if (minPrice != null && maxPrice != null && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
   return {
     query: (params.get("q") ?? "").trim(),
-    categories: [...new Set(list(params.get("category")).filter(isCategorySlug))],
+    categories: [...new Set(list(params.get("category")).filter(isCategorySlug))].filter((slug) => !knownCategories || knownCategories.includes(slug)),
     minPrice,
     maxPrice,
     availability: list(params.get("stock")).filter((v): v is Availability => v === "in_stock" || v === "out_of_stock"),
