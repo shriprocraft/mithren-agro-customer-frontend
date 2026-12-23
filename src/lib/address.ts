@@ -38,7 +38,7 @@ const required: { field: keyof AddressInput; label: string }[] = [
   { field: "street", label: "Enter the street and locality" },
   { field: "city", label: "Enter the city" },
   { field: "state", label: "Choose a state" },
-  { field: "pincode", label: "Enter the PIN code" },
+  { field: "pincode", label: "Enter your PIN code" },
 ];
 
 /** Returns one message per invalid field; an empty object means the address is valid. */
@@ -51,7 +51,7 @@ export function validateAddress(input: AddressInput): AddressErrors {
   if (!errors.mobile && !normalizeMobile(input.mobile)) {
     errors.mobile = "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9";
   }
-  if (!errors.pincode && !isValidPincode(input.pincode)) errors.pincode = "Enter a valid 6-digit PIN code";
+  if (!errors.pincode && !isValidPincode(input.pincode)) errors.pincode = "Enter a valid 6-digit Indian PIN code";
   if (!errors.state && !indianStates.includes(input.state)) errors.state = "Choose a state from the list";
   if (!addressTypes.includes(input.type)) errors.type = "Choose Home, Work or Other";
   return errors;

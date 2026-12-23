@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api-client";
 import { useEffect } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -170,6 +171,20 @@ describe("address book storage", () => {
 
     expect(result).toEqual({ address: null, saved: false });
     expect(book.addresses).toEqual([]);
+  });
+
+  it("says which field the account API refused, on add and on edit", async () => {
+    const reason = "Pincode 641010 is in Coimbatore district. Check the city or the pincode.";
+    const refuse = vi.fn(async () => {
+      throw new ApiError("validation_error", "Some details need correcting.", 422, undefined, { fields: { pincode: reason, unknown: "x" } });
+    });
+    renderBook(signedIn, { ...fakeAddressService(), create: refuse, update: refuse });
+    await waitFor(() => expect(book.hydrated).toBe(true));
+
+    await act(async () => {
+      expect(await book.add(input)).toEqual({ address: null, saved: false, errors: { pincode: reason } });
+      expect(await book.update("acc-1", input)).toEqual({ saved: false, errors: { pincode: reason } });
+    });
   });
 
   it("guests keep using browser storage and never call the API", async () => {

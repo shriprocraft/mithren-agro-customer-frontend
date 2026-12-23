@@ -62,9 +62,14 @@ export function undeliverableNames(quote: Quote | null | undefined): string[] {
   return [...new Set((quote?.lines ?? []).filter((line) => line.issue === "not_deliverable").map((line) => line.name))];
 }
 
-/** The first reason checkout can't continue other than delivery to the pincode (shown separately). */
+/** Why the delivery pincode itself is refused (it doesn't exist, or doesn't fit the address); null when it's fine. */
+export function pincodeProblem(quote: Quote | null | undefined): string | null {
+  return quote?.blockers.find((b) => b.code === "invalid_pincode")?.message ?? null;
+}
+
+/** The first reason checkout can't continue other than the delivery pincode (shown with the address). */
 export function otherBlocker(quote: Quote | null | undefined): string | null {
-  return quote?.blockers.find((b) => b.code !== "not_deliverable")?.message ?? null;
+  return quote?.blockers.find((b) => b.code !== "not_deliverable" && b.code !== "invalid_pincode")?.message ?? null;
 }
 
 /** What the customer agreed to when reviewing: items, quantities, prices and the total. */

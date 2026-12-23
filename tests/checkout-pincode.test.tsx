@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AddressStep } from "@/components/checkout/AddressStep";
 import { ReviewStep } from "@/components/checkout/ReviewStep";
@@ -9,16 +9,16 @@ import type { CartItem } from "@/types/cart";
 import type { Quote, QuoteLine } from "@/types/checkout";
 import { products } from "./fixtures/catalog/products";
 
-// The delivery address's pincode decides what fruit and veg can be delivered. Tests browse with 600002
-// (tests/setup.ts) and deliver to an address in 560001.
+// The delivery address's pincode is required, checked by the store, and decides what fruit and veg can be delivered.
 
 const quoteMock = vi.hoisted(() => vi.fn());
 vi.mock("@/services/checkout", async (original) => ({
   ...(await original<typeof import("@/services/checkout")>()),
   checkoutQuotes: { quote: (...args: unknown[]) => quoteMock(...args) },
 }));
+const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push, refresh: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => "/checkout/address",
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -46,32 +46,94 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   quoteMock.mockReset();
+  push.mockReset();
   quoteMock.mockResolvedValue(undeliverable());
   localStorage.setItem("mithren.cart", JSON.stringify(cart));
   localStorage.setItem("mithren.addresses", JSON.stringify([address]));
   sessionStorage.setItem("mithren.checkout", JSON.stringify({ source: { kind: "cart" }, address_id: "a1" }));
 });
 
+const fine = (): Quote => ({ ...undeliverable(), lines: [{ ...undeliverable().lines[0]!, issue: undefined }], blockers: [], can_checkout: true });
+const refused = (pincode: string): Quote => ({ ...fine(), blockers: [{ code: "invalid_pincode", message: `${pincode} isn't a valid Indian pincode. Check it and try again.` }], can_checkout: false });
+const openStep = (authService: AuthService = unavailableAuthService) => render(<AppProviders authService={authService}><AddressStep catalog={products} /></AppProviders>);
+
 describe("checkout address step", () => {
-  it("points out a pincode different from the browsing one and lists what can't be delivered there", async () => {
-    render(<AppProviders authService={unavailableAuthService}><AddressStep catalog={products} /></AppProviders>);
-    expect(await screen.findByText(/Delivery address pincode \(560001\) differs from your browsing pincode \(600002\)\./)).toHaveTextContent(
-      "Item availability and delivery eligibility are verified against your delivery address pincode (560001).");
+  it("lists what can't be delivered to the address and doesn't open the review", async () => {
+    openStep();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("This item can’t be delivered to 560001:");
     expect(within(alert).getByRole("listitem")).toHaveTextContent("Tomatoes");
-    // Checked against the address pincode, not the browsing one; the step stays usable.
     expect(quoteMock).toHaveBeenLastCalledWith([{ product_id: tomatoes.id, variant_id: "1kg", quantity: 2 }], null, "560001");
-    expect(screen.getByRole("button", { name: /Continue to review/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Continue to review/ }));
+    expect(screen.getByText(/Choose an address we can deliver these items to/)).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 
-  it("says nothing extra when the address pincode is the browsing pincode and everything can be delivered", async () => {
-    localStorage.setItem("mithren.addresses", JSON.stringify([{ ...address, pincode: "600002" }]));
-    quoteMock.mockResolvedValue({ ...undeliverable(), lines: [{ ...undeliverable().lines[0]!, issue: undefined }], blockers: [], can_checkout: true });
-    render(<AppProviders authService={unavailableAuthService}><AddressStep catalog={products} /></AppProviders>);
-    await waitFor(() => expect(quoteMock).toHaveBeenCalledWith(expect.anything(), null, "600002"));
-    expect(screen.queryByText(/differs from your browsing pincode/)).toBeNull();
+  it("continues when everything can be delivered", async () => {
+    quoteMock.mockResolvedValue(fine());
+    openStep();
+    await waitFor(() => expect(quoteMock).toHaveBeenCalledWith(expect.anything(), null, "560001"));
     expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Continue to review/ }));
+    expect(push).toHaveBeenCalledWith("/checkout/review");
+  });
+
+  it("won't continue with a saved address whose pincode the store refuses", async () => {
+    quoteMock.mockResolvedValue(refused("560001"));
+    openStep();
+    expect(await screen.findByText(/560001 isn't a valid Indian pincode/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Continue to review/ }));
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("the PIN code field", () => {
+  const pin = () => screen.getByLabelText("PIN code");
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save and use this address" }));
+  const fill = (pincode: string) => {
+    type("Full name", "Asha Rao");
+    type("Mobile number", "9876543210");
+    type("House / flat / building", "12B");
+    type("Street and locality", "MG Road");
+    type("City", "Bengaluru");
+    type("State", "Karnataka");
+    type("PIN code", pincode);
+  };
+  beforeEach(() => {
+    localStorage.setItem("mithren.addresses", "[]");
+    quoteMock.mockImplementation(async (_items, _address, pincode) => (pincode === "123456" ? refused(pincode) : fine()));
+  });
+
+  it("is marked required, and is refused when empty or malformed", async () => {
+    openStep();
+    await screen.findByRole("heading", { name: "Add a delivery address" });
+    expect(pin()).toHaveAttribute("aria-required", "true");
+    expect(pin().closest("div")).toHaveTextContent("PIN code*");
+    fill("");
+    save();
+    expect(screen.getByText("Enter your PIN code")).toBeInTheDocument();
+    expect(pin()).toHaveFocus();
+    for (const bad of ["000000", "60000", "60000a"]) {
+      type("PIN code", bad);
+      save();
+      expect(screen.getByText("Enter a valid 6-digit Indian PIN code")).toBeInTheDocument();
+    }
+    expect(JSON.parse(localStorage.getItem("mithren.addresses")!)).toEqual([]);
+  });
+
+  it("says so on the field when the store doesn't know the pincode, and saves once it is corrected", async () => {
+    openStep();
+    await screen.findByRole("heading", { name: "Add a delivery address" });
+    fill("123456");
+    expect(await screen.findByText(/123456 isn't a valid Indian pincode/)).toHaveAttribute("id", "address-pincode-error");
+    save();
+    expect(pin()).toHaveFocus();
+    expect(JSON.parse(localStorage.getItem("mithren.addresses")!)).toEqual([]);
+    type("PIN code", "560001");
+    expect(screen.queryByText(/123456 isn't a valid/)).toBeNull();
+    save();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("mithren.addresses")!)).toMatchObject([{ pincode: "560001" }]));
   });
 });
 
@@ -85,12 +147,18 @@ describe("checkout review step", () => {
   it("says which items can't be delivered to the address pincode, and why, with a way to change the address", async () => {
     render(<AppProviders authService={signedIn}><ReviewStep catalog={products} /></AppProviders>);
     expect(await screen.findByRole("heading", { name: "Your cart needs attention" })).toBeInTheDocument();
-    expect(screen.getByText(
-      "Your delivery address pincode (560001) does not match your browsing pincode (600002), and the following item cannot be delivered to 560001:",
-    )).toBeInTheDocument();
+    expect(screen.getByText("The following item cannot be delivered to your delivery address PIN code (560001):")).toBeInTheDocument();
     const list = screen.getByRole("list", { name: "Items that can’t be delivered to 560001" });
     expect(within(list).getByRole("listitem")).toHaveTextContent("Tomatoes");
     expect(screen.getByRole("link", { name: "Change delivery address" })).toHaveAttribute("href", "/checkout/address");
     expect(screen.getByRole("link", { name: "Return to cart" })).toHaveAttribute("href", "/cart");
+  });
+
+  it("offers no way to order with a refused pincode", async () => {
+    quoteMock.mockResolvedValue(refused("560001"));
+    render(<AppProviders authService={signedIn}><ReviewStep catalog={products} /></AppProviders>);
+    expect(await screen.findByRole("heading", { name: "Check your delivery PIN code" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Place order/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Change delivery address" })).toHaveAttribute("href", "/checkout/address");
   });
 });

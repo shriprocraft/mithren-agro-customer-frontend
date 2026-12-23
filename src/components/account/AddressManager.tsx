@@ -35,11 +35,11 @@ export function AddressManager() {
   const [mode, setMode] = useState<Mode>({ kind: "list" });
   // One change at a time, so a double click can't save an address twice.
   const busy = useRef(false);
-  const once = async (change: () => Promise<void>) => {
-    if (busy.current) return;
+  const once = async <T,>(change: () => Promise<T>): Promise<T | undefined> => {
+    if (busy.current) return undefined;
     busy.current = true;
     try {
-      await change();
+      return await change();
     } finally {
       busy.current = false;
     }
@@ -47,10 +47,10 @@ export function AddressManager() {
 
   const addAddress = async (input: Parameters<typeof book.add>[0]) => {
     const wasEmpty = book.addresses.length === 0;
-    const { address, saved } = await book.add(input);
+    const { address, saved, errors } = await book.add(input);
     // The account API makes the first address the default itself; browser storage needs it set here.
     if (saved && address && wasEmpty && book.storage === "browser") await book.setDefault(address.id);
-    return saved;
+    return { saved, errors };
   };
 
   if (!book.hydrated) return <LoadingState label="Loading your addresses…" />;
@@ -65,8 +65,9 @@ export function AddressManager() {
             initial={editing}
             submitLabel={editing ? "Save changes" : "Save address"}
             onSubmit={(input) =>
-              void once(async () => {
-                const saved = editing ? await book.update(editing.id, input) : await addAddress(input);
+              once(async () => {
+                const { saved, errors } = editing ? await book.update(editing.id, input) : await addAddress(input);
+                if (errors) return errors; // shown on the fields; the form stays open
                 if (saved) {
                   toast.success(editing ? "Address updated" : "Address saved", { id: "address", description: `${input.full_name}, ${input.city}` });
                   setMode({ kind: "list" });
@@ -75,6 +76,7 @@ export function AddressManager() {
                   // Browser storage keeps the change for this visit; an account change failed, so the form stays open.
                   if (book.storage === "browser") setMode({ kind: "list" });
                 }
+                return undefined;
               })
             }
             onCancel={() => setMode({ kind: "list" })}

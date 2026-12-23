@@ -1,4 +1,3 @@
-import { readPincode } from "@/lib/pincode";
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { createApiClient, type ApiClient } from "@/lib/api-client";
 import type { Quote, QuoteItemInput } from "@/types/checkout";
@@ -7,22 +6,18 @@ import type { Quote, QuoteItemInput } from "@/types/checkout";
 
 export interface CheckoutQuoteService {
   /** Prices the items. An address id is sent only for an address in the customer's backend account; otherwise
-   * `pincode` (the delivery address's, when known) or the browsing pincode decides what can be delivered. */
+   * the delivery address's `pincode`, once known, decides what can be delivered. */
   quote(items: QuoteItemInput[], addressId?: string | null, pincode?: string | null): Promise<Quote>;
 }
 
 export function createHttpCheckoutQuotes(client: ApiClient): CheckoutQuoteService {
   return {
-    quote: (items, addressId, pincode) => {
-      // Without a saved address: the delivery address's pincode, else the browsing pincode, decides what fruit
-      // and veg can be delivered.
-      const deliverTo = pincode || readPincode();
-      return client.request<Quote>(apiEndpoints.checkout.quote, {
+    quote: (items, addressId, pincode) =>
+      client.request<Quote>(apiEndpoints.checkout.quote, {
         method: "POST",
-        body: { items, ...(addressId ? { address_id: addressId } : deliverTo ? { pincode: deliverTo } : {}) },
+        body: { items, ...(addressId ? { address_id: addressId } : pincode ? { pincode } : {}) },
         timeoutMs: 10_000,
-      });
-    },
+      }),
   };
 }
 

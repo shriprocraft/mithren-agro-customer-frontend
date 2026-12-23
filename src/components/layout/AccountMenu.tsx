@@ -49,8 +49,6 @@ export function AccountMenu() {
         <span className="hidden max-w-36 truncate sm:inline" aria-hidden="true">
           {pillName}
         </span>
-        {/* At the pill's right end, lined up with the location pill's chevron below: both pills end at the
-            same edge with the same right padding (sm:pr-4, as in DeliveryLocationSelector). Keep them in step. */}
         <ChevronDown className="hidden size-4 shrink-0 text-muted-foreground sm:ml-auto sm:block" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] gap-3 p-4">

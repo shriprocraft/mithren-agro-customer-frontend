@@ -1,9 +1,7 @@
-import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { apiBaseUrl } from "@/config/api";
 import { createApiClient } from "@/lib/api-client";
 import { createHttpCatalog, type CatalogReader } from "@/services/catalog-http";
-import { pincodeFromCookie } from "@/lib/pincode";
 import type { Category, Product, Vendor } from "@/types/catalog";
 
 // The only layer pages call for catalogue data (guide, Section M). Everything comes from the customer
@@ -23,9 +21,7 @@ export class CatalogUnavailableError extends Error {
 async function catalog(): Promise<CatalogReader> {
   await connection();
   if (!apiBaseUrl) throw new CatalogUnavailableError();
-  // The visitor's delivery pincode (lib/pincode.ts): fruits and vegetables are limited to sellers serving it.
-  const pincode = pincodeFromCookie((await cookies()).toString());
-  return createHttpCatalog(createApiClient(apiBaseUrl), pincode);
+  return createHttpCatalog(createApiClient(apiBaseUrl));
 }
 
 export async function getCategories(): Promise<Category[]> {

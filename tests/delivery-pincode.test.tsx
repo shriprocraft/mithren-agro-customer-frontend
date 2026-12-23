@@ -1,53 +1,28 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { TrackingTimeline } from "@/components/orders/TrackingTimeline";
-import { PurchasePanel } from "@/components/products/PurchasePanel";
 import { AppProviders } from "@/context/AppProviders";
-import { isPincode, pincodeFromCookie } from "@/lib/pincode";
 import { unavailableAuthService } from "@/services/auth/unavailable";
+import type { AuthService } from "@/types/auth";
 import type { Order } from "@/types/order";
-import { products } from "./fixtures/catalog/products";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 
+const signedIn: AuthService = {
+  ...unavailableAuthService,
+  mode: "backend",
+  getSession: async () => ({ source: "backend", customer: { id: "c1", full_name: "Asha Rao", email: "a@example.com", phone: "+919876543210" } }),
+};
+
+// The delivery pincode is asked for with the delivery address, at checkout (tests/checkout-pincode.test.tsx).
 describe("delivery pincode", () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it("reads only a valid 6-digit pincode from cookies", () => {
-    expect(pincodeFromCookie("a=1; mithren_pincode=641010; b=2")).toBe("641010");
-    expect(pincodeFromCookie("mithren_pincode=041010")).toBeNull();
-    expect(pincodeFromCookie("mithren_pincode=64101")).toBeNull();
-    expect(pincodeFromCookie(undefined)).toBeNull();
-    expect(isPincode("600002")).toBe(true);
-  });
-
-  it("asks a visitor without a pincode for one, and won't close until a valid one is saved", async () => {
-    document.cookie = "mithren_pincode=; path=/; max-age=0";
-    window.localStorage.clear();
-    const reload = vi.fn();
-    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, reload, protocol: "http:" } as Location);
-    render(<AppProviders authService={unavailableAuthService}><p>Shop</p></AppProviders>);
-    const dialog = await screen.findByRole("dialog", { name: "Where should we deliver?" });
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
-    fireEvent.keyDown(dialog, { key: "Escape" });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("Delivery pincode"), { target: { value: "64101" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save pincode" }));
-    expect(screen.getByText("Enter a valid 6-digit pincode.")).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("Delivery pincode"), { target: { value: "641010" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save pincode" })));
-    expect(pincodeFromCookie(document.cookie)).toBe("641010");
-    expect(window.localStorage.getItem("mithren.delivery-pincode")).toBe("641010");
-    expect(reload).toHaveBeenCalled();
-  });
-
-  it("explains a fruit or vegetable that can't be delivered, instead of offering to buy it", () => {
-    const veg = { ...products[0]!, local_delivery: true, deliverable: false };
-    render(<AppProviders authService={unavailableAuthService}><PurchasePanel product={veg} pincode="641010" /></AppProviders>);
-    expect(screen.getByRole("alert")).toHaveTextContent("Not deliverable to pincode 641010");
-    expect(screen.queryByRole("button", { name: /add to cart/i })).toBeNull();
+  it.each([["a guest", unavailableAuthService], ["a customer who just signed in", signedIn]])("never asks %s for a pincode, in a dialog or in the header", async (_who, authService) => {
+    render(<AppProviders authService={authService}><SiteHeader catalog={[]} /><p>Shop</p></AppProviders>);
+    if (authService === signedIn) await screen.findByRole("button", { name: "Account: signed in as Asha Rao" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(/deliver(ing)? to|pincode/i)).toBeNull();
+    for (const name of [/wishlist/i, /cart/i, /account/i]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
   });
 
   it("shows courier orders as placed, accepted and packed, with the 7-working-day notice", () => {

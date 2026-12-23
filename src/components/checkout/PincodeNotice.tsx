@@ -1,21 +1,7 @@
-import { MapPin, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 
-// Shown at checkout when the delivery address's pincode decides what can be delivered: a note when it
-// differs from the pincode the customer is browsing with ("Deliver to XXXXXX"), and the items (fruits and
-// vegetables) that can't be delivered to the address pincode.
-
-export function PincodeMismatchNotice({ addressPincode, browsingPincode }: { addressPincode: string; browsingPincode: string | null }) {
-  if (!browsingPincode || browsingPincode === addressPincode) return null;
-  return (
-    <p role="status" className="flex items-start gap-2 rounded-2xl border border-border bg-secondary p-3 text-sm text-secondary-foreground">
-      <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span>
-        Delivery address pincode ({addressPincode}) differs from your browsing pincode ({browsingPincode}). Item availability and
-        delivery eligibility are verified against your delivery address pincode ({addressPincode}).
-      </span>
-    </p>
-  );
-}
+// Shown at checkout with the delivery address: the items (fruits and vegetables) whose sellers don't deliver
+// to its pincode. Everything else ships to any valid pincode in India.
 
 export function UndeliverableItems({ addressPincode, names }: { addressPincode: string; names: string[] }) {
   if (names.length === 0) return null;

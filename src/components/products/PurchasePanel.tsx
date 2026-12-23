@@ -21,7 +21,7 @@ import type { Product } from "@/types/catalog";
 // can't be chosen. "Buy now" checks out just this option at the chosen quantity and leaves the cart as
 // it is; it is the logo-gold action and shows a spinner until checkout has opened. The two buttons
 // share one row at every width, so both stay on the first screen on phones.
-export function PurchasePanel({ product, seller, pincode }: { product: Product; seller?: string; pincode?: string | null }) {
+export function PurchasePanel({ product, seller }: { product: Product; seller?: string }) {
   const router = useRouter();
   const { start } = useCheckout();
   const [variantId, setVariantId] = useState(() => defaultVariant(product)?.id);
@@ -39,19 +39,6 @@ export function PurchasePanel({ product, seller, pincode }: { product: Product; 
     start({ kind: "buy_now", product_id: product.id, ...(selection.variant && { variant_id: selection.variant.id }), quantity });
     startOpening(() => router.push("/checkout/address"));
   };
-
-  // Fruits and vegetables whose seller doesn't deliver to the visitor's pincode can't be bought.
-  if (product.deliverable === false) {
-    return (
-      <div role="alert" className="mt-6 rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-        <p className="font-semibold text-destructive">Not deliverable to pincode {pincode ?? "you chose"}</p>
-        <p className="mt-1 text-muted-foreground">
-          This seller doesn&apos;t deliver fruits and vegetables to your pincode. Change your pincode in the header, or browse
-          what&apos;s available near you.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div>

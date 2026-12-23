@@ -114,8 +114,8 @@ describe("quote helpers", () => {
     await service.quote([{ product_id: "p", quantity: 1 }]);
     await service.quote([{ product_id: "p", quantity: 1 }], "addr-1");
     expect(calls).toEqual([
-      // Without an address, the browser's delivery pincode goes with the items.
-      ["/checkout/quote", { method: "POST", body: { items: [{ product_id: "p", quantity: 1 }], pincode: "600002" }, timeoutMs: 10_000 }],
+      // Without an address or a typed pincode, only the items are sent.
+      ["/checkout/quote", { method: "POST", body: { items: [{ product_id: "p", quantity: 1 }] }, timeoutMs: 10_000 }],
       ["/checkout/quote", { method: "POST", body: { items: [{ product_id: "p", quantity: 1 }], address_id: "addr-1" }, timeoutMs: 10_000 }],
     ]);
   });

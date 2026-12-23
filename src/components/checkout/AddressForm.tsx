@@ -10,36 +10,49 @@ import { addressTypes, type AddressInput } from "@/types/order";
 interface AddressFormProps {
   initial?: AddressInput;
   submitLabel: string;
-  onSubmit: (address: AddressInput) => void;
+  /** May return the fields the server refused; their messages are shown until the next edit. */
+  onSubmit: (address: AddressInput) => void | Promise<AddressErrors | undefined>;
   onCancel?: () => void;
   /** Called as the PIN code is typed, so checkout can check delivery to it. */
   onPincodeChange?: (pincode: string) => void;
+  /** Why the typed PIN code is refused (checked by the store while typing). The form can't be saved with it. */
+  pincodeError?: string | null;
+  /** Shown under the PIN code: e.g. the items that can't be delivered there. */
+  pincodeNote?: ReactNode;
 }
 
 // Delivery address form. Errors appear after the first submit attempt (or once a field is left),
-// are tied to their fields with aria-describedby, and focus moves to the first invalid field.
-export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onCancel, onPincodeChange }: AddressFormProps) {
+// are tied to their fields with aria-describedby, and focus moves to the first invalid field. Fields the
+// server refuses on saving (a PIN code that doesn't exist) are marked the same way.
+export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onCancel, onPincodeChange, pincodeError, pincodeNote }: AddressFormProps) {
   const [values, setValues] = useState<AddressInput>(initial);
   const [touched, setTouched] = useState<Partial<Record<keyof AddressInput, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [refused, setRefused] = useState<AddressErrors>({});
   const errors = validateAddress(values);
-  const visible = (field: keyof AddressInput) => (submitted || touched[field] ? errors[field] : undefined);
+  const badPincode = errors.pincode ? undefined : (pincodeError ?? undefined);
+  if (badPincode) errors.pincode = badPincode;
+  const visible = (field: keyof AddressInput) =>
+    (submitted || touched[field] || (field === "pincode" && badPincode) ? errors[field] : undefined) ?? refused[field];
+  const wrong = new Set([...Object.keys(errors), ...Object.keys(refused)]).size;
 
   const set = (field: keyof AddressInput) => (value: string) => {
+    setRefused({});
     setValues((v) => ({ ...v, [field]: value }));
     if (field === "pincode") onPincodeChange?.(value.trim());
   };
   const blur = (field: keyof AddressInput) => () => setTouched((t) => ({ ...t, [field]: true }));
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const focusFirst = (found: AddressErrors) => form.querySelector<HTMLElement>(`[name="${Object.keys(found)[0]}"]`)?.focus();
     setSubmitted(true);
-    const first = Object.keys(errors)[0] as keyof AddressErrors | undefined;
-    if (first) {
-      event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      return;
-    }
-    onSubmit(values);
+    if (Object.keys(errors).length > 0) return focusFirst(errors);
+    const found = await onSubmit(values);
+    if (!found) return;
+    setRefused(found);
+    focusFirst(found);
   };
 
   const field = (name: keyof AddressInput, label: string, props: { optional?: boolean; placeholder?: string; autoComplete?: string; inputMode?: "numeric" | "tel" | "text"; maxLength?: number; hint?: string; className?: string } = {}) => (
@@ -65,10 +78,13 @@ export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onC
   );
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-      {submitted && Object.keys(errors).length > 0 && (
+    <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4 sm:grid-cols-2">
+      <p className="text-xs text-muted-foreground sm:col-span-2">
+        Fields marked <span className="text-destructive">*</span> are required.
+      </p>
+      {submitted && wrong > 0 && (
         <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          Please fix the {Object.keys(errors).length === 1 ? "highlighted field" : `${Object.keys(errors).length} highlighted fields`} below.
+          Please fix the {wrong === 1 ? "highlighted field" : `${wrong} highlighted fields`} below.
         </p>
       )}
       {field("full_name", "Full name", { autoComplete: "name", placeholder: "Enter the recipient’s full name" })}
@@ -96,7 +112,8 @@ export function AddressForm({ initial = emptyAddress, submitLabel, onSubmit, onC
           </select>
         )}
       </Field>
-      {field("pincode", "PIN code", { placeholder: "6-digit PIN code", autoComplete: "postal-code", inputMode: "numeric", maxLength: 6 })}
+      {field("pincode", "PIN code", { placeholder: "6-digit PIN code", autoComplete: "postal-code", inputMode: "numeric", maxLength: 6, hint: "We deliver to this PIN code, so check it’s right." })}
+      {pincodeNote && <div className="sm:col-span-2">{pincodeNote}</div>}
 
       <fieldset className="sm:col-span-2">
         <legend className="text-sm font-medium">Address type</legend>
@@ -125,10 +142,14 @@ function Field({ name, label, optional, error, hint, className, children }: { na
   const ids = [hint && !error && `address-${name}-hint`, error && `address-${name}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <label htmlFor={`address-${name}`} className="text-sm font-medium">
-        {label}
-        {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
-      </label>
+      {/* The asterisk sits beside the label, not in it: assistive tech hears aria-required instead. */}
+      <span className="flex gap-0.5 text-sm font-medium">
+        <label htmlFor={`address-${name}`}>
+          {label}
+          {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
+        </label>
+        {!optional && <span aria-hidden="true" className="text-destructive">*</span>}
+      </span>
       {children(ids)}
       {hint && !error && <p id={`address-${name}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
       {error && <p id={`address-${name}-error`} className="text-xs text-destructive">{error}</p>}

@@ -3,8 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useBackendCustomerId, useOptionalAuth } from "@/context/AuthContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
-import { cleanAddress, parseAddresses } from "@/lib/address";
-import { accountAddressService, type AddressService } from "@/services/addresses";
+import { cleanAddress, parseAddresses, type AddressErrors } from "@/lib/address";
+import { accountAddressService, addressFieldErrors, type AddressService } from "@/services/addresses";
 import type { Address, AddressInput } from "@/types/order";
 
 // Saved delivery addresses. A customer signed in through the backend uses their account's address book
@@ -22,9 +22,10 @@ interface AddressBookValue {
   // Each change resolves to whether it was stored (false when site storage is blocked, or the account
   // API refused or couldn't be reached), so the UI reports success only once it is saved.
   setDefault: (id: string | null) => Promise<boolean>;
+  // `errors` names the fields the account API refused (such as a pincode that doesn't exist).
   /** Saves a validated address. `address` is null when an account save failed. */
-  add: (input: AddressInput) => Promise<{ address: Address | null; saved: boolean }>;
-  update: (id: string, input: AddressInput) => Promise<boolean>;
+  add: (input: AddressInput) => Promise<{ address: Address | null; saved: boolean; errors?: AddressErrors }>;
+  update: (id: string, input: AddressInput) => Promise<{ saved: boolean; errors?: AddressErrors }>;
   remove: (id: string) => Promise<boolean>;
 }
 
@@ -92,17 +93,17 @@ export function AddressBookProvider({ children, service = accountAddressService 
             // The account's first address becomes its default (the API does the same).
             updateAccount((book) => ({ ...book, addresses: [address, ...book.addresses], defaultId: book.addresses.length === 0 ? address.id : book.defaultId }));
             return { address, saved: true };
-          } catch {
-            return { address: null, saved: false };
+          } catch (error) {
+            return { address: null, saved: false, errors: addressFieldErrors(error) };
           }
         },
         update: async (id, input) => {
           try {
             const address = await service.update(id, input);
             updateAccount((book) => ({ ...book, addresses: book.addresses.map((a) => (a.id === id ? address : a)) }));
-            return true;
-          } catch {
-            return false;
+            return { saved: true };
+          } catch (error) {
+            return { saved: false, errors: addressFieldErrors(error) };
           }
         },
         remove: async (id) => {
@@ -128,8 +129,9 @@ export function AddressBookProvider({ children, service = accountAddressService 
         const saved = setStored((current) => [...current, address]);
         return { address, saved };
       },
-      update: async (id, input) =>
-        setStored((current) => current.map((a) => (a.id === id ? { ...cleanAddress(input), id } : a))),
+      update: async (id, input) => ({
+        saved: setStored((current) => current.map((a) => (a.id === id ? { ...cleanAddress(input), id } : a))),
+      }),
       remove: async (id) => {
         const saved = setStored((current) => current.filter((a) => a.id !== id));
         if (id === browserDefaultId) setStoredDefault(null);

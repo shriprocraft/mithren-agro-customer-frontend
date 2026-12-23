@@ -5,7 +5,6 @@ import { MotionConfig } from "framer-motion";
 import { AddressBookProvider } from "@/context/AddressBookContext";
 import { AnnouncerProvider } from "@/context/AnnouncerContext";
 import { AuthProvider } from "@/context/AuthContext";
-import { DeliveryPincodeProvider } from "@/context/DeliveryPincodeContext";
 import { ProfileGate } from "@/components/account/ProfileGate";
 import { CartProvider } from "@/context/CartContext";
 import { CheckoutProvider } from "@/context/CheckoutContext";
@@ -43,10 +42,8 @@ export function AppProviders({
                 <AddressBookProvider>
                   <CheckoutProvider>
                     <OrdersProvider {...(ordersService !== undefined && { service: ordersService })}>
-                      <DeliveryPincodeProvider>
-                        <ProfileGate />
-                        {children}
-                      </DeliveryPincodeProvider>
+                      <ProfileGate />
+                      {children}
                     </OrdersProvider>
                   </CheckoutProvider>
                 </AddressBookProvider>

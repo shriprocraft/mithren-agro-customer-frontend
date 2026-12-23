@@ -1,6 +1,6 @@
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
-import { createApiClient, type ApiClient } from "@/lib/api-client";
-import { cleanAddress } from "@/lib/address";
+import { ApiError, createApiClient, type ApiClient } from "@/lib/api-client";
+import { cleanAddress, emptyAddress, type AddressErrors } from "@/lib/address";
 import type { Address, AddressInput } from "@/types/order";
 
 // The signed-in customer's address book on the backend (docs/BACKEND_CONTRACTS.md, "Addresses").
@@ -38,6 +38,14 @@ export function toAddressPayload(input: AddressInput) {
     latitude: clean.latitude ?? null,
     longitude: clean.longitude ?? null,
   };
+}
+
+/** The API's message for each address field it refused (422 `error.fields`), e.g. a pincode that doesn't exist. */
+export function addressFieldErrors(error: unknown): AddressErrors | undefined {
+  const fields = error instanceof ApiError && error.code === "validation_error" ? error.details?.fields : undefined;
+  if (typeof fields !== "object" || fields === null) return undefined;
+  const known = Object.entries(fields).filter(([field, message]) => field in emptyAddress && typeof message === "string");
+  return known.length > 0 ? (Object.fromEntries(known) as AddressErrors) : undefined;
 }
 
 export function createHttpAddressService(client: ApiClient): AddressService {

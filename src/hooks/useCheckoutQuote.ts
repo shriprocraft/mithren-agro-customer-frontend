@@ -28,7 +28,8 @@ export function quoteErrorMessage(error: unknown): string {
 /**
  * The server quote for these items (and address), kept up to date as they change. Responses that arrive
  * after a newer request was sent are ignored. `refresh` asks again at once and returns the new quote,
- * for the final check before an order is placed.
+ * for the final check before an order is placed. `upToDate` is false while the quote shown still answers
+ * earlier items or an earlier address or pincode.
  */
 export function useCheckoutQuote(items: CartItem[], addressId: string | null, enabled = true, pincode: string | null = null) {
   const service = enabled ? checkoutQuotes : null;
@@ -36,6 +37,7 @@ export function useCheckoutQuote(items: CartItem[], addressId: string | null, en
   const [state, setState] = useState<QuoteState>(
     checkoutQuotes ? { status: "loading", quote: null } : { status: "error", quote: null, message: QUOTE_UNAVAILABLE },
   );
+  const [answered, setAnswered] = useState<string | null>(null);
   const latest = useRef(0);
 
   // Reads its inputs from `key`, so it changes exactly when they do.
@@ -46,7 +48,10 @@ export function useCheckoutQuote(items: CartItem[], addressId: string | null, en
     setState((previous) => ({ status: "loading", quote: "quote" in previous ? previous.quote : null }));
     try {
       const quote = await service.quote(payload, address, deliverTo);
-      if (request === latest.current) setState({ status: "ready", quote });
+      if (request === latest.current) {
+        setState({ status: "ready", quote });
+        setAnswered(key);
+      }
       return quote;
     } catch (error) {
       if (request === latest.current) {
@@ -63,5 +68,5 @@ export function useCheckoutQuote(items: CartItem[], addressId: string | null, en
     return () => clearTimeout(timer);
   }, [service, empty, fetchQuote]);
 
-  return { state, refresh: fetchQuote };
+  return { state, refresh: fetchQuote, upToDate: state.status === "ready" && answered === key };
 }
