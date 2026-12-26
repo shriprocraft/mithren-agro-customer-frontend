@@ -12,6 +12,10 @@ All photographs in `public/images/` are from [Unsplash](https://unsplash.com) an
 
 `public/images/home/hero-produce.jpg` (Unsplash, below) is no longer used by the homepage.
 
+## Category and subcategory pictures
+
+None is kept in this repository. They are uploaded in the Super Admin Portal (Categories), and whoever uploads one is responsible for the right to use it. Without one, the name is shown alone.
+
 ## Studio product images (`public/images/studio/`)
 
 Isolated products on white, sourced from Wikimedia Commons under **public domain or CC0** only, so no attribution is legally required; it is recorded here anyway. Each was downloaded once as Commons' 1280px rendition and processed locally (backdrop levelled to white, trimmed, centred on a white canvas at ~82% fill; 1000×1000 for products, 1280×800 `-wide` versions for category tiles; JPEG). The products' colours and shadows were not retouched.

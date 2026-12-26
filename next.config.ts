@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/investors/:path+", destination: "/investors", permanent: false },
+      // The combined page, now one page each for sellers and delivery partners.
+      { source: "/opportunities", destination: "/seller-opportunities", permanent: false },
       // The marketplace (with its search and category filter) lives at /products; /search?category=<slug>
       // and /search?q=… lead there with the same query string.
       { source: "/search", destination: "/products", permanent: false },

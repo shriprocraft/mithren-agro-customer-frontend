@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useTransition, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownUp, CircleAlert, LayoutGrid, LoaderCircle, Search, SearchX, X } from "lucide-react";
+import { ArrowDownUp, CircleAlert, LayoutGrid, LoaderCircle, PackageOpen, Search, SearchX, X } from "lucide-react";
 import { FilterDrawer } from "@/components/marketplace/FilterDrawer";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
@@ -12,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, Sele
 import { useCatalogSearch } from "@/hooks/useCatalogSearch";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
 import { imageShapeFor } from "@/lib/catalog-display";
+import { shopHref } from "@/lib/browse";
 import { formatPrice } from "@/lib/formatters";
 import {
   activeFilterCount,
@@ -23,12 +25,14 @@ import {
   type MarketplaceCriteria,
   type SortOption,
 } from "@/lib/marketplace";
-import type { Category, CategorySlug, Product } from "@/types/catalog";
+import type { Category, CategorySlug, Product, Subcategory } from "@/types/catalog";
 
 interface MarketplaceProps {
   products: Product[];
   categories: Category[];
   vendorNames: Record<string, string>;
+  /** The active aisles; anything else in the URL is ignored. */
+  subcategories?: Subcategory[];
 }
 
 // Search, filter and sort the whole catalogue. Reads and writes the URL, so the header search,
@@ -40,15 +44,16 @@ interface MarketplaceProps {
 // While that navigation is pending the controls already show the new choice (useOptimistic) and,
 // if it takes longer than a moment, the grid becomes a skeleton of the same shape. Fast updates
 // never flash a skeleton, and nothing is delayed on purpose.
-export function Marketplace({ products, categories, vendorNames }: MarketplaceProps) {
+export function Marketplace({ products, categories, vendorNames, subcategories = [] }: MarketplaceProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [search, setOptimisticSearch] = useOptimistic(params.toString());
   const liveCategories = categories.map((category) => category.slug);
-  const committed = parseCriteria(new URLSearchParams(params.toString()), liveCategories);
-  const criteria = parseCriteria(new URLSearchParams(search), liveCategories);
+  const liveSubcategories = subcategories.map((aisle) => aisle.slug);
+  const committed = parseCriteria(new URLSearchParams(params.toString()), liveCategories, liveSubcategories);
+  const criteria = parseCriteria(new URLSearchParams(search), liveCategories, liveSubcategories);
   const { state: found, retry } = useCatalogSearch(committed, products);
   const results = found.products;
   const searching = pending || found.status === "loading";
@@ -57,7 +62,14 @@ export function Marketplace({ products, categories, vendorNames }: MarketplacePr
   const showSkeleton = useDelayedFlag(searching);
   const categoryCounts = categories.map((category) => ({ category, count: products.filter((p) => p.category_id === category.id).length }));
 
-  const update = (next: MarketplaceCriteria) => {
+  // Only a category or subcategory is chosen and nothing is in it yet: say so, instead of suggesting to change filters.
+  const emptyShelf = products.length === 0 || (filterCount > 0 && !committed.query && filterCount === committed.subcategories.length + committed.categories.length);
+
+  const update = (chosen: MarketplaceCriteria) => {
+    // An aisle of a category that is no longer chosen would leave nothing to show.
+    const next = chosen.categories.length
+      ? { ...chosen, subcategories: chosen.subcategories.filter((slug) => chosen.categories.includes(subcategories.find((a) => a.slug === slug)?.category_slug ?? "")) }
+      : chosen;
     const query = criteriaToSearch(next);
     startTransition(() => {
       setOptimisticSearch(query.replace(/^\?/, ""));
@@ -101,7 +113,7 @@ export function Marketplace({ products, categories, vendorNames }: MarketplacePr
         <p className="text-xs text-muted-foreground">Priced per pack or unit · seller named on every listing</p>
       </div>
 
-      <ActiveChips criteria={criteria} categories={categories} vendorNames={vendorNames} onChange={update} />
+      <ActiveChips criteria={criteria} categories={categories} subcategories={subcategories} vendorNames={vendorNames} onChange={update} />
 
       {found.status === "error" ? (
         <div role="alert" className="surface-card mt-6 flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center">
@@ -112,6 +124,13 @@ export function Marketplace({ products, categories, vendorNames }: MarketplacePr
         </div>
       ) : showSkeleton ? (
         <ProductGridSkeleton className="mt-4 sm:mt-5" count={Math.min(10, Math.max(4, results.length))} label="Updating products" />
+      ) : results.length === 0 && emptyShelf ? (
+        <div className="surface-card mt-6 flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center">
+          <PackageOpen className="size-8 text-muted-foreground" aria-hidden="true" />
+          <h2 className="font-heading text-lg font-medium">Nothing on this shelf yet</h2>
+          <p className="max-w-sm text-sm text-muted-foreground">No products have been added here yet. Please look in another category for now.</p>
+          {products.length > 0 && <Button asChild><Link href={shopHref()}>See the whole shop</Link></Button>}
+        </div>
       ) : results.length === 0 ? (
         <div className="surface-card mt-6 flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center">
           <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -177,7 +196,7 @@ function CategorySelect({ criteria, categories, total, onChange }: { criteria: M
   const selected = criteria.categories;
   const value = selected.length === 0 ? "all" : selected.length === 1 ? selected[0] : "several";
   return (
-    <Select value={value} onValueChange={(slug) => onChange({ ...criteria, categories: slug === "all" ? [] : [slug as CategorySlug] })}>
+    <Select value={value} onValueChange={(slug) => onChange({ ...criteria, categories: slug === "all" ? [] : [slug as CategorySlug], subcategories: [] })}>
       <SelectTrigger aria-label="Category" className="col-span-2 sm:w-56">
         <LayoutGrid className="size-4 text-muted-foreground" aria-hidden="true" />
         <SelectValue />
@@ -194,11 +213,15 @@ function CategorySelect({ criteria, categories, total, onChange }: { criteria: M
   );
 }
 
-function ActiveChips({ criteria, categories, vendorNames, onChange }: { criteria: MarketplaceCriteria; categories: Category[]; vendorNames: Record<string, string>; onChange: (c: MarketplaceCriteria) => void }) {
+function ActiveChips({ criteria, categories, subcategories, vendorNames, onChange }: { criteria: MarketplaceCriteria; categories: Category[]; subcategories: Subcategory[]; vendorNames: Record<string, string>; onChange: (c: MarketplaceCriteria) => void }) {
   const chips: { label: string; remove: MarketplaceCriteria }[] = [
     ...criteria.categories.map((slug) => ({
       label: categories.find((c) => c.slug === slug)?.name ?? slug,
       remove: { ...criteria, categories: criteria.categories.filter((c) => c !== slug) },
+    })),
+    ...criteria.subcategories.map((slug) => ({
+      label: subcategories.find((a) => a.slug === slug)?.name ?? slug,
+      remove: { ...criteria, subcategories: criteria.subcategories.filter((s) => s !== slug) },
     })),
     ...(criteria.minPrice != null || criteria.maxPrice != null
       ? [{

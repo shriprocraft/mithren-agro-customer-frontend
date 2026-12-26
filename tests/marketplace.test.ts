@@ -75,6 +75,7 @@ describe("marketplace URL state", () => {
     const criteria: MarketplaceCriteria = {
       query: "mango",
       categories: ["fruits", "vegetables"],
+      subcategories: ["mangoes"],
       minPrice: 20,
       maxPrice: 500,
       availability: ["in_stock"],

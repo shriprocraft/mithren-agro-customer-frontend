@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Heading } from "@/components/ui/typography";
 
-/** Eyebrow plus h2, as used by the sections of the Agent Benefits and Investor Opportunities pages. */
+/** Eyebrow plus h2, as used by the sections of the Agent Benefits, Seller, Delivery and Investor Opportunities pages. */
 export function SectionTitle({ id, eyebrow, children }: { id: string; eyebrow: string; children: ReactNode }) {
   return (
     <>

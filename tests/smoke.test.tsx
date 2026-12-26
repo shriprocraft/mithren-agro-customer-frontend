@@ -20,7 +20,8 @@ vi.mock("@/services/catalog", async () => {
     getVendors: async () => vendors,
     getProducts: async () => products,
     getBundles: async () => bundles,
-    getComboBoxes: async () => comboBoxes,
+    // The sample boxes hold fruit and vegetables, which combo offers no longer allow; here they stand in for groceries.
+    getComboBoxes: async () => comboBoxes.map((box) => ({ ...box, category_id: "cat-organic-groceries", bundle_items: [{ product_id: "p-masoor-dal", quantity: 1 }] })),
   };
 });
 
@@ -30,7 +31,7 @@ describe("homepage", () => {
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     // Top-level sections, in page order, by the id of the heading that labels them.
-    const order = ["hero-title", "about-title", "videos-title", "home-search", "categories-title", "combo-offers-title", "banner-title"];
+    const order = ["hero-title", "about-title", "videos-title", "home-search", "categories-title", "combo-offers-title"];
     const sections = [...document.querySelectorAll("main > section")].map((section) => section.getAttribute("aria-labelledby") ?? section.id);
     expect(sections).toEqual(order);
     for (const removed of ["Fresh picks", "Pantry staples, sold by the pack", "Supplies for gardens and fields", "Everyday ethnic wear and easy dresses"]) {

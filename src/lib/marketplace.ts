@@ -18,6 +18,8 @@ export type Availability = "in_stock" | "out_of_stock";
 export interface MarketplaceCriteria {
   query: string;
   categories: CategorySlug[];
+  /** Aisles within a category, by slug. */
+  subcategories: string[];
   /** Whole rupees, inclusive; null = no bound. */
   minPrice: number | null;
   maxPrice: number | null;
@@ -32,6 +34,7 @@ export interface MarketplaceCriteria {
 export const emptyCriteria: MarketplaceCriteria = {
   query: "",
   categories: [],
+  subcategories: [],
   minPrice: null,
   maxPrice: null,
   availability: [],
@@ -52,9 +55,10 @@ const rupees = (value: string | null) => {
 /**
  * Reads criteria from URL search params, ignoring anything unknown or malformed. With `knownCategories`,
  * category slugs not in that list (for example a category the Super Admin has deactivated) are dropped,
+ * and likewise with `knownSubcategories`,
  * so an old link shows every product instead of an empty page with a stray filter chip.
  */
-export function parseCriteria(params: URLSearchParams, knownCategories?: readonly string[]): MarketplaceCriteria {
+export function parseCriteria(params: URLSearchParams, knownCategories?: readonly string[], knownSubcategories?: readonly string[]): MarketplaceCriteria {
   const sort = params.get("sort");
   let minPrice = rupees(params.get("min"));
   let maxPrice = rupees(params.get("max"));
@@ -62,6 +66,7 @@ export function parseCriteria(params: URLSearchParams, knownCategories?: readonl
   return {
     query: (params.get("q") ?? "").trim(),
     categories: [...new Set(list(params.get("category")).filter(isCategorySlug))].filter((slug) => !knownCategories || knownCategories.includes(slug)),
+    subcategories: [...new Set(list(params.get("subcategory")).filter(isCategorySlug))].filter((slug) => !knownSubcategories || knownSubcategories.includes(slug)),
     minPrice,
     maxPrice,
     availability: list(params.get("stock")).filter((v): v is Availability => v === "in_stock" || v === "out_of_stock"),
@@ -78,6 +83,7 @@ export function criteriaToSearch(criteria: MarketplaceCriteria): string {
   const params = new URLSearchParams();
   if (criteria.query) params.set("q", criteria.query);
   if (criteria.categories.length) params.set("category", criteria.categories.join(","));
+  if (criteria.subcategories.length) params.set("subcategory", criteria.subcategories.join(","));
   if (criteria.minPrice != null) params.set("min", String(criteria.minPrice));
   if (criteria.maxPrice != null) params.set("max", String(criteria.maxPrice));
   if (criteria.availability.length) params.set("stock", criteria.availability.join(","));
@@ -94,6 +100,7 @@ export function criteriaToSearch(criteria: MarketplaceCriteria): string {
 export function activeFilterCount(c: MarketplaceCriteria): number {
   return (
     c.categories.length +
+    c.subcategories.length +
     (c.minPrice != null || c.maxPrice != null ? 1 : 0) +
     c.availability.length +
     c.sellers.length +
@@ -124,6 +131,7 @@ export function applyCriteria(products: Product[], c: MarketplaceCriteria, { cat
     const price = effectivePrice(p);
     if (needle && ![p.name, vendorNames[p.vendor_id], categoryNames[p.category_id]].some((t) => t?.toLowerCase().includes(needle))) return false;
     if (categoryIds.size && !categoryIds.has(p.category_id)) return false;
+    if (c.subcategories.length && !(p.subcategory && c.subcategories.includes(p.subcategory.slug))) return false;
     if (c.minPrice != null && price < c.minPrice * 100) return false;
     if (c.maxPrice != null && price > c.maxPrice * 100) return false;
     if (c.availability.length && !c.availability.includes(availabilityOf(p.stock_status))) return false;
@@ -158,7 +166,7 @@ export function facetsFor(products: Product[], vendorNames: Record<string, strin
   const sellerCounts = count(products.map((p) => p.vendor_id));
   const unitCounts = count(products.map((p) => p.unit));
   return {
-    priceBounds: { min: Math.floor(Math.min(...prices) / 100), max: Math.ceil(Math.max(...prices) / 100) },
+    priceBounds: prices.length ? { min: Math.floor(Math.min(...prices) / 100), max: Math.ceil(Math.max(...prices) / 100) } : { min: 0, max: 0 },
     sellers: Object.entries(sellerCounts)
       .map(([id, n]) => ({ id, name: vendorNames[id] ?? id, count: n }))
       .sort((a, b) => a.name.localeCompare(b.name)),

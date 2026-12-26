@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { agentPortalUrl } from "@/config/site";
 import { OrdersList } from "@/components/account/OrdersList";
 import { VideoCard } from "@/components/home/VideoCard";
 import { AccountMenu } from "@/components/layout/AccountMenu";
@@ -117,24 +118,48 @@ describe("Investor Opportunities page", () => {
   });
 });
 
-describe("Agent Benefits page", () => {
-  const openPage = async () => {
+describe("opportunity pages", () => {
+  it("Seller Opportunities is about sellers only and leads to the Seller Portal", async () => {
+    const { default: Page } = await import("@/app/seller-opportunities/page");
+    render(<Page />);
+    expect(screen.getByRole("heading", { level: 2, name: "Seller Agent" })).toBeInTheDocument();
+    const portal = screen.getAllByRole("link", { name: /Go to Seller Portal/ });
+    expect(portal.map((a) => a.getAttribute("href"))).toEqual(["https://seller.mithrenagro.com", "https://seller.mithrenagro.com"]);
+    for (const link of portal) expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.queryByRole("button", { name: /Apply as a Delivery Agent/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Delivery Portal/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "See Delivery Opportunities" })).toHaveAttribute("href", "/delivery-opportunities");
+  });
+
+  it("Delivery Opportunities keeps the application form and leads to the Delivery Portal", async () => {
     vi.resetModules();
+    const { default: Page } = await import("@/app/delivery-opportunities/page");
+    render(<Page />);
+    expect(screen.getByRole("heading", { level: 2, name: "Delivery Agent" })).toBeInTheDocument();
+    for (const link of screen.getAllByRole("link", { name: /Go to Delivery Portal/ })) expect(link).toHaveAttribute("href", "https://delivery.mithrenagro.com");
+    const apply = screen.getAllByRole("button", { name: /Apply as a Delivery Agent/ });
+    expect(apply).toHaveLength(2);
+    expect(apply[0]).toBeEnabled();
+    expect(screen.queryByRole("link", { name: /Seller Portal/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/guaranteed (income|earnings|salary)|fixed salary|mithrenagro@gmail\.com|mailto:/i);
+  });
+
+  it("the old combined address leads to the seller page", async () => {
+    const { default: config } = await import("../next.config");
+    await expect(config.redirects!()).resolves.toContainEqual({ source: "/opportunities", destination: "/seller-opportunities", permanent: false });
+  });
+});
+
+describe("Agent Benefits page", () => {
+  it("is only for agents who introduce investors, with one button to the Agent Portal and no promised earnings", async () => {
     const { default: Page } = await import("@/app/agent-benefits/page");
     render(<Page />);
-  };
-
-  it("presents both roles, with the Seller Portal link and a Delivery Agent form", async () => {
-    await openPage();
-    expect(screen.getByRole("heading", { level: 2, name: "Seller Agent" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Delivery Agent" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Explore seller opportunities/ })).toHaveAttribute("href", "#seller-agent");
-    expect(screen.getByRole("link", { name: /Explore delivery opportunities/ })).toHaveAttribute("href", "#delivery-agent");
-    const seller = screen.getByRole("link", { name: /Apply as a Seller Agent/ });
-    expect(seller).toHaveAttribute("href", "https://seller.mithrenagro.com");
-    expect(seller).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByRole("button", { name: /Apply as a Delivery Agent/ })).toBeEnabled();
-    expect(document.body.textContent).not.toMatch(/guaranteed (income|earnings|salary)|fixed salary|mithrenagro@gmail\.com|mailto:/i);
+    const portal = screen.getAllByRole("link", { name: /Go to Agent Portal/ });
+    expect(portal).toHaveLength(1);
+    expect(portal[0]).toHaveAttribute("href", agentPortalUrl);
+    expect(portal[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(document.body.textContent).not.toMatch(/seller|deliver|\bROI\b|\d+\s?%|₹|fixed (income|salary)/i);
+    expect(document.body.textContent).toMatch(/No return is guaranteed/);
   });
 });
 

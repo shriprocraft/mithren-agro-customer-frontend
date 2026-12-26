@@ -5,14 +5,12 @@ import { describe, expect, it } from "vitest";
 import { bundles } from "./fixtures/catalog/bundles";
 import { categories } from "./fixtures/catalog/categories";
 import { products } from "./fixtures/catalog/products";
-import { shopLinks } from "@/lib/navigation";
 
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
 const catalogueImages = [
   ...products.flatMap((p) => p.images.map((image) => ({ owner: p.slug, image }))),
   ...bundles.flatMap((b) => b.images.map((image) => ({ owner: b.slug, image }))),
-  ...categories.map((c) => ({ owner: c.slug, image: c.image })),
-  ...shopLinks(categories).map((link) => ({ owner: link.href, image: link.image })),
+  ...categories.flatMap((c) => (c.image ? [{ owner: c.slug, image: c.image }] : [])),
 ];
 
 describe("catalogue images", () => {

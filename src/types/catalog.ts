@@ -20,7 +20,24 @@ export interface Category {
   slug: CategorySlug;
   name: string;
   short_description: string;
-  image: ImageAsset;
+  /** Only a picture added in the Super Admin Portal; without one the name is shown alone. */
+  image?: ImageAsset;
+  /** Made from a name a seller typed, not one of the store's own categories: left out of the homepage row. */
+  seller_made?: boolean;
+}
+
+/** An aisle inside a category (Organic Groceries > Rice). Only the active ones come from the API. */
+export interface Subcategory {
+  id: string;
+  slug: string;
+  name: string;
+  /** The Tamil name, when the product master has one. */
+  name_ta?: string;
+  category_slug: CategorySlug;
+  /** As for Category. */
+  image?: ImageAsset;
+  /** Products on sale in it now. */
+  product_count: number;
 }
 
 export interface Vendor {
@@ -68,6 +85,10 @@ export interface Product {
   name: string;
   description: string;
   category_id: string;
+  /** The aisle it is in, for categories that have them (Organic Groceries). */
+  subcategory?: { slug: string; name: string };
+  /** Tamil name, for products from the product master. */
+  name_ta?: string;
   vendor_id: string;
   images: ImageAsset[];
   /** Pack size or unit as sold, e.g. "1 kg", "1 bunch", "2-piece set". */

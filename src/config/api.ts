@@ -34,6 +34,7 @@ export const apiEndpoints = {
   },
   catalog: {
     categories: "/catalog/categories",
+    subcategories: "/catalog/subcategories",
     vendors: "/catalog/vendors",
     products: "/catalog/products",
     product: (id: string) => `/catalog/products/${encodeURIComponent(id)}`,

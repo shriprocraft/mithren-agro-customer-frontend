@@ -4,6 +4,8 @@
 // "unavailable" state instead of a broken link. NEXT_PUBLIC_* values are inlined at build time, so
 // each is read with its literal name.
 
+import { agentPortalUrl } from "@/config/site";
+
 /**
  * An absolute https URL (http only for localhost during development), or null. Rejects javascript:,
  * data: and protocol-relative values, so a misconfigured variable can never become a script link.
@@ -33,6 +35,24 @@ export const INVESTOR_SITE_URL = "https://investor.mithrenagro.com";
 
 /** The Seller Portal, where farmers, stores and brands register and manage their listings. */
 export const SELLER_SITE_URL = "https://seller.mithrenagro.com";
+
+/** The Delivery Portal, where delivery partners sign in. */
+export const DELIVERY_SITE_URL = "https://delivery.mithrenagro.com";
+
+/** The footer's "Portals" column: sites of their own, where each group signs in. */
+export const portalLinks = [
+  { href: SELLER_SITE_URL, label: "Seller Portal" },
+  { href: DELIVERY_SITE_URL, label: "Delivery Portal" },
+  { href: agentPortalUrl, label: "Agent Portal" },
+  { href: INVESTOR_SITE_URL, label: "Investor Portal" },
+] as const;
+
+/** The footer's "Opportunities" column: this site's pages about taking part. */
+export const opportunityLinks = [
+  { href: "/seller-opportunities", label: "Seller Opportunities" },
+  { href: "/delivery-opportunities", label: "Delivery Opportunities" },
+  { href: "/agent-benefits", label: "Agent Benefits" },
+] as const;
 
 export interface HomeVideo {
   id: string;

@@ -7,7 +7,7 @@ export interface Faq {
 }
 
 // Native <details> disclosures: keyboard and screen-reader friendly with no script. Shared by the
-// help, Agent Benefits and Investor Opportunities pages.
+// help, Agent Benefits, Seller, Delivery and Investor Opportunities pages.
 export function FaqList({ faqs }: { faqs: Faq[] }) {
   return (
     <div className="divide-y divide-border rounded-2xl border border-border bg-card">

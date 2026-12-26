@@ -28,6 +28,13 @@ export interface SiteText {
   contact_intro: string | null;
 }
 
+/** The special offer line above the Combo offers: "{headline}: Available for {area} — {note}". */
+export interface ComboOffer {
+  headline: string;
+  area: string;
+  note?: string | null;
+}
+
 export interface SiteContent {
   pages: SitePage[];
   faqs: { id: string; question: string; answer: string }[];
@@ -42,6 +49,8 @@ export interface SiteContent {
   /** Missing from an API older than storefront text. */
   text?: SiteText;
   announcements: { message: string; ends_at: string }[];
+  /** Null when switched off or past its last day; missing from an older API. */
+  combo_offer?: ComboOffer | null;
 }
 
 async function fetchSiteContent(baseUrl: string): Promise<SiteContent> {

@@ -68,12 +68,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-// The header's search and mini cart, the footer's category links and the client components that need a
+// The header's search and mini cart and the client components that need a
 // category all use the backend catalogue. If it can't be read, the frame says so and shows no catalogue
 // (never sample data); the page itself then shows its own error state (app/error.tsx).
 async function CatalogFrame({ children }: { children: ReactNode }) {
   let catalog: { categories: Category[]; items: Product[] } | null = null;
-  // Super Admin content (announcement strip, footer About text); null falls back to the built-in text.
+  // Super Admin content (announcement strip, support WhatsApp number); null falls back to the built-in text.
   const sitePromise = getSiteContent();
   try {
     const [categories, products, bundles] = await Promise.all([getCategories(), getProducts(), getBundles()]);
@@ -97,7 +97,7 @@ async function CatalogFrame({ children }: { children: ReactNode }) {
         </Container>
       )}
       {children}
-      <SiteFooter categories={catalog?.categories ?? []} about={site?.text?.footer_about} />
+      <SiteFooter whatsapp={site?.support.whatsapp} />
     </CatalogCategoriesProvider>
   );
 }

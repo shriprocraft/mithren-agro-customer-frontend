@@ -1,7 +1,7 @@
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { ApiError, createApiClient, type ApiClient } from "@/lib/api-client";
 
-// Delivery Agent applications from Agent Benefits. The backend emails them to the Mithren Agro team;
+// Delivery Agent applications from the Delivery Opportunities page. The backend emails them to the Mithren Agro team;
 // the browser never sees where they go, and nothing is stored here.
 
 export interface DeliveryApplication {

@@ -9,11 +9,12 @@ interface OpportunityHeroProps {
   eyebrow?: string;
   title: string;
   children: ReactNode;
-  actions: ReactNode;
+  /** Buttons under the text. */
+  actions?: ReactNode;
   image: { src: string; alt: string };
 }
 
-// Hero for the Agent Benefits and Investor Opportunities pages: copy and actions on the left, a
+// Hero for the Agent Benefits, Seller, Delivery and Investor Opportunities pages: copy and actions on the left, a
 // photograph on a rounded panel on the right (below the copy on phones).
 export function OpportunityHero({ breadcrumb, eyebrow, title, children, actions, image }: OpportunityHeroProps) {
   return (
@@ -27,7 +28,7 @@ export function OpportunityHero({ breadcrumb, eyebrow, title, children, actions,
               {title}
             </Heading>
             <div className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-pretty text-foreground/80 sm:text-base">{children}</div>
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">{actions}</div>
+            {actions && <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">{actions}</div>}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-[var(--elevation-card)] ring-1 ring-border">
             <Image src={image.src} alt={image.alt} fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />

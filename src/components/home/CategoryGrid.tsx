@@ -16,7 +16,6 @@ interface CategoryGridProps {
 // are repeated inside the half until it is that wide; otherwise the loop would show a gap on wide screens.
 const MIN_CARDS_PER_HALF = 8;
 const CARD_WIDTH = "w-[9.75rem] shrink-0 min-[480px]:w-[10.5rem] sm:w-[10.75rem] lg:w-[11.25rem] xl:w-[12rem]";
-const CARD_SIZES = "(min-width: 1280px) 192px, (min-width: 640px) 180px, 168px";
 
 // The store's categories in their configured order, each opening the marketplace filtered to it
 // (/products?category=<slug>), gliding gently and continuously from left to right in a seamless 60s loop
@@ -33,15 +32,7 @@ const CARD_SIZES = "(min-width: 1280px) 192px, (min-width: 640px) 180px, 168px";
 // reduced motion nothing moves: the copies are hidden and the row is a swipeable, snapping row paged by
 // arrow buttons from md.
 export function CategoryGrid({ categories, productCounts }: CategoryGridProps) {
-  const tiles = shopLinks(categories).map((link) => {
-    const count = productCounts[link.category.id] ?? 0;
-    return {
-      href: link.href,
-      name: link.name,
-      image: link.image,
-      detail: `${count} ${count === 1 ? "item" : "items"}`,
-    };
-  });
+  const tiles = shopLinks(categories).map(({ href, name, category }) => ({ href, name, image: category.image, count: productCounts[category.id] ?? 0 }));
 
   // One tile per category, even if the catalogue were to list one twice.
   const unique = tiles.filter((tile, index) => tiles.findIndex((other) => other.href === tile.href) === index);
@@ -58,7 +49,7 @@ export function CategoryGrid({ categories, productCounts }: CategoryGridProps) {
           {...(copy && { "aria-hidden": true })}
           className={cn(CARD_WIDTH, "motion-reduce:snap-start", copy && "motion-reduce:hidden")}
         >
-          <CategoryCard {...tile} copy={copy} sizes={CARD_SIZES} />
+          <CategoryCard {...tile} copy={copy} />
         </li>
       );
     });
@@ -69,7 +60,7 @@ export function CategoryGrid({ categories, productCounts }: CategoryGridProps) {
         <SectionHeading
           id="categories-title"
           title="Shop by category"
-          description="From the field and the pantry to skincare, crafts and the wardrobe."
+          description="Choose a category to see what’s inside."
           action={{ href: "/products", label: "Browse all products" }}
           controls={
             // Arrows only where the row is scrolled by hand (reduced motion).

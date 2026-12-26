@@ -115,6 +115,14 @@
   --glass-overlay: rgb(255 255 255 / 0.94);
   --glass-overlay-blur: 24px;
   --glass-edge: rgb(255 255 255 / 0.78);
+  /* The platforms' own colours, for the footer's social icons only (components/layout/SocialLinks.tsx). */
+  --social-whatsapp: #25d366;
+  --social-youtube: #ff0000;
+  --social-linkedin: #0a66c2;
+  --social-instagram-1: #fdc468;
+  --social-instagram-2: #fa7e1e;
+  --social-instagram-3: #d62976;
+  --social-instagram-4: #5b51d8;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

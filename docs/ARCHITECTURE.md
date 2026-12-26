@@ -270,3 +270,13 @@ The development guide states that **the scope wins** where the two disagree. The
 
 - Resolve conflicts 3, 6 and 8 above. The full, updated register is in `docs/REQUIREMENTS_REGISTER.md`.
 - The shadcn `.dark` palette in `globals.css` is still neutral grey. Dark mode is not in either document, so it is unused and untouched.
+
+## Database-only storefront (24 Dec 2026)
+
+| Decision | Reason |
+|---|---|
+| The hero is one static picture (`mithren-hero-crate.jpg`); no slider, timer, arrows or dots | Owner request |
+| "Shop by category" shows the categories switched on in the Super Admin Portal. `CategoryCard`, used for categories and subcategories alike, shows the picture uploaded there or the name alone: no icon, stock photo or placeholder (`categoryPicture` in `src/lib/category-picture.ts` ignores anything under `/images/`) | Owner brief, 26 Dec 2026: pictures come only from the Super Admin |
+| A category with subcategories opens with them (`openingAisles`), then lists its products in none, so nothing is out of reach. Empty categories, subcategories and combo offers say so | No sample data on the storefront. The sample combo packs were deleted |
+| `/agent-benefits` is for Agents who introduce investors. Sellers and delivery partners have `/seller-opportunities` and `/delivery-opportunities`, sharing the layout `RolePage.tsx`; the old `/opportunities` redirects to the seller page | One audience per page |
+| Combo offers are for Organic Groceries only (`groceryBoxes` in `src/lib/bundles.ts`, and the same rule in the backend), with the Super Admin's special offer line above them while it runs | Owner brief, 26 Dec 2026 |

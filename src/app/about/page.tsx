@@ -2,172 +2,127 @@ import { getSitePage, paragraphs } from "@/services/site-content";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/layout/PageLoading";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Handshake, Layers, Scale, ShoppingBasket, Store, TrendingUp, type LucideIcon } from "lucide-react";
+import { BadgeCheck, HeartHandshake, MessageCircle, Scale, Sprout, Target, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { OpportunityHero } from "@/components/opportunities/OpportunityHero";
 import { ProvisionalNotice } from "@/components/opportunities/ProvisionalNotice";
 import { SectionTitle } from "@/components/opportunities/SectionTitle";
-import { Button } from "@/components/ui/button";
-import { shopHref } from "@/lib/browse";
-import { getCategories } from "@/services/catalog";
+import { completedProjects } from "@/config/completed-projects";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "Mithren Agro is building an agricultural marketplace that connects farms, fresh produce and communities.",
+  description: "The story, mission and work of Mithren Agro: farming, food and the people we serve.",
 };
 
-// Only what is true of this storefront today; no founding year, team size, farmer or customer counts,
-// certifications or delivery promises are stated. Company details are left for the owner to add.
+// Who Mithren Agro is, not what it sells. No founding year, team size, farmer or customer counts,
+// certifications or returns are stated, because none has been provided.
+// PLACEHOLDER COPY: `builtInStory`, the mission and the promises below are drafts for the owner to confirm. The
+// About Us page in the Super Admin Portal (Content > Site pages > about-us) replaces the introduction and story.
 
-const principles: { Icon: LucideIcon; title: string; text: string }[] = [
-  { Icon: Store, title: "Sellers named on every item", text: "Each listing shows who sells it, so you know where your shopping comes from." },
-  { Icon: Scale, title: "Clear pack sizes and prices", text: "Prices are shown per pack, weight or size, and each option is priced on its own." },
-  { Icon: BadgeCheck, title: "Labels only after review", text: "Organic or similar labels are shown only once the supporting documents have been reviewed." },
-  { Icon: Layers, title: "One cart for everything", text: "Fresh produce, pantry staples and farm supplies from different sellers in a single order." },
+const builtInStory = [
+  "Mithren Agro began with the land. Growing food, caring for animals and returning goodness to the soil taught us that good food depends on patient work long before it reaches a kitchen.",
+  "From the fields we moved closer to the family table. We wanted people to buy everyday food from someone they can name and reach, and we wanted growers and sellers to be known for the work they do.",
+  "Today we bring those two sides together: work on the land, and a store that serves homes. We are still learning, and we would rather grow steadily and keep our word than promise more than we can do.",
 ];
 
-const steps = [
-  { title: "Browse", text: "Search the marketplace or start from a category." },
-  { title: "Choose", text: "Pick the weight, pack or size you need and add it to your cart." },
-  { title: "Check out", text: "Add a delivery address and place your order, then follow its status." },
+const promises: { Icon: LucideIcon; title: string; text: string }[] = [
+  { Icon: MessageCircle, title: "A person to talk to", text: "When something isn’t right, write to our support team and tell us what happened." },
+  { Icon: Scale, title: "Clear before you pay", text: "Pack sizes, prices and delivery charges are shown before you place an order." },
+  { Icon: BadgeCheck, title: "Honest labels", text: "Organic and similar labels are shown only after the supporting documents are reviewed." },
+  { Icon: HeartHandshake, title: "Respect for every seller", text: "The people behind the food are named, and treated as partners." },
 ];
 
 async function AboutPageContent() {
-  const categories = await getCategories();
-  // The About Us text the Super Admin published (Content → Site pages → about-us) replaces the built-in text:
-  // its first paragraph introduces the page, the rest form "Who we are".
+  // The published text's first paragraph introduces the page; the rest are the story.
   const managed = await getSitePage("about-us");
-  const [intro, ...story] = managed ? paragraphs(managed.body) : [];
+  const [intro, ...managedStory] = managed ? paragraphs(managed.body) : [];
+  const story = managedStory.length > 0 ? managedStory : builtInStory;
+
   return (
     <main id="main-content" className="flex-1">
       <OpportunityHero
         breadcrumb="About Us"
-        eyebrow="About us"
+        eyebrow="Our story"
         title={managed?.title ?? "About Mithren Agro"}
         image={{ src: "/images/home/hero-slide-farm-crate.jpg", alt: "Mithren Agro crate full of fresh vegetables on a farm table at sunrise" }}
-        actions={
-          <>
-            <Button asChild className="px-6"><Link href="/products">Explore Marketplace<ArrowRight aria-hidden="true" /></Link></Button>
-            <Button asChild variant="outline" className="px-6"><Link href="#grow-title">Grow with us</Link></Button>
-          </>
-        }
       >
-        <p>
-          {intro ??
-            "Connecting farms, fresh produce, and communities through a convenient agricultural marketplace. Discover quality produce and explore opportunities to grow with Mithren Agro."}
-        </p>
+        <p>{intro ?? "We work with the land and the people who depend on it: those who grow food, and those who cook it at home every day."}</p>
       </OpportunityHero>
 
       <Container className="space-y-12 py-8 sm:space-y-16 sm:py-12">
-        <section aria-labelledby="who-title" className="grid gap-6 lg:grid-cols-2 lg:gap-12">
+        <section aria-labelledby="story-title" className="grid gap-6 lg:grid-cols-2 lg:gap-12">
           <div>
-            <SectionTitle id="who-title" eyebrow="Who we are">A marketplace built around farms</SectionTitle>
+            <SectionTitle id="story-title" eyebrow="Our history">From the field to the family table</SectionTitle>
           </div>
-          {story.length > 0 ? (
-            <div className="space-y-4 text-muted-foreground">{story.map((text, i) => <p key={i}>{text}</p>)}</div>
-          ) : (
-          <div className="space-y-4 text-muted-foreground">
-            <p>
-              Mithren Agro brings independent farmers, stores and brands together in one storefront, so customers can buy fresh produce and
-              everyday essentials in one place, and sellers can reach more of the people around them.
-            </p>
-            <p>
-              Alongside shopping, we are building ways for people to take part: as Seller Agents who help local sellers come online, as Delivery
-              Agents, and as investors who want to learn about the business.
-            </p>
-          </div>
-          )}
+          <div className="space-y-4 leading-relaxed text-muted-foreground">{story.map((text, i) => <p key={i}>{text}</p>)}</div>
         </section>
 
-        <section aria-labelledby="shop-title">
-          <SectionTitle id="shop-title" eyebrow="What you can shop">Nine categories, one cart</SectionTitle>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => (
-              <li key={category.id}>
-                <Link href={shopHref(category.slug)} className="group surface-card flex h-full flex-col rounded-2xl p-4 outline-none hover:shadow-[var(--elevation-overlay)] focus-visible:ring-2 focus-visible:ring-ring">
-                  <span className="flex items-center justify-between gap-2 font-heading font-semibold">
-                    {category.name}
-                    <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-                  </span>
-                  <span className="mt-1 text-sm text-muted-foreground">{category.short_description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="mission-title" className="grid gap-6 rounded-3xl bg-soft p-6 ring-1 ring-border sm:p-10 md:grid-cols-2 md:gap-12">
+          <h2 id="mission-title" className="sr-only">Our mission and vision</h2>
+          {[
+            { Icon: Target, title: "Our mission", text: "To make good, honestly described food easy to reach, and to help the people who grow and sell it earn a steady place in the market." },
+            { Icon: Sprout, title: "What we work towards", text: "Farms that stay healthy for the next generation, and homes that know and trust where their food comes from." },
+          ].map(({ Icon, title, text }) => (
+            <div key={title}>
+              <Icon className="size-7 text-primary" aria-hidden="true" />
+              <h3 className="mt-3 font-heading text-xl font-semibold">{title}</h3>
+              <p className="mt-2 leading-relaxed text-foreground/80">{text}</p>
+            </div>
+          ))}
         </section>
 
-        <section aria-labelledby="principles-title">
-          <SectionTitle id="principles-title" eyebrow="How we work">What you can expect on the marketplace</SectionTitle>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {principles.map(({ Icon, title, text }) => (
-              <li key={title} className="rounded-3xl bg-soft p-5 ring-1 ring-border">
-                <span className="grid size-11 place-items-center rounded-full bg-card text-primary"><Icon className="size-5" aria-hidden="true" /></span>
-                <h3 className="mt-4 font-heading text-base font-semibold">{title}</h3>
+        <section aria-labelledby="support-title">
+          <SectionTitle id="support-title" eyebrow="Customers first">Our commitment to you</SectionTitle>
+          <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {promises.map(({ Icon, title, text }) => (
+              <li key={title} className="border-t-2 border-primary/30 pt-4">
+                <Icon className="size-6 text-primary" aria-hidden="true" />
+                <h3 className="mt-3 font-heading text-base font-semibold">{title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{text}</p>
               </li>
             ))}
           </ul>
-        </section>
-
-        <section aria-labelledby="how-title" className="surface-card rounded-3xl p-5 sm:p-8">
-          <SectionTitle id="how-title" eyebrow="Shopping">How it works</SectionTitle>
-          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-            {steps.map((step, i) => (
-              <li key={step.title} className="flex gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-heading text-sm font-semibold text-primary-foreground" aria-hidden="true">{i + 1}</span>
-                <span>
-                  <span className="block font-heading font-semibold"><span className="sr-only">Step {i + 1}: </span>{step.title}</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">{step.text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-6 text-xs text-muted-foreground">
-            Listings, prices and stock come from the sellers on Mithren Agro. Orders are Cash on Delivery.
+          <p className="mt-6 text-sm text-muted-foreground">
+            Need a hand? Visit <Link href="/support" className="font-medium text-primary underline underline-offset-4">Help &amp; support</Link>.
           </p>
         </section>
 
-        <section aria-labelledby="grow-title" className="scroll-mt-6 lg:scroll-mt-36">
-          <SectionTitle id="grow-title" eyebrow="Grow with us">Opportunities with Mithren Agro</SectionTitle>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {[
-              { href: "/agent-benefits", Icon: Handshake, title: "Agent Benefits", text: "How Seller Agents and Delivery Agents could take part in the marketplace." },
-              { href: "/investors", Icon: TrendingUp, title: "Investor Opportunities", text: "Six agricultural domains and their active locations, with the Investor Portal for details." },
-            ].map(({ href, Icon, title, text }) => (
-              <Link key={href} href={href} className="group surface-card flex items-start gap-4 rounded-3xl p-5 outline-none hover:shadow-[var(--elevation-overlay)] focus-visible:ring-2 focus-visible:ring-ring sm:p-6">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary"><Icon className="size-6" aria-hidden="true" /></span>
-                <span>
-                  <span className="flex items-center gap-2 font-heading text-lg font-semibold">
-                    {title}
-                    <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-                  </span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{text}</span>
-                </span>
-              </Link>
+        <section aria-labelledby="projects-title">
+          <SectionTitle id="projects-title" eyebrow="Our work">Completed projects</SectionTitle>
+          <p className="mt-2 max-w-2xl text-muted-foreground">{completedProjects.length} projects across farming, livestock, renewable energy and forestry.</p>
+          {completedProjects.some((project) => project.placeholder) && (
+            <ProvisionalNotice title="Project details are being confirmed" className="mt-4">
+              The names, descriptions and pictures below are samples. Confirmed locations, dates and photographs will replace them.
+            </ProvisionalNotice>
+          )}
+          <ul aria-label="Completed projects" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {completedProjects.map((project) => (
+              <li key={project.name} className="surface-card overflow-hidden rounded-3xl">
+                <div className="relative aspect-[16/9] bg-muted">
+                  <Image src={project.image} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                </div>
+                <div className="p-5">
+                  <p className="text-xs font-semibold tracking-wide text-brand uppercase">{project.field}{project.placeholder && " · Sample"}</p>
+                  <h3 className="mt-1.5 font-heading text-lg leading-snug font-semibold">{project.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{project.text}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <ProvisionalNotice title="Company details to be added">
           The company’s registered address, registration details and official contact channels will be published here and on the{" "}
           <Link href="/support" className="font-medium text-primary underline underline-offset-4">Help &amp; support</Link> page once confirmed.
         </ProvisionalNotice>
-
-        <section aria-labelledby="start-title" className="flex flex-col items-start gap-4 rounded-3xl bg-soft p-6 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div className="flex items-center gap-4">
-            <ShoppingBasket className="size-8 shrink-0 text-brand" aria-hidden="true" />
-            <h2 id="start-title" className="font-heading text-xl font-semibold">Ready to start shopping?</h2>
-          </div>
-          <Button asChild size="lg"><Link href="/products">Explore Marketplace<ArrowRight aria-hidden="true" /></Link></Button>
-        </section>
       </Container>
     </main>
   );
 }
 
-// The data comes live from the backend on every request, so it loads inside this boundary: the page
-// streams with a loading state instead of blocking navigation.
+// The published text comes live from the backend, so it loads inside this boundary.
 export default function AboutPage() {
   return (
     <Suspense fallback={<PageLoading label="Loading…" />}>

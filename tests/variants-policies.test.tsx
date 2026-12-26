@@ -210,27 +210,44 @@ describe("policy rules", () => {
   });
 
   it("every footer policy link opens its own page", () => {
-    render(<SiteFooter categories={categories} />);
+    render(<SiteFooter />);
     const nav = screen.getByRole("navigation", { name: "Policies" });
     expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(policyLinks.map((l) => l.href));
     for (const { href } of policyLinks) expect(existsSync(join(process.cwd(), "src/app", href, "page.tsx"))).toBe(true);
-    for (const href of ["/about", "/support#contact", "/support#faqs", "/account/orders", "/account/track", "/agent-benefits", "/investors"]) {
+    for (const href of ["/support#contact", "/support#faqs", "/account/orders", "/account/track"]) {
       expect(document.querySelector(`footer a[href="${href}"]`)).not.toBeNull();
     }
   });
 });
 
 describe("footer", () => {
-  it("splits the categories into Shop and More categories without losing a link", () => {
-    render(<SiteFooter categories={categories} />);
-    const shop = within(screen.getByRole("navigation", { name: "Shop" })).getAllByRole("link").map((a) => a.textContent);
-    const more = within(screen.getByRole("navigation", { name: "More categories" })).getAllByRole("link").map((a) => a.textContent);
-    expect(shop).toEqual(["All products", "Spinach", "Vegetables", "Fruits", "Organic Groceries"]);
-    expect(more).toEqual(["Oil", "Cosmetics", "Fancy Items", "Women Apparels", "Fertilizers", "Combo offers"]);
+  it("has Customer support, Policies, Portals and Opportunities, with the portals opening in a new tab", () => {
+    render(<SiteFooter />);
+    expect(screen.getAllByRole("navigation").map((nav) => within(nav).getByRole("heading").textContent)).toEqual(["Customer support", "Policies", "Portals", "Opportunities"]);
+    const portals = within(screen.getByRole("navigation", { name: "Portals" })).getAllByRole("link");
+    expect(portals.map((a) => [a.firstChild!.textContent, a.getAttribute("href")])).toEqual([
+      ["Seller Portal", "https://seller.mithrenagro.com"],
+      ["Delivery Portal", "https://delivery.mithrenagro.com"],
+      ["Agent Portal", "https://agent.mithrenagro.com"],
+      ["Investor Portal", "https://investor.mithrenagro.com"],
+    ]);
+    const pages = within(screen.getByRole("navigation", { name: "Opportunities" })).getAllByRole("link");
+    expect(pages.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Seller Opportunities", "/seller-opportunities"],
+      ["Delivery Opportunities", "/delivery-opportunities"],
+      ["Agent Benefits", "/agent-benefits"],
+    ]);
+    for (const page of pages) expect(existsSync(join(process.cwd(), "src/app", page.getAttribute("href")!, "page.tsx"))).toBe(true);
+    const social = within(screen.getByRole("list", { name: "Mithren Agro on social media" })).getAllByRole("link");
+    expect(social.map((a) => a.getAttribute("aria-label")!.split(" ")[0])).toEqual(["WhatsApp", "Instagram", "YouTube", "LinkedIn"]);
+    for (const link of [...portals, ...social]) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
   });
 
   it("closes with the approved copyright, ownership and Shri Pro Craft lines, centred, in that order", () => {
-    const { container } = render(<SiteFooter categories={categories} />);
+    const { container } = render(<SiteFooter />);
     const credit = screen.getByRole("link", { name: "Shri Pro Craft (opens in a new tab)" });
     expect(credit).toHaveAttribute("href", "https://shriprocraft.com/");
     expect(credit).toHaveAttribute("target", "_blank");

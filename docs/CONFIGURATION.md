@@ -16,7 +16,18 @@ Nothing here has a default production value: no URL was invented. When a value i
 
 ### Fixed external links
 
-`src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Apply as a Seller Agent" and the footer's "Sell on Mithren Agro"). Both open in a new tab with `rel="noopener noreferrer"`.
+`src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Go to Seller Portal" on `/seller-opportunities`, and the footer). Both open in a new tab with `rel="noopener noreferrer"`.
+
+The same file has the footer's **Portals** column (`portalLinks`): Seller Portal, Delivery Portal (`DELIVERY_SITE_URL`, also "Go to Delivery Portal" on `/delivery-opportunities`), Agent Portal (`agentPortalUrl` in `src/config/site.ts`, also the "Go to Agent Portal" button on `/agent-benefits`) and Investor Portal; and its **Opportunities** column (`opportunityLinks`): the three pages of this site.
+
+### Placeholders to replace before launch
+
+| What | Where | Now |
+|---|---|---|
+| Social profiles (WhatsApp, Instagram, YouTube, LinkedIn) | `socialLinks` in `src/config/site.ts` | Each platform's own home page. WhatsApp uses the support number once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
+| Agent Portal address | `agentPortalUrl` in `src/config/site.ts` | `https://agent.mithrenagro.com`, where nothing answers until the portal is built |
+| The 18 completed projects | `src/config/completed-projects.ts` | Sample names, texts and pictures, labelled as samples on the About page until `placeholder` is `false` |
+| The company story | `src/app/about/page.tsx`, or the `about-us` page in the Super Admin Portal | Draft copy without dates or figures |
 
 ### Delivery Agent applications
 
@@ -54,5 +65,5 @@ Options (weights, packs, sizes) are sample data in `src/data/products.ts` (`prod
 ## Changing the copy
 
 - Video titles, descriptions and poster images: `homeVideos` in `src/config/external-links.ts`.
-- Agent Benefits content: `src/app/agent-benefits/page.tsx` (data arrays at the top). Investor Coming Soon page: `src/app/investors/page.tsx`.
-- The Agent Benefits page describes **proposed** terms. Replace its provisional notices and "Not yet published" list once official documents exist. Have any future investor wording reviewed by a qualified adviser before launch.
+- Agent Benefits content (Agents who introduce investors): `src/app/agent-benefits/page.tsx`. Seller and Delivery Opportunities: `src/app/seller-opportunities/page.tsx` and `src/app/delivery-opportunities/page.tsx` (what both say: `src/components/opportunities/RolePage.tsx`). Investor Coming Soon page: `src/app/investors/page.tsx`.
+- Both pages describe **proposed** terms. Replace their provisional notices and "Not yet published" list once official documents exist. Have any future investor wording reviewed by a qualified adviser before launch.

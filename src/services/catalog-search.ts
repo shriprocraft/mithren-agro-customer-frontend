@@ -15,6 +15,7 @@ export function searchQuery(criteria: MarketplaceCriteria): Record<string, strin
   const query: Record<string, string> = { include_bundles: "true", sort: SORTS[criteria.sort] };
   if (criteria.query) query.q = criteria.query;
   if (criteria.categories.length) query.category = criteria.categories.join(",");
+  if (criteria.subcategories.length) query.subcategory = criteria.subcategories.join(",");
   if (criteria.minPrice != null) query.min_price = String(criteria.minPrice * 100);
   if (criteria.maxPrice != null) query.max_price = String(criteria.maxPrice * 100);
   if (criteria.availability.length) query.stock = criteria.availability.join(",");

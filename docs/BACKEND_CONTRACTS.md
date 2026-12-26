@@ -99,14 +99,19 @@ Public: no cookie, no sign-in. Responses are `Cache-Control: public, max-age=60`
 
 | Method | Path | Success |
 |---|---|---|
-| GET | `/catalog/categories` | `200 { "categories": Category[] }`, in display order |
+| GET | `/catalog/categories` | `200 { "categories": Category[] }`: only those switched on in the Super Admin Portal, in display order. `seller_made: true` marks one made from a name a seller typed; the homepage row leaves those out. `image` only when the Super Admin added one |
+| GET | `/catalog/subcategories?category=<slug>` | `200 { "subcategories": Subcategory[] }`: active subcategories in display order, each with `product_count` (products on sale) |
 | GET | `/catalog/vendors` | `200 { "vendors": Vendor[] }`: only vendors with something on sale |
-| GET | `/catalog/products?q=&category=<slug>[,<slug>…]&seasonal=true&min_price=&max_price=&stock=in_stock[,out_of_stock]&vendor=<id>[,…]&unit=<unit>[,…]&on_sale=true&include_bundles=true&sort=relevance\|price_asc\|price_desc\|name_asc\|newest&limit=1..100&offset=0` | `200 { "products": Product[], "total", "limit", "offset" }`: single products, plus combo boxes with `include_bundles=true` |
+| GET | `/catalog/products?q=&category=<slug>[,<slug>…]&subcategory=<slug>[,<slug>…]&seasonal=true&min_price=&max_price=&stock=in_stock[,out_of_stock]&vendor=<id>[,…]&unit=<unit>[,…]&on_sale=true&include_bundles=true&sort=relevance\|price_asc\|price_desc\|name_asc\|newest&limit=1..100&offset=0` | `200 { "products": Product[], "total", "limit", "offset" }`: single products, plus combo boxes with `include_bundles=true` |
 | GET | `/catalog/products/:id` | `200 Product` for a product or a combo box; `404 product_not_found` for anything else, including an id that isn't a UUID |
 | GET | `/catalog/products/:id/related?limit=1..8` | `200 { "products": Product[] }` from the same category (default 4) |
-| GET | `/catalog/bundles?combo_box=true` | `200 { "products": Product[] }`: combo boxes with `bundle_items` and `bundle_contents`; `combo_box=true` gives the homepage boxes |
+| GET | `/catalog/bundles?combo_box=true` | `200 { "products": Product[] }`: combo boxes with `bundle_items` and `bundle_contents`; `combo_box=true` gives the homepage boxes. Groceries only (backend setting `COMBO_CATEGORIES`) |
 
-- Shapes are exactly `Category`, `Vendor` and `Product` in `src/types/catalog.ts`. Optional fields are left out, never `null`. Ids are UUIDs.
+- **Subcategories:** `/products?category=organic-groceries` opens with that category's subcategories (and any of its products in none), and `/products` with all subcategories and categories; one opens as `/products?category=organic-groceries&subcategory=rice`. They are managed in the Super Admin Portal (`GET`/`POST /admin/subcategories`, `PATCH /admin/subcategories/:id`, `POST …/:id/status`); sellers send `subcategory_slug` with a product. Read by `src/services/subcategories.ts`, which returns an empty list on any failure: the shop then shows its product list. Products in a subcategory the Super Admin has hidden aren't returned anywhere.
+- **Category pictures:** uploaded in the Super Admin Portal (`POST /admin/category-images`, then saved as `image_src`): an https address, or `/static/uploads/…` on the API's own host when it runs without Cloudinary.
+- **Special offer:** `GET /site-content` has `combo_offer`: `{ headline, area, note? }`, or `null` when it is off or past its last day (India time). Edited with `PUT /admin/promotions/combo-offer`.
+- **Photos:** only approved photos are returned. Each upload has its own Cloudinary URL, so a changed photo is never served from an old cache; it appears within about a minute.
+- Shapes are exactly `Category`, `Subcategory`, `Vendor` and `Product` in `src/types/catalog.ts`. Optional fields are left out, never `null`. Ids are UUIDs.
 - **Search** (`/catalog/products`): `q` needs every word in the product's name, seller or category name (any case). Prices are the selling price in **paise** (the marketplace URL uses whole rupees). Filters combine with AND, values within one filter with OR (the rules of `lib/marketplace.ts`). `relevance` keeps display order; `newest` is by listing date. Malformed values give `422 validation_error`.
 - `stock_status` is worked out on the server (0 is `out_of_stock`, 1 to 5 `low_stock`); exact stock, seller ids and SKUs are never sent. `vendor_id` is a public vendor id, not the seller's.
 - `price` is the list price and `discounted_price` the selling price, when lower. A product with options describes its default option; combo boxes are priced from their items, as in `lib/bundles.ts`.

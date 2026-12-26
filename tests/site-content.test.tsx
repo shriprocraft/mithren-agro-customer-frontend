@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AnnouncementBar, DEFAULT_ANNOUNCEMENT } from "@/components/layout/AnnouncementBar";
-import { DEFAULT_FOOTER_ABOUT, SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PolicyPage } from "@/components/policies/PolicyPage";
 import { announcementMessage, paragraphs, type SiteContent } from "@/services/site-content";
 
@@ -49,11 +49,8 @@ describe("content published in the Super Admin Portal", () => {
     expect(screen.getByText("Weekend delivery")).toBeInTheDocument();
   });
 
-  it("uses the saved footer About text, or the built-in one", () => {
-    const { rerender } = render(<SiteFooter categories={[]} />);
-    expect(screen.getByText(DEFAULT_FOOTER_ABOUT)).toBeInTheDocument();
-    rerender(<SiteFooter categories={[]} about="A farm marketplace for Coimbatore." />);
-    expect(screen.getByText("A farm marketplace for Coimbatore.")).toBeInTheDocument();
-    expect(screen.queryByText(DEFAULT_FOOTER_ABOUT)).toBeNull();
+  it("opens the saved support number from the footer's WhatsApp icon", () => {
+    render(<SiteFooter whatsapp="919876543210" />);
+    expect(screen.getByRole("link", { name: /^WhatsApp/ })).toHaveAttribute("href", expect.stringContaining("https://wa.me/919876543210"));
   });
 });
