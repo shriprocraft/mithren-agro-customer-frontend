@@ -4,7 +4,7 @@ All photographs in `public/images/` are from [Unsplash](https://unsplash.com) an
 
 | File | Size | Source |
 |---|---|---|
-| `public/images/mithren-agro-logo.png` | 1254×1254 | Mithren Agro logo, supplied by the project owner |
+| `public/images/mithren-agro-logo.png` | 1200×643 | Final Mithren Agro logo, supplied by the project owner (`docs/reference/Mithren_Logo_01.png`), margin trimmed |
 | `public/images/Mithren_Agro_Hero_6K_6000x3375.png` | 6000×3375 | Supplied by the project owner on 29 Oct 2026: wooden crate branded with the finalised Mithren Agro logo, overflowing with vegetables, in a sunlit field. The homepage hero. Served from `public/images/home/mithren-hero-crate.jpg` (2880×1620 JPEG export, resized only, not cropped or retouched); the 18.5 MB original is not referenced by the site |
 | `public/images/mithren-hero-produce.png` | 1536×1024 | AI-generated image supplied by the project owner (original file name "Sunlit Farm Fresh Vegetable Crate.png"); the homepage hero from 27 to 29 Oct 2026, no longer used. The crate is unbranded. It is an illustration, not a photograph of real produce or a real farm |
 | `public/images/home/hero-slide-farm-crate.jpg` | 1600×900 | Supplied by the project owner on 27 Oct 2026 (original file name "WhatsApp Image 2026-10-27 at 2.52.08 PM.jpeg"): Mithren Agro crate with the logo, produce, sunrise over fields. Used on the About Us page. Used as supplied, not edited |

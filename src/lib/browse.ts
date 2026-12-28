@@ -9,19 +9,38 @@ export function shopHref(category: BrowseCategory = "all"): string {
   return category === "all" ? "/products" : `/products?category=${category}`;
 }
 
-/** One aisle's products: /products?category=organic-groceries&subcategory=rice */
+/** One aisle's products: /products?category=groceries&subcategory=rice */
 export function aisleHref(aisle: Pick<Subcategory, "slug" | "category_slug">): string {
   return `/products?category=${aisle.category_slug}&subcategory=${aisle.slug}`;
 }
 
+/** A category's products that are in no subcategory: /products?category=groceries&view=other */
+export function otherProductsHref(category: CategorySlug): string {
+  return `${shopHref(category)}&view=other`;
+}
+
+/** Category addresses that were renamed. Old links work whichever of the two the API lists. */
+const RENAMED: Record<string, string> = { "organic-groceries": "groceries", groceries: "organic-groceries" };
+
+/** A `category` parameter with renamed addresses replaced by the ones in use, or null when nothing needs replacing. */
+export function currentCategories(parameter: string | null, live: readonly string[]): string | null {
+  if (!parameter) return null;
+  const slugs = parameter.split(",");
+  const current = slugs.map((slug) => (!live.includes(slug) && live.includes(RENAMED[slug] ?? "") ? RENAMED[slug]! : slug));
+  return current.some((slug, index) => slug !== slugs[index]) ? [...new Set(current)].join(",") : null;
+}
+
+/** Whether /products opens with the main categories: nothing is searched, chosen or sorted. */
+export function isShopFront(criteria: MarketplaceCriteria): boolean {
+  return criteriaToSearch(criteria) === "";
+}
+
 /**
- * The subcategories /products opens with instead of a product list: all of them when nothing is chosen, or
- * one category's when only that category is (Organic Groceries). Empty: show products, as for any search,
- * filter, sort or subcategory, and for a category without subcategories.
+ * The subcategories a category opens with instead of a product list, when only that category is chosen. Empty: show
+ * products, as for any search, filter, sort or subcategory, and for a category without subcategories.
  */
 export function openingAisles(criteria: MarketplaceCriteria, aisles: Subcategory[]): Subcategory[] {
   const search = criteriaToSearch(criteria);
-  if (search === "") return aisles;
   const [category] = criteria.categories;
   return category && search === `?category=${category}` ? aisles.filter((aisle) => aisle.category_slug === category) : [];
 }

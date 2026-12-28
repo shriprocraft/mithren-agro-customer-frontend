@@ -43,7 +43,8 @@ interface MarketplaceProps {
 // Loading: the results follow the URL, so they change when the router has committed the new URL.
 // While that navigation is pending the controls already show the new choice (useOptimistic) and,
 // if it takes longer than a moment, the grid becomes a skeleton of the same shape. Fast updates
-// never flash a skeleton, and nothing is delayed on purpose.
+// never flash a skeleton, and nothing is delayed on purpose. A page opened with something chosen starts as a
+// skeleton: it never shows the whole catalogue first.
 export function Marketplace({ products, categories, vendorNames, subcategories = [] }: MarketplaceProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -122,14 +123,14 @@ export function Marketplace({ products, categories, vendorNames, subcategories =
           <p className="max-w-sm text-sm text-muted-foreground">{found.message}</p>
           <Button onClick={retry}>Try again</Button>
         </div>
-      ) : showSkeleton ? (
+      ) : showSkeleton || (found.status === "loading" && results.length === 0) ? (
         <ProductGridSkeleton className="mt-4 sm:mt-5" count={Math.min(10, Math.max(4, results.length))} label="Updating products" />
       ) : results.length === 0 && emptyShelf ? (
         <div className="surface-card mt-6 flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center">
           <PackageOpen className="size-8 text-muted-foreground" aria-hidden="true" />
           <h2 className="font-heading text-lg font-medium">Nothing on this shelf yet</h2>
           <p className="max-w-sm text-sm text-muted-foreground">No products have been added here yet. Please look in another category for now.</p>
-          {products.length > 0 && <Button asChild><Link href={shopHref()}>See the whole shop</Link></Button>}
+          {products.length > 0 && <Button asChild><Link href={shopHref()}>See all categories</Link></Button>}
         </div>
       ) : results.length === 0 ? (
         <div className="surface-card mt-6 flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center">
@@ -202,7 +203,7 @@ function CategorySelect({ criteria, categories, total, onChange }: { criteria: M
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="start">
-        <SelectItem value="all" hint={total}>All products</SelectItem>
+        <SelectItem value="all" hint={total}>All categories</SelectItem>
         <SelectSeparator />
         {categories.map(({ category, count }) => (
           <SelectItem key={category.slug} value={category.slug} hint={count}>{category.name}</SelectItem>

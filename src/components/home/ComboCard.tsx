@@ -13,15 +13,15 @@ import type { Product } from "@/types/catalog";
 interface ComboCardProps {
   bundle: Product;
   vendorName: string;
-  /** "box": price-led budget box (₹1,000 / ₹5,000 / ₹10,000). "offer": photo-led pack card. */
+  /** "box": price-led budget box (₹1,000 / ₹3,000 / ₹5,000). "offer": photo-led pack card. */
   layout: "offer" | "box";
 }
 
 /** Items listed before the rest fold into "Show all"; offers are short enough to list in full. */
 const VISIBLE_ITEMS = 6;
 
-// One combo: photo, badge, name, every included item with its quantity, the price (always the sum of
-// the items at today's catalogue prices, lib/bundles.ts), availability, and Add to cart, which puts the
+// One combo: photo, badge, name, every included item with its quantity, the box's price (set by
+// the Super Admin, else the sum of its items: lib/bundles.ts), availability, and Add to cart, which puts the
 // whole box in the real cart as one line. The name is a stretched link to the box's details page;
 // the contents toggle and the buttons sit above it (z-10) so they stay separately usable.
 export function ComboCard({ bundle, vendorName, layout }: ComboCardProps) {
@@ -45,12 +45,15 @@ export function ComboCard({ bundle, vendorName, layout }: ComboCardProps) {
         </div>
       )}
 
-      <div className={cn("relative overflow-hidden", isBox ? "aspect-[16/9]" : "aspect-[4/3]", image?.studio ? "bg-white" : "bg-muted")}>
-        <CatalogImage image={image} sizes={isBox ? "(min-width: 768px) 420px, 100vw" : "(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw"} />
-        {!isBox && bundle.badge && (
-          <span className="absolute top-3 left-3 rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-foreground">{bundle.badge}</span>
-        )}
-      </div>
+      {/* A box without a picture is words alone, as categories are. */}
+      {(image || !isBox) && (
+        <div className={cn("relative overflow-hidden", isBox ? "aspect-[16/9]" : "aspect-[4/3]", image?.studio ? "bg-white" : "bg-muted")}>
+          <CatalogImage image={image} sizes={isBox ? "(min-width: 768px) 420px, 100vw" : "(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw"} />
+          {!isBox && bundle.badge && (
+            <span className="absolute top-3 left-3 rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-foreground">{bundle.badge}</span>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col p-5">
         <h3 id={titleId} className="font-heading text-lg leading-snug font-semibold sm:text-xl">
@@ -87,7 +90,7 @@ export function ComboCard({ bundle, vendorName, layout }: ComboCardProps) {
         <div className="mt-auto pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {isBox ? (
-              <p className="text-xs text-muted-foreground">Sum of the items above at today’s prices</p>
+              <p className="text-xs text-muted-foreground">One price for everything above</p>
             ) : (
               <PriceDisplay taxNote price={bundle.price} discountedPrice={bundle.discounted_price} className="text-xl" />
             )}
@@ -95,11 +98,11 @@ export function ComboCard({ bundle, vendorName, layout }: ComboCardProps) {
           </div>
           {onSale && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Includes current sale prices on some items{isBox && <> (list price {formatPrice(bundle.price)})</>}.
+              {isBox ? <>List price of these items: <s>{formatPrice(bundle.price)}</s></> : "Includes current sale prices on some items."}
             </p>
           )}
           <p className="mt-1 text-xs text-muted-foreground">Sold by {vendorName}</p>
-          <div className="relative z-10 mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+          <div className="relative z-10 mt-4 grid gap-2 sm:max-md:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto]">
             <AddToCartButton productId={bundle.id} productName={bundle.name} stockStatus={bundle.stock_status} limits={quantityLimits(bundle, bundle)} />
             <Link
               href={`/products/${bundle.id}`}

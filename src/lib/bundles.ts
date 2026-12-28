@@ -1,10 +1,10 @@
 import { effectivePrice } from "@/lib/formatters";
 import { resolveSelection, type Selection } from "@/lib/variants";
-import type { BundleItem, Category, Product, StockStatus } from "@/types/catalog";
+import type { BundleItem, Product, StockStatus } from "@/types/catalog";
 
-// Combo boxes made of catalogue items. Nothing about a box's price is typed by hand: it is the sum of
-// its items at their current catalogue prices (option price × quantity), so the card, the product page,
-// the cart line and checkout all show the same amount. A sale price on an item carries through: the
+// Combo boxes made of catalogue items. The API sends each box priced: what the Super Admin set (Promotions > Combo
+// offers), else the sum of its items at their current catalogue prices. The card, the product page, the cart line
+// and checkout all show that amount. `buildBundle` below does the second kind, for the tests' own catalogue. A sale price on an item carries through: the
 // box's `discounted_price` is the sum of what each item costs today and `price` the sum of their list
 // prices, so a struck-through amount appears only when the catalogue itself has a sale. The box is
 // still added to the cart as one line (it is a Product), so the cart model is unchanged.
@@ -69,15 +69,4 @@ export function buildBundle(definition: BundleDefinition, catalog: Product[]): P
     stock_status: bundleStock(items),
     bundle_contents: items.map(describeBundleItem),
   };
-}
-
-/** Combo offers are for groceries only: fruit, vegetables and everything else stay out. The backend applies the same rule (COMBO_CATEGORIES). */
-export const COMBO_CATEGORY = "organic-groceries";
-
-/** The boxes that are groceries, with nothing but groceries in them. */
-export function groceryBoxes(boxes: Product[], products: Product[], categories: Category[]): Product[] {
-  const groceries = categories.find((category) => category.slug === COMBO_CATEGORY)?.id;
-  if (!groceries) return [];
-  const inGroceries = new Set(products.filter((product) => product.category_id === groceries).map((product) => product.id));
-  return boxes.filter((box) => box.category_id === groceries && Boolean(box.bundle_items?.length) && box.bundle_items!.every((item) => inGroceries.has(item.product_id)));
 }

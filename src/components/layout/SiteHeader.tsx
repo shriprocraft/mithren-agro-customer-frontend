@@ -27,7 +27,7 @@ export function SiteHeader({ catalog }: SiteHeaderProps) {
   return (
     <header className="glass-header z-40 lg:sticky lg:top-0 [body:has(#home-hero)_&]:relative [body:has(#home-hero)_&]:h-28 [body:has(#home-hero)_&]:bg-transparent [body:has(#home-hero)_&]:bg-none [body:has(#home-hero)_&]:shadow-none [body:has(#home-hero)_&]:backdrop-blur-none [body:has(#home-hero)_&]:backdrop-saturate-100 lg:[body:has(#home-hero)_&]:h-30">
       <Container className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:py-3 xl:px-10">
-        <BrandMark className="h-9 justify-self-start min-[375px]:h-11 sm:h-12 lg:h-14 xl:h-16" />
+        <BrandMark className="h-11 justify-self-start min-[375px]:h-14 lg:h-16 xl:h-18" />
         <div className="flex h-11 min-w-0 items-center justify-end gap-1.5 justify-self-end min-[375px]:gap-2 lg:col-start-3 lg:row-start-1">
           <div className="glass-chip flex size-11 items-center justify-center rounded-full">
             <WishlistMenu catalog={catalog} />

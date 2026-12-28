@@ -39,9 +39,9 @@ export const categories: Category[] = [
     },
   },
   {
-    id: "cat-organic-groceries",
-    slug: "organic-groceries",
-    name: "Organic Groceries",
+    id: "cat-groceries",
+    slug: "groceries",
+    name: "Groceries",
     short_description: "Rice, millets, pulses and flour.",
     image: {
       src: "/images/studio/categories/organic-groceries-studio.jpg",

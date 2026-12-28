@@ -1,9 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Handshake } from "lucide-react";
 import { Container } from "@/components/layout/Container";
-import { ValueStrip } from "@/components/home/ValueStrip";
-import { Button } from "@/components/ui/button";
+import { OpportunityStrip } from "@/components/home/OpportunityStrip";
 import { Heading } from "@/components/ui/typography";
 
 // Supplied by Mithren Agro (public/images/Mithren_Agro_Hero_6K_6000x3375.png, see docs/IMAGE_CREDITS.md),
@@ -22,19 +19,19 @@ const heroPhoto = {
 // to clear it. Keep the two in step.
 //
 // Phones and tablets: the photograph is a full-bleed band (the header over its sky), centred on the
-// crate, fading into the page; the copy and actions follow below it. From lg the photograph fills the
-// whole first screen (minus the announcement bar, capped 34–58rem so the benefits strip shows on short
-// laptop screens) and the copy sits on the open field on the left behind a soft light wash that clears
+// crate, fading into the page; the copy follows below it. From lg the photograph fills it. At
+// every width the hero is at least the whole first window under the announcement bar (at least 34rem from lg), so
+// About Mithren Agro starts below the fold; and the copy sits on the open field on the left behind a soft light wash that clears
 // before the crate. From xl the photo's box starts 12% in and runs 5% past the right edge, anchored to
 // its right, so the whole crate sits on the right (checked at 1280–1920 wide) and the copy stays clear. From xl the copy lines up
-// with the logo (the header's xl:px-10 gutter). The benefits strip runs along the
+// with the logo (the header's xl:px-10 gutter). The opportunity buttons run along the
 // bottom. One image element at every width, so the LCP image is never downloaded twice.
 export function HeroSection() {
   return (
     <section
       id="home-hero"
       aria-labelledby="hero-title"
-      className="relative isolate -mt-28 overflow-hidden bg-background lg:-mt-30 lg:flex lg:h-[calc(100svh-1.875rem)] lg:max-h-[58rem] lg:min-h-[34rem] lg:flex-col"
+      className="relative isolate -mt-28 flex min-h-[calc(100svh-2.375rem)] flex-col overflow-hidden bg-background sm:min-h-[calc(100svh-1.875rem)] lg:-mt-30 lg:h-[calc(100svh-1.875rem)] lg:min-h-[34rem]"
     >
       <div className="relative h-[23rem] min-[480px]:h-[27rem] sm:h-[32rem] md:h-[34rem] lg:absolute lg:inset-y-0 lg:right-0 lg:left-0 lg:-z-10 lg:h-auto xl:-right-[5%] xl:left-[12%] xl:[mask-image:linear-gradient(to_right,transparent,black_16%)]">
         <Image
@@ -58,7 +55,7 @@ export function HeroSection() {
         className="absolute inset-0 -z-10 hidden bg-[linear-gradient(90deg,color-mix(in_oklab,var(--background),transparent_4%)_0%,color-mix(in_oklab,var(--background),transparent_18%)_30%,color-mix(in_oklab,var(--background),transparent_70%)_46%,transparent_60%)] lg:block"
       />
 
-      <Container className="relative -mt-12 pb-5 sm:-mt-16 sm:pb-7 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:pt-28 lg:pb-4 xl:px-10">
+      <Container className="relative -mt-12 pb-5 sm:-mt-16 sm:pb-7 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:pt-28 lg:pb-6 xl:px-10">
         <div className="max-w-xl animate-in duration-500 fade-in slide-in-from-bottom-3 motion-reduce:animate-none lg:max-w-[30rem] xl:max-w-xl">
           <Heading as="h1" id="hero-title" variant="display">
             Good Food
@@ -68,28 +65,12 @@ export function HeroSection() {
           <p className="mt-3 max-w-[24rem] text-[0.9375rem] leading-relaxed text-pretty text-foreground/85 sm:mt-4 sm:text-base lg:max-w-[23rem] xl:mt-5 xl:max-w-[30rem] xl:text-[1.0625rem]">
             Shop fresh produce, pantry essentials and more from independent sellers, all in one place.
           </p>
-          <div className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:gap-3 xl:mt-8 xl:gap-4">
-            <Button asChild className="px-6 xl:h-12 xl:px-8">
-              <Link href="/investors">
-                Investor Opportunities
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="bg-card/90 pr-6 pl-2 xl:h-12 xl:pr-8 xl:pl-2.5">
-              <Link href="/agent-benefits">
-                <span className="grid size-7 place-items-center rounded-full ring-1 ring-foreground/20">
-                  <Handshake className="size-3.5 text-brand" aria-hidden="true" />
-                </span>
-                Agent Benefits
-              </Link>
-            </Button>
-          </div>
         </div>
       </Container>
 
-      {/* Lifted off the bottom edge so the whole strip shows above the fold. */}
-      <div className="relative lg:pb-10 xl:pb-12">
-        <ValueStrip />
+      {/* At the bottom of the window, lifted off its edge. */}
+      <div className="relative mt-auto pb-6 lg:mt-0 lg:pb-10">
+        <OpportunityStrip />
       </div>
     </section>
   );

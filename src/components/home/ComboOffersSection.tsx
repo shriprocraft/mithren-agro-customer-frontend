@@ -1,25 +1,27 @@
 import Link from "next/link";
-import { ArrowRight, BadgePercent, PackageOpen } from "lucide-react";
+import { ArrowRight, BadgePercent, MapPin, PackageOpen } from "lucide-react";
 import { ComboCard } from "@/components/home/ComboCard";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Heading, Text } from "@/components/ui/typography";
 import { shopHref } from "@/lib/browse";
-import type { ComboOffer } from "@/services/site-content";
+import type { ComboAvailability, ComboOffer } from "@/services/site-content";
 import type { Product } from "@/types/catalog";
 
 interface ComboOffersSectionProps {
-  /** The groceries combo boxes on sale, from the catalogue. */
+  /** The combo boxes on sale, from the catalogue (the backend decides what a box may hold). */
   boxes: Product[];
   vendorNames: Record<string, string>;
-  /** The Super Admin's special offer (Promotions > Combo special offer), while it runs. */
+  /** The Super Admin's special offer (Promotions > Combo offers), while it runs. */
   offer?: ComboOffer | null;
+  /** Where the boxes are available, set in the same place. */
+  availability?: ComboAvailability | null;
 }
 
-// The homepage's combo section, open on the page (no panel around it). Only real boxes from the catalogue:
-// each price is the sum of the listed items (lib/bundles.ts) and Add to cart puts the box in the cart.
-// Without any it says so; nothing is made up. The special offer shows only with boxes to go with it.
-export function ComboOffersSection({ boxes, vendorNames, offer }: ComboOffersSectionProps) {
+// The homepage's combo section, open on the page (no panel around it). Only real boxes from the catalogue,
+// with the prices and products the Super Admin gave them; Add to cart puts the box in the cart. Without any it
+// says so; nothing is made up. The special offer and the availability line show only with boxes to go with them.
+export function ComboOffersSection({ boxes, vendorNames, offer, availability }: ComboOffersSectionProps) {
   const onSale = boxes.length > 0;
   return (
     <section id="combo-offers" aria-labelledby="combo-offers-title" className="scroll-mt-4 py-8 sm:py-12 lg:scroll-mt-32">
@@ -31,7 +33,7 @@ export function ComboOffersSection({ boxes, vendorNames, offer }: ComboOffersSec
           </Heading>
           {onSale && (
             <Text variant="muted" className="mx-auto mt-2 max-w-xl">
-              Every item and quantity is listed, and each price is the total of those items at today’s prices.
+              One price for everything in the box, with every item and quantity listed.
             </Text>
           )}
         </div>
@@ -60,6 +62,15 @@ export function ComboOffersSection({ boxes, vendorNames, offer }: ComboOffersSec
               <Link href={shopHref()}>Browse the shop<ArrowRight aria-hidden="true" /></Link>
             </Button>
           </div>
+        )}
+        {onSale && availability && (
+          <p className="mt-7 flex items-center justify-center gap-2 text-center text-sm text-secondary-foreground sm:mt-9 sm:text-base">
+            <MapPin className="size-5 shrink-0 text-brand" aria-hidden="true" />
+            <span className="min-w-0 break-words">
+              Available for <strong className="font-semibold">{availability.area}</strong>
+              {availability.label && ` ${availability.label}`}
+            </span>
+          </p>
         )}
       </Container>
     </section>

@@ -78,9 +78,8 @@ describe("proofreading fixes", () => {
     expect(text).toContain("Before you sign in, your cart, wishlist and delivery addresses are stored in your browser’s local storage on your device.");
   });
 
-  it("links the footer to the Seller Portal and uses sentence-case labels (C-08, C-18, C-19, C-25)", () => {
+  it("uses sentence-case labels in the footer (C-08, C-18, C-19, C-25)", () => {
     render(<SiteFooter />);
-    expect(screen.getByRole("link", { name: /^Seller Portal/ })).toHaveAttribute("href", "https://seller.mithrenagro.com");
     for (const name of ["Contact us", "Help & support", "My orders", "Track order"]) expect(screen.getByRole("link", { name })).toBeInTheDocument();
   });
 });

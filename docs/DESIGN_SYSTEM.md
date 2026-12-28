@@ -36,7 +36,7 @@ To change a colour, change it in **both** `design-tokens.ts` and `:root`, and ke
 | Card Background | `#F0F9F4` | `bg-secondary`, `bg-muted`, `bg-band` | Tinted cards, chips, highlighted containers, announcement bar |
 | Highlight / Warm Accent | `#FFD88A` | `bg-highlight` | Decorative fills and badges with dark text. **Never** a primary button |
 | Logo Gold | `#F5A51C` (hover `#E8960C`, pressed `#D6870A`) | `bg-gold`, `bg-gold-hover`, `bg-gold-active` | **Buy now only** (`<Button variant="buy">`), always with Deep Heading Green text: 7.06:1, hover 6.05:1, pressed 5.04:1. Sampled from the warm band of `public/images/mithren-agro-logo.png` (#C07800–#F8A818); approved by the owner on 27 Oct 2026 |
-| Platform colours | WhatsApp `#25D366`, YouTube `#FF0000`, LinkedIn `#0A66C2`, Instagram gradient | `--social-*` in `globals.css` | **The footer's social icons only** (`SocialLinks.tsx`): each platform's own mark on a white tile. Requested by the owner on 24 Dec 2026 |
+| Platform colours | WhatsApp `#25D366`, YouTube `#FF0000`, LinkedIn `#0A66C2`, Facebook `#1877F2`, Instagram gradient | `--social-*` in `globals.css` | **The footer's social icons only** (`SocialLinks.tsx`): each platform's mark in white on a circle filled with its colour, no outline. Requested by the owner on 28 Dec 2026 |
 
 ### Derived (not in the reference, needed for states and accessibility)
 

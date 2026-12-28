@@ -5,14 +5,13 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { VideoSection } from "@/components/home/VideoSection";
 import { Container } from "@/components/layout/Container";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
-import { groceryBoxes } from "@/lib/bundles";
 import { getCategories, getComboBoxes, getProducts, getVendors } from "@/services/catalog";
 import { getSiteContent } from "@/services/site-content";
 
 // The announcement bar (layout) and then the hero, with the header laid over its photograph and the
-// benefits strip along its bottom; About Mithren Agro and the two video cards; the store search,
-// directly above Shop by category; and Combo offers. Investor
-// Opportunities has its own page (/investors), linked from the hero and footer. The search here replaces the header search on this page only (SiteHeader hides its own
+// opportunities strip along its bottom; About Mithren Agro and the two video cards; the store search,
+// directly above Shop by category; and Combo offers. The investor,
+// agent, seller and delivery pages are linked from the hero. The search here replaces the header search on this page only (SiteHeader hides its own
 // while #home-search is present); both use the same component and URL.
 export async function HomeContent() {
   const [categories, vendors, products, boxes, site] = await Promise.all([
@@ -42,7 +41,7 @@ export async function HomeContent() {
         </Container>
       </section>
       <CategoryGrid categories={ownCategories} productCounts={productCounts} />
-      <ComboOffersSection boxes={groceryBoxes(boxes, products, categories)} offer={site?.combo_offer} vendorNames={vendorNames} />
+      <ComboOffersSection boxes={boxes} offer={site?.combo_offer} availability={site?.combo_availability} vendorNames={vendorNames} />
     </main>
   );
 }

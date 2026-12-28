@@ -18,12 +18,12 @@ export const socialLinks = [
   { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
   { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/" },
   { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/" },
+  { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/" },
 ] as const;
 export type SocialPlatform = (typeof socialLinks)[number]["platform"];
 
 /**
- * The Agent Portal, for Agents who introduce investors: the "Go to Agent Portal" button on /agent-benefits and
- * "Agent" in the footer. TODO: nothing answers at this address until the portal is built; put its final address here.
+ * The Agent Portal, for Agents who introduce investors: the "Go to Agent Portal" button on /agent-benefits. TODO: nothing answers at this address until the portal is built; put its final address here.
  */
 export const agentPortalUrl = "https://agent.mithrenagro.com";
 

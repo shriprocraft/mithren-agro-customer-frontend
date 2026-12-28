@@ -1,17 +1,19 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { PageLoading } from "@/components/layout/PageLoading";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Layers, Store, Tags } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Container } from "@/components/layout/Container";
-import { AislesView } from "@/components/marketplace/AislesView";
+import { ShelfProducts, ShelfTiles } from "@/components/marketplace/AislesView";
 import { Marketplace } from "@/components/marketplace/Marketplace";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
 import { Heading, Text } from "@/components/ui/typography";
-import { openingAisles, shopHref } from "@/lib/browse";
+import { aisleHref, currentCategories, isShopFront, openingAisles, otherProductsHref, shopHref } from "@/lib/browse";
+import { shopLinks } from "@/lib/navigation";
 import { parseCriteria } from "@/lib/marketplace";
 import { getSubcategories } from "@/services/subcategories";
-import { getCatalog, getCategories, getProductsByCategory, getVendors } from "@/services/catalog";
+import { getCatalog, getCategories, getProducts, getProductsByCategory, getVendors } from "@/services/catalog";
 
 export const metadata: Metadata = { title: "Shop" };
 
@@ -20,33 +22,69 @@ function toSearchParams(params: Awaited<PageProps<"/products">["searchParams"]>)
   return new URLSearchParams(Object.entries(params).flatMap(([key, value]) => (value === undefined ? [] : [[key, Array.isArray(value) ? (value[0] ?? "") : value]])));
 }
 
-// Opening the shop, or a category with subcategories (Organic Groceries), shows the subcategories first; a
-// subcategory, a search or any filter shows products. Without subcategories it is the product list.
+interface ShelfPageProps {
+  title: string;
+  text: string;
+  trail: { label: string; href?: string }[];
+  children: ReactNode;
+}
+
+function ShelfPage({ title, text, trail, children }: ShelfPageProps) {
+  return (
+    <main id="main-content" className="flex-1">
+      <Container className="pt-4 pb-10 sm:py-8">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, ...trail]} />
+        <Heading as="h1" variant="h1" className="mt-2 text-[1.625rem] sm:mt-3 sm:text-4xl">{title}</Heading>
+        <Text variant="muted" className="mt-1.5 max-w-2xl sm:text-base">{text}</Text>
+        <div className="mt-5 min-h-svh sm:mt-7">{children}</div>
+      </Container>
+    </main>
+  );
+}
+
+// Main categories, then subcategories, then products: the shop opens with the store's own categories, a category with
+// its subcategories, and only a subcategory, a search or a filter shows products. A category without subcategories
+// goes straight to its products, and products in no subcategory have a tile of their own, so none is out of reach.
 async function ProductsPageContent({ searchParams }: Pick<PageProps<"/products">, "searchParams">) {
   const [params, categories, aisles] = await Promise.all([searchParams, getCategories(), getSubcategories()]);
-  const criteria = parseCriteria(toSearchParams(params), categories.map((c) => c.slug), aisles.map((a) => a.slug));
-  const opening = openingAisles(criteria, aisles);
+  const query = toSearchParams(params);
+  const renamed = currentCategories(query.get("category"), categories.map((c) => c.slug));
+  if (renamed) {
+    query.set("category", renamed);
+    redirect(`/products?${query}`);
+  }
+  const criteria = parseCriteria(query, categories.map((c) => c.slug), aisles.map((a) => a.slug));
 
-  if (opening.length > 0) {
-    const category = categories.find((c) => c.slug === criteria.categories[0]);
-    const [inCategory, vendors] = category ? await Promise.all([getProductsByCategory(category.slug), getVendors()]) : [[], []];
+  const ownCategories = categories.filter((c) => !c.seller_made);
+  if (isShopFront(criteria) && ownCategories.length > 0) {
+    const products = await getProducts();
+    const tiles = shopLinks(ownCategories).map(({ href, name, category }) => ({ href, name, image: category.image, count: products.filter((p) => p.category_id === category.id).length }));
     return (
-      <main id="main-content" className="flex-1">
-        <Container className="pt-4 pb-10 sm:py-8">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, ...(category ? [{ label: "Shop", href: "/products" }, { label: category.name }] : [{ label: "Shop" }])]} />
-          <Heading as="h1" variant="h1" className="mt-2 text-[1.625rem] sm:mt-3 sm:text-4xl">{category?.name ?? "Shop"}</Heading>
-          <Text variant="muted" className="mt-1.5 max-w-2xl sm:text-base">Choose a section to see its products, or search for exactly what you need.</Text>
-          <div className="mt-5 min-h-svh sm:mt-7">
-            <AislesView
-              aisles={opening}
-              categories={categories}
-              listCategories={!category}
-              unsorted={inCategory.filter((product) => !product.subcategory)}
-              vendorNames={Object.fromEntries(vendors.map((v) => [v.id, v.name]))}
-            />
-          </div>
-        </Container>
-      </main>
+      <ShelfPage title="Shop" text="Choose a category, or search for exactly what you need." trail={[{ label: "Shop" }]}>
+        <ShelfTiles label="Categories" tiles={tiles} />
+      </ShelfPage>
+    );
+  }
+
+  const opening = openingAisles(criteria, aisles);
+  const opened = opening.length > 0 ? categories.find((c) => c.slug === criteria.categories[0]) : undefined;
+  if (opened) {
+    const others = (await getProductsByCategory(opened.slug)).filter((product) => !product.subcategory);
+    const otherName = `Other ${opened.name.toLowerCase()}`;
+    const shop = { label: "Shop", href: "/products" };
+    if (query.get("view") === "other" && others.length > 0) {
+      const vendors = await getVendors();
+      return (
+        <ShelfPage title={otherName} text="Compare packs and prices, then add what you need to your cart." trail={[shop, { label: opened.name, href: shopHref(opened.slug) }, { label: otherName }]}>
+          <ShelfProducts products={others} categories={categories} vendorNames={Object.fromEntries(vendors.map((v) => [v.id, v.name]))} />
+        </ShelfPage>
+      );
+    }
+    const tiles = opening.map((aisle) => ({ href: aisleHref(aisle), name: aisle.name, nameTa: aisle.name_ta, image: aisle.image, count: aisle.product_count }));
+    return (
+      <ShelfPage title={opened.name} text="Choose a section to see its products, or search for exactly what you need." trail={[shop, { label: opened.name }]}>
+        <ShelfTiles label="Subcategories" tiles={others.length > 0 ? [...tiles, { href: otherProductsHref(opened.slug), name: otherName, count: others.length }] : tiles} />
+      </ShelfPage>
     );
   }
 
@@ -69,7 +107,7 @@ async function ProductsPageContent({ searchParams }: Pick<PageProps<"/products">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            ...(category ? [{ label: "Shop", href: "/products" }, { label: category.name }] : aisle ? [{ label: aisleCategory?.name ?? "Shop", href: shopHref(aisle.category_slug) }, { label: aisle.name }] : [{ label: "Shop" }]),
+            ...(category ? [{ label: "Shop", href: "/products" }, { label: category.name }] : aisle ? [{ label: "Shop", href: "/products" }, { label: aisleCategory?.name ?? "Category", href: shopHref(aisle.category_slug) }, { label: aisle.name }] : [{ label: "Shop" }]),
           ]}
         />
         <div className="mt-2 flex flex-col gap-4 sm:mt-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">

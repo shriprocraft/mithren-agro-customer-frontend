@@ -271,7 +271,7 @@ describe("order history states", () => {
 describe("shop toolbar", () => {
   it("offers category and sort dropdowns with labels, and the results summary", () => {
     render(<AppProviders><Marketplace products={products} categories={categories} vendorNames={vendorNames} /></AppProviders>);
-    expect(screen.getByRole("combobox", { name: "Category" })).toHaveTextContent("All products");
+    expect(screen.getByRole("combobox", { name: "Category" })).toHaveTextContent("All categories");
     expect(screen.getByRole("combobox", { name: "Sort products" })).toHaveTextContent("Relevance");
     expect(screen.getByRole("button", { name: /Filter/ })).toBeInTheDocument();
     expect(screen.getByText(/Showing/).textContent).toBe(`Showing ${products.length} of ${products.length} products`);

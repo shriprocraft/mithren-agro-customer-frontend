@@ -35,6 +35,12 @@ export interface ComboOffer {
   note?: string | null;
 }
 
+/** The line under the Combo offers: "Available for {area} {label}". */
+export interface ComboAvailability {
+  area: string;
+  label?: string | null;
+}
+
 export interface SiteContent {
   pages: SitePage[];
   faqs: { id: string; question: string; answer: string }[];
@@ -51,6 +57,8 @@ export interface SiteContent {
   announcements: { message: string; ends_at: string }[];
   /** Null when switched off or past its last day; missing from an older API. */
   combo_offer?: ComboOffer | null;
+  /** The same: null when switched off or past its last day. */
+  combo_availability?: ComboAvailability | null;
 }
 
 async function fetchSiteContent(baseUrl: string): Promise<SiteContent> {

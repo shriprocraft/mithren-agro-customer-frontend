@@ -3,11 +3,10 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-// The finalised logo (docs/reference/Mithren_Agro_Finalised_Logo.png), exported from its transparent
-// master (docs/reference/Mithren_Agro_Logos/Mithren_Agro_Pvt_Ltd_PNG.png) with only the empty
-// transparent margin trimmed: 960×412, artwork untouched. It needs no crop or knockout filter; the
-// height comes from `className` and the width follows the file's own aspect ratio.
-const LOGO = { src: "/images/mithren-agro-logo.png", width: 960, height: 412 };
+// The final logo, supplied by the owner on 28 Dec 2026 (docs/reference/Mithren_Logo_01.png): the web file is that
+// artwork with only its empty transparent margin trimmed. The height comes from `className` and the width follows
+// the file's own aspect ratio.
+const LOGO = { src: "/images/mithren-agro-logo.png", width: 1200, height: 643 };
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -24,7 +23,7 @@ export function BrandMark({ className }: { className?: string }) {
         alt={`${siteConfig.legalName} home`}
         width={LOGO.width}
         height={LOGO.height}
-        sizes="200px"
+        sizes="240px"
         loading="eager"
         className="size-full object-contain"
       />

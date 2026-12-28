@@ -52,7 +52,7 @@ describe("marketplace filters", () => {
   });
 
   it("combines search with filters (AND across groups)", () => {
-    const result = run({ query: "dal", categories: ["organic-groceries"], maxPrice: 150 });
+    const result = run({ query: "dal", categories: ["groceries"], maxPrice: 150 });
     expect(result.map((p) => p.slug).sort()).toEqual(["chana-dal", "masoor-dal"].filter((slug) => {
       const p = catalog.find((x) => x.slug === slug)!;
       return effectivePrice(p) <= 15000;

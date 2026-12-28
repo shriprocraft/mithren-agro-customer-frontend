@@ -20,8 +20,7 @@ vi.mock("@/services/catalog", async () => {
     getVendors: async () => vendors,
     getProducts: async () => products,
     getBundles: async () => bundles,
-    // The sample boxes hold fruit and vegetables, which combo offers no longer allow; here they stand in for groceries.
-    getComboBoxes: async () => comboBoxes.map((box) => ({ ...box, category_id: "cat-organic-groceries", bundle_items: [{ product_id: "p-masoor-dal", quantity: 1 }] })),
+    getComboBoxes: async () => comboBoxes,
   };
 });
 
@@ -93,19 +92,20 @@ describe("homepage", () => {
     render(<AppProviders>{await Home()}</AppProviders>);
     const links = within(screen.getByRole("list", { name: "Categories" })).getAllByRole("link");
     expect(links.map((a) => a.textContent?.split(",")[0]?.trim())).toEqual([
-      "Spinach", "Vegetables", "Fruits", "Organic Groceries", "Oil", "Cosmetics", "Fancy Items", "Women Apparels", "Fertilizers",
+      "Spinach", "Vegetables", "Fruits", "Groceries", "Oil", "Cosmetics", "Fancy Items", "Women Apparels", "Fertilizers",
     ]);
     expect(links.map((a) => a.getAttribute("href"))).toEqual(
-      ["spinach", "vegetables", "fruits", "organic-groceries", "oil", "cosmetics", "fancy-items", "womens-apparel", "fertilizers"].map((s) => `/products?category=${s}`),
+      ["spinach", "vegetables", "fruits", "groceries", "oil", "cosmetics", "fancy-items", "womens-apparel", "fertilizers"].map((s) => `/products?category=${s}`),
     );
   });
 
-  it("moves the categories left to right in a seamless loop; every card, copies too, links to its filter", async () => {
+  it("moves the categories right to left in a seamless loop; every card, copies too, links to its filter", async () => {
     render(<AppProviders>{await Home()}</AppProviders>);
     const row = document.getElementById("categories-row")!;
-    const track = row.querySelector(".animate-marquee-right")!;
+    const track = row.querySelector(".animate-marquee")!;
     expect(track).not.toBeNull();
     expect(track.className).toContain("group-hover/marquee:[animation-play-state:paused]");
+    expect(track.className).toContain("[--marquee-duration:60s]");
     expect(track.className).toContain("motion-reduce:animate-none");
     // Two identical halves: the first is the announced list, the second a hidden copy.
     const [list, copy] = [...track.children] as [Element, Element];
@@ -135,7 +135,7 @@ describe("homepage", () => {
     const { categories } = await import("./fixtures/catalog/categories");
     const few = categories.slice(0, 3);
     render(<CategoryGrid categories={few} productCounts={{}} />);
-    const [list, copy] = [...document.querySelector("#categories-row .animate-marquee-right")!.children] as [Element, Element];
+    const [list, copy] = [...document.querySelector("#categories-row .animate-marquee")!.children] as [Element, Element];
     // 3 categories: 3 rounds (9 cards) per half, only the first round announced.
     expect(list.querySelectorAll("li")).toHaveLength(9);
     expect(copy.querySelectorAll("li")).toHaveLength(9);
@@ -154,6 +154,19 @@ describe("homepage", () => {
     expect(within(hero).queryByRole("search")).toBeNull();
   });
 
+  it("has four opportunity cards in the hero, each a link to its page, and no other buttons there", async () => {
+    render(<AppProviders>{await Home()}</AppProviders>);
+    const hero = document.querySelector<HTMLElement>('section[aria-labelledby="hero-title"]')!;
+    const cards = within(within(hero).getByRole("navigation", { name: "Opportunities" })).getAllByRole("link");
+    expect(cards.map((a) => [a.querySelector("span > span")!.textContent, a.getAttribute("href")])).toEqual([
+      ["Investor Opportunities", "/investors"], ["Agent Benefits", "/agent-benefits"],
+      ["Seller Opportunities", "/seller-opportunities"], ["Delivery Opportunities", "/delivery-opportunities"],
+    ]);
+    expect(within(hero).getAllByRole("link")).toHaveLength(4);
+    expect(within(hero).queryByRole("button")).toBeNull();
+    expect(hero).not.toHaveTextContent(/Independent sellers|Clear pack sizes|Verified labels|Everything in one cart/);
+  });
+
   it("shows COMBO OFFERS as the ₹1,000, ₹5,000 and ₹10,000 boxes only, in one section", async () => {
     render(<AppProviders>{await Home()}</AppProviders>);
     const offers = screen.getByRole("region", { name: "Combo Offers" });
@@ -169,7 +182,7 @@ describe("homepage", () => {
     expect(document.getElementById("bundles")).toBeNull();
   });
 
-  it("keeps investment content off the homepage, reachable through one hero link", async () => {
+  it("keeps investment content off the homepage, reachable through one hero card", async () => {
     render(<AppProviders>{await Home()}</AppProviders>);
     expect(screen.queryByRole("region", { name: "Investor Opportunities" })).toBeNull();
     expect(document.getElementById("investor-opportunities")).toBeNull();

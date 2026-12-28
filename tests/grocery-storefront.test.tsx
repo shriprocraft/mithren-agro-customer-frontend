@@ -4,21 +4,23 @@ import { HomeContent } from "@/components/home/HomeContent";
 import { completedProjects } from "@/config/completed-projects";
 import { categoryPicture } from "@/lib/category-picture";
 import { AppProviders } from "@/context/AppProviders";
-import { aisleHref, openingAisles } from "@/lib/browse";
+import { aisleHref, currentCategories, isShopFront, openingAisles } from "@/lib/browse";
 import { applyCriteria, criteriaToSearch, emptyCriteria, parseCriteria } from "@/lib/marketplace";
 import { searchQuery } from "@/services/catalog-search";
 import type { Category, Product, Subcategory } from "@/types/catalog";
 
 const nav = vi.hoisted(() => ({ params: "" }));
+const redirect = vi.hoisted(() => vi.fn((href: string) => { throw new Error(`redirect:${href}`); }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  redirect,
   usePathname: () => "/products",
   useSearchParams: () => new URLSearchParams(nav.params),
 }));
 
-const groceries: Category = { id: "c1", slug: "organic-groceries", name: "Organic Groceries", short_description: "", image: { src: "/images/studio/categories/organic-groceries-studio.jpg", alt: "" } };
+const groceries: Category = { id: "c1", slug: "groceries", name: "Groceries", short_description: "", image: { src: "/images/studio/categories/organic-groceries-studio.jpg", alt: "" } };
 const oil: Category = { ...groceries, id: "c2", slug: "oil", name: "Oil" };
-const aisle = (over: Partial<Subcategory>): Subcategory => ({ id: "a1", slug: "rice", name: "Rice", name_ta: "அரிசி", category_slug: "organic-groceries", product_count: 2, ...over });
+const aisle = (over: Partial<Subcategory>): Subcategory => ({ id: "a1", slug: "rice", name: "Rice", name_ta: "அரிசி", category_slug: "groceries", product_count: 2, ...over });
 const product = (over: Partial<Product>): Product => ({
   id: "p1", slug: "ponni", name: "Ponni Rice", description: "", category_id: "c1", vendor_id: "v1", images: [], unit: "1 kg", price: 6000, stock_status: "in_stock",
   subcategory: { slug: "rice", name: "Rice" }, ...over,
@@ -59,33 +61,74 @@ async function openProducts(query: string) {
 describe("subcategories", () => {
   const list = () => screen.queryByRole("list", { name: "Subcategories" });
 
-  it.each(["", "category=organic-groceries", "category=organic-groceries&subcategory=hidden", "category=cosmetics"])("open first for “%s”, never the whole product list", async (query) => {
+  const categoryList = () => screen.queryByRole("list", { name: "Categories" });
+  const hrefs = (element: HTMLElement) => within(element).getAllByRole("link").map((a) => a.getAttribute("href"));
+
+  it.each(["", "category=cosmetics"])("the shop opens with the main categories for “%s”: no subcategories, no products", async (query) => {
+    data.categories = [groceries, oil, { ...oil, id: "c3", slug: "herbal-tea", name: "Herbal Tea", seller_made: true }];
     await openProducts(query);
-    const links = within(list()!).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/products?category=organic-groceries&subcategory=rice", "/products?category=organic-groceries&subcategory=salt"]);
-    expect(links[0]).toHaveTextContent("அரிசி");
-    expect(links[0]).toHaveTextContent("2 products");
-    expect(links[1]).toHaveTextContent("Coming soon");
+    expect(screen.getByRole("heading", { level: 1, name: "Shop" })).toBeInTheDocument();
+    expect(hrefs(categoryList()!)).toEqual(["/products?category=groceries", "/products?category=oil"]);
+    expect(categoryList()).toHaveTextContent("2 products");
+    expect(list()).toBeNull();
     expect(screen.queryByText("Ponni Rice")).toBeNull();
   });
 
-  it("Organic Groceries also lists its products that are in no subcategory", async () => {
+  it.each(["category=groceries", "category=groceries&subcategory=hidden"])("a category shows only its own subcategories for “%s”", async (query) => {
+    data.subcategories = [...data.subcategories, aisle({ id: "a3", slug: "sesame-oil", name: "Sesame Oil", category_slug: "oil" })];
+    await openProducts(query);
+    expect(screen.getByRole("heading", { level: 1, name: "Groceries" })).toBeInTheDocument();
+    expect(hrefs(list()!)).toEqual(["/products?category=groceries&subcategory=rice", "/products?category=groceries&subcategory=salt"]);
+    const [rice, salt] = within(list()!).getAllByRole("link");
+    expect(rice).toHaveTextContent("அரிசி");
+    expect(rice).toHaveTextContent("2 products");
+    expect(salt).toHaveTextContent("Coming soon");
+    expect(categoryList()).toBeNull();
+    expect(screen.queryByText("Ponni Rice")).toBeNull();
+  });
+
+  it("products in no subcategory are behind a tile of their own, never in the list of subcategories", async () => {
     data.products = [...data.products, product({ id: "p3", slug: "ghee", name: "Loose Ghee", subcategory: undefined })];
-    await openProducts("category=organic-groceries");
-    expect(screen.getByRole("heading", { level: 1, name: "Organic Groceries" })).toBeInTheDocument();
+    await openProducts("category=groceries");
+    expect(within(list()!).getByRole("link", { name: /Other groceries/ })).toHaveAttribute("href", "/products?category=groceries&view=other");
+    expect(screen.queryByText("Loose Ghee")).toBeNull();
+    cleanup();
+    await openProducts("category=groceries&view=other");
+    expect(screen.getByRole("heading", { level: 1, name: "Other groceries" })).toBeInTheDocument();
     expect(screen.getByText("Loose Ghee")).toBeInTheDocument();
     expect(screen.queryByText("Ponni Rice")).toBeNull();
   });
 
+  it("the earlier address of Groceries leads to today's, and keeps the rest of the link", async () => {
+    await expect(openProducts("category=organic-groceries&subcategory=rice")).rejects.toThrow("redirect:/products?category=groceries&subcategory=rice");
+    expect(currentCategories("oil,organic-groceries", ["oil", "groceries"])).toBe("oil,groceries");
+    expect(currentCategories("groceries", ["oil", "groceries"])).toBeNull();
+    // Until the backend is updated it still lists the old one.
+    expect(currentCategories("groceries", ["organic-groceries"])).toBe("organic-groceries");
+    expect(currentCategories("nothing", ["oil"])).toBeNull();
+  });
+
   it("a subcategory, a search or a category without subcategories shows products", async () => {
-    await openProducts("category=organic-groceries&subcategory=rice");
+    await openProducts("category=groceries&subcategory=rice");
     expect(screen.getByRole("heading", { level: 1, name: "Rice" })).toBeInTheDocument();
     expect(list()).toBeNull();
-    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Organic Groceries" })).toHaveAttribute("href", "/products?category=organic-groceries");
+    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Shop", "Groceries"]);
     const all = data.subcategories as Subcategory[];
     expect(openingAisles({ ...emptyCriteria, query: "dal" }, all)).toEqual([]);
+    expect([isShopFront(emptyCriteria), isShopFront({ ...emptyCriteria, query: "dal" })]).toEqual([true, false]);
+    expect(openingAisles(emptyCriteria, all)).toEqual([]);
     expect(openingAisles({ ...emptyCriteria, categories: ["oil"] }, all)).toEqual([]);
-    expect(openingAisles({ ...emptyCriteria, categories: ["organic-groceries", "oil"] }, all)).toEqual([]);
+    expect(openingAisles({ ...emptyCriteria, categories: ["groceries", "oil"] }, all)).toEqual([]);
+  });
+
+  it("a subcategory never shows the whole catalogue while its products load", async () => {
+    data.products = [...data.products, product({ id: "p9", name: "Mango", category_id: "c2" })];
+    await openProducts("category=groceries&subcategory=rice");
+    expect(screen.queryByText("Mango")).toBeNull();
+    expect(screen.queryByText("Ponni Rice")).toBeNull();
+    expect(screen.getByRole("status", { name: "Updating products" })).toBeInTheDocument();
+    expect(await screen.findByText("Ponni Rice")).toBeInTheDocument();
+    expect(screen.queryByText("Mango")).toBeNull();
   });
 
   it("a category with nothing in it says so", async () => {
@@ -94,21 +137,18 @@ describe("subcategories", () => {
     expect(await screen.findByRole("heading", { name: "Nothing on this shelf yet" })).toBeInTheDocument();
   });
 
-  it("without any subcategories the shop is the product list, and an empty store says so", async () => {
-    data.subcategories = [];
-    await openProducts("");
-    expect(screen.getByRole("heading", { level: 1, name: "Shop the marketplace" })).toBeInTheDocument();
-    expect(screen.getByText("Ponni Rice")).toBeInTheDocument();
-    cleanup();
+  it("without any categories the shop is the product list, and an empty store says so", async () => {
+    data.categories = [];
     data.products = [];
     await openProducts("");
+    expect(screen.getByRole("heading", { level: 1, name: "Shop the marketplace" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nothing on this shelf yet" })).toBeInTheDocument();
   });
 
   it("the subcategory filter survives the URL and reaches the API", () => {
     const criteria = parseCriteria(new URLSearchParams(aisleHref(aisle({})).split("?")[1]));
-    expect(criteriaToSearch(criteria)).toBe("?category=organic-groceries&subcategory=rice");
-    expect(searchQuery(criteria)).toMatchObject({ category: "organic-groceries", subcategory: "rice" });
+    expect(criteriaToSearch(criteria)).toBe("?category=groceries&subcategory=rice");
+    expect(searchQuery(criteria)).toMatchObject({ category: "groceries", subcategory: "rice" });
     expect(applyCriteria(data.products as Product[], criteria, { categories: [groceries], vendorNames: {} }).map((p) => p.id)).toEqual(["p1"]);
   });
 });
@@ -118,7 +158,7 @@ describe("homepage", () => {
     data.categories = [groceries, oil, { ...oil, id: "c3", slug: "herbal-tea", name: "Herbal Tea", seller_made: true }];
     render(<AppProviders>{await HomeContent()}</AppProviders>);
     const row = screen.getByRole("list", { name: "Categories" });
-    expect(within(row).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/products?category=organic-groceries", "/products?category=oil"]);
+    expect(within(row).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/products?category=groceries", "/products?category=oil"]);
     expect(row.querySelector("img, svg:not(.lucide-arrow-right)")).toBeNull();
     expect(screen.queryByText("Rice")).toBeNull();
     expect(screen.queryByText(/wardrobe/i)).toBeNull();
@@ -147,14 +187,18 @@ describe("category and subcategory pictures", () => {
   it("show on the card, and a card without one, or whose picture fails, has its name alone", async () => {
     data.subcategories = [aisle({ image: { src: upload, alt: "Rice" } }), aisle({ id: "a2", slug: "salt", name: "Salt" })];
     data.categories = [{ ...oil, image: { src: "https://cdn.example.com/oil.jpg", alt: "Oil" } }, groceries];
-    await openProducts("");
+    await openProducts("category=groceries");
     const [rice, salt] = within(screen.getByRole("list", { name: "Subcategories" })).getAllByRole("link");
     expect(rice!.querySelector("img")!.getAttribute("src")).toContain("res.cloudinary.com");
     expect(salt!.querySelector("img")).toBeNull();
-    expect(document.querySelectorAll('main a[href="/products?category=oil"] img, a[href="/products?category=oil"] img').length).toBeGreaterThan(0);
     fireEvent.error(rice!.querySelector("img")!);
     expect(rice!.querySelector("img")).toBeNull();
     expect(rice).toHaveTextContent("Rice");
+    cleanup();
+    await openProducts("");
+    const [oilTile, groceriesTile] = within(screen.getByRole("list", { name: "Categories" })).getAllByRole("link");
+    expect(oilTile!.querySelector("img")).not.toBeNull();
+    expect(groceriesTile!.querySelector("img")).toBeNull();
   });
 });
 
@@ -166,16 +210,31 @@ describe("combo offers", () => {
     return document.getElementById("combo-offers")!;
   };
 
-  it("are groceries only: a box of another category, or with one other item in it, is left out", async () => {
-    data.products = [...data.products, product({ id: "p9", name: "Mango", category_id: "c2" })];
+  it("show vegetable, fruit and grocery boxes at the price the Super Admin set", async () => {
     data.boxes = [
       box({}),
-      box({ id: "b2", name: "Fruit Box", category_id: "c2", bundle_items: [{ product_id: "p9", quantity: 1 }] }),
-      box({ id: "b3", name: "Mixed Box", bundle_items: [{ product_id: "p1", quantity: 1 }, { product_id: "p9", quantity: 1 }] }),
+      box({ id: "b2", name: "Fruit Box", category_id: "c2", price: 125000, discounted_price: 100000, bundle_items: [{ product_id: "p9", quantity: 1 }] }),
     ];
-    const combos = await section();
-    expect(combos).toHaveTextContent("Pantry Box");
-    expect(combos).not.toHaveTextContent(/Fruit Box|Mixed Box/);
+    const cards = within(await section()).getAllByRole("article");
+    expect(cards.map((card) => card.textContent!.match(/₹[0-9,]+/)![0])).toEqual(["₹60", "₹1,000"]);
+    expect(cards[1]).toHaveTextContent("List price of these items: ₹1,250");
+    expect(cards[1]!.querySelector("img")).toBeNull(); // no picture yet: words alone
+  });
+
+  it("say where they are available at the bottom of the section, as saved in the Super Admin Portal", async () => {
+    data.site = { announcements: [], combo_availability: { area: "Coimbatore", label: "today" } };
+    expect(await section()).not.toHaveTextContent("Available for"); // nothing on sale
+    cleanup();
+    data.boxes = [box({})];
+    const line = within(await section()).getByText(/^Available for/);
+    expect(line).toHaveTextContent("Available for Coimbatore today");
+    expect(document.querySelector("#combo-offers article")!.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    cleanup();
+    data.site = { announcements: [], combo_availability: { area: "Tiruppur", label: null } };
+    expect(within(await section()).getByText(/^Available for/)).toHaveTextContent(/^Available for Tiruppur$/);
+    cleanup();
+    data.site = { announcements: [], combo_availability: null };
+    expect(await section()).not.toHaveTextContent("Available for");
   });
 
   it("carry the special offer for a district while it runs, and never without boxes", async () => {

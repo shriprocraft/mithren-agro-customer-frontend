@@ -167,7 +167,7 @@ describe("policy rules", () => {
 
   it("limits the 10-day return option to women's apparel, counted from delivery", () => {
     expect(policyConfig.returns.windowDays).toBe(10);
-    expect(["womens-apparel", "fruits", "vegetables", "organic-groceries", "fertilizers", undefined].map(isReturnEligibleCategory)).toEqual([true, false, false, false, false, false]);
+    expect(["womens-apparel", "fruits", "vegetables", "groceries", "fertilizers", undefined].map(isReturnEligibleCategory)).toEqual([true, false, false, false, false, false]);
     expect(returnWindowEnd("2026-10-01T10:00:00.000Z").toISOString()).toBe("2026-10-11T10:00:00.000Z");
   });
 
@@ -221,28 +221,20 @@ describe("policy rules", () => {
 });
 
 describe("footer", () => {
-  it("has Customer support, Policies, Portals and Opportunities, with the portals opening in a new tab", () => {
+  it("has Customer support and Policies only, the logo, and five social badges in a column", () => {
     render(<SiteFooter />);
-    expect(screen.getAllByRole("navigation").map((nav) => within(nav).getByRole("heading").textContent)).toEqual(["Customer support", "Policies", "Portals", "Opportunities"]);
-    const portals = within(screen.getByRole("navigation", { name: "Portals" })).getAllByRole("link");
-    expect(portals.map((a) => [a.firstChild!.textContent, a.getAttribute("href")])).toEqual([
-      ["Seller Portal", "https://seller.mithrenagro.com"],
-      ["Delivery Portal", "https://delivery.mithrenagro.com"],
-      ["Agent Portal", "https://agent.mithrenagro.com"],
-      ["Investor Portal", "https://investor.mithrenagro.com"],
-    ]);
-    const pages = within(screen.getByRole("navigation", { name: "Opportunities" })).getAllByRole("link");
-    expect(pages.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Seller Opportunities", "/seller-opportunities"],
-      ["Delivery Opportunities", "/delivery-opportunities"],
-      ["Agent Benefits", "/agent-benefits"],
-    ]);
-    for (const page of pages) expect(existsSync(join(process.cwd(), "src/app", page.getAttribute("href")!, "page.tsx"))).toBe(true);
-    const social = within(screen.getByRole("list", { name: "Mithren Agro on social media" })).getAllByRole("link");
-    expect(social.map((a) => a.getAttribute("aria-label")!.split(" ")[0])).toEqual(["WhatsApp", "Instagram", "YouTube", "LinkedIn"]);
-    for (const link of [...portals, ...social]) {
+    expect(screen.getAllByRole("navigation").map((nav) => within(nav).getByRole("heading").textContent)).toEqual(["Customer support", "Policies"]);
+    expect(document.querySelector('footer a[href*="opportunities"], footer a[href="/agent-benefits"], footer a[href*="mithrenagro.com"]')).toBeNull();
+    const list = screen.getByRole("list", { name: "Mithren Agro on social media" });
+    expect(list).toHaveClass("flex-col");
+    const social = within(list).getAllByRole("link");
+    expect(social.map((a) => a.getAttribute("aria-label")!.split(" ")[0])).toEqual(["WhatsApp", "Instagram", "YouTube", "LinkedIn", "Facebook"]);
+    for (const link of social) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link).toHaveClass("rounded-full");
+      expect(link.className).toMatch(/bg-\[.*--social-/);
+      expect(link.className).not.toMatch(/\bborder\b|(^|\s)ring-1/);
     }
   });
 

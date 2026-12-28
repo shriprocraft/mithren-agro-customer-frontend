@@ -9,7 +9,7 @@ describe("shopLinks", () => {
       "Spinach",
       "Vegetables",
       "Fruits",
-      "Organic Groceries",
+      "Groceries",
       "Oil",
       "Cosmetics",
       "Fancy Items",

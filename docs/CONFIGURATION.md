@@ -16,15 +16,15 @@ Nothing here has a default production value: no URL was invented. When a value i
 
 ### Fixed external links
 
-`src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Go to Seller Portal" on `/seller-opportunities`, and the footer). Both open in a new tab with `rel="noopener noreferrer"`.
+`src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Go to Seller Portal" on `/seller-opportunities`). Both open in a new tab with `rel="noopener noreferrer"`.
 
-The same file has the footer's **Portals** column (`portalLinks`): Seller Portal, Delivery Portal (`DELIVERY_SITE_URL`, also "Go to Delivery Portal" on `/delivery-opportunities`), Agent Portal (`agentPortalUrl` in `src/config/site.ts`, also the "Go to Agent Portal" button on `/agent-benefits`) and Investor Portal; and its **Opportunities** column (`opportunityLinks`): the three pages of this site.
+The same file has `DELIVERY_SITE_URL` ("Go to Delivery Portal" on `/delivery-opportunities`). The Agent Portal's address is `agentPortalUrl` in `src/config/site.ts` ("Go to Agent Portal" on `/agent-benefits`). The footer has no portal or opportunity links: the homepage's hero links to the four opportunity pages.
 
 ### Placeholders to replace before launch
 
 | What | Where | Now |
 |---|---|---|
-| Social profiles (WhatsApp, Instagram, YouTube, LinkedIn) | `socialLinks` in `src/config/site.ts` | Each platform's own home page. WhatsApp uses the support number once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
+| Social profiles (WhatsApp, Instagram, YouTube, LinkedIn, Facebook) | `socialLinks` in `src/config/site.ts` | Each platform's own home page. WhatsApp uses the support number once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
 | Agent Portal address | `agentPortalUrl` in `src/config/site.ts` | `https://agent.mithrenagro.com`, where nothing answers until the portal is built |
 | The 18 completed projects | `src/config/completed-projects.ts` | Sample names, texts and pictures, labelled as samples on the About page until `placeholder` is `false` |
 | The company story | `src/app/about/page.tsx`, or the `about-us` page in the Super Admin Portal | Draft copy without dates or figures |

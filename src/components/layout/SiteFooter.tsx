@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Container } from "@/components/layout/Container";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 import { policyLinks } from "@/components/policies/policy-links";
-import { opportunityLinks, portalLinks } from "@/config/external-links";
 import { footerCredit } from "@/config/site";
 
 // Every link opens a page that exists (scope §8: no dead links). Contact Us and FAQs are sections of
@@ -27,15 +25,7 @@ function Column({ id, title, links }: { id: string; title: string; links: readon
       <ul className="mt-3 space-y-0.5 text-[0.8125rem]">
         {links.map((link) => (
           <li key={link.label}>
-            {/^https?:/.test(link.href) ? (
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-1`}>
-                {link.label}
-                <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ) : (
-              <Link href={link.href} className={linkClass}>{link.label}</Link>
-            )}
+            <Link href={link.href} className={linkClass}>{link.label}</Link>
           </li>
         ))}
       </ul>
@@ -43,24 +33,27 @@ function Column({ id, title, links }: { id: string; title: string; links: readon
   );
 }
 
-// The logo and social icons, then Customer support, Policies, Portals (the sites where sellers, delivery
-// partners, agents and investors sign in) and Opportunities (this site's pages about taking part). Phones: the
-// brand block, then two columns; tablets four; from lg one row. Then the
-// centred bottom band: copyright and ownership, a short rule, and the "Crafted & Engineered by Shri Pro Craft"
-// credit with its services line (text in footerCredit, the same wording as the Super Admin portal). Portals,
-// social icons and the credit leave the site, so they open in a new tab (noopener noreferrer) and say so.
+// From sm: the logo at the far left, centred against the height of the columns, then Customer support and Policies,
+// and the column of social icons at the far right. Phones: the logo on top, at the left, then the two link columns with the social
+// icons at the right edge. Then the centred bottom band: copyright and ownership, a short rule, and the "Crafted &
+// Engineered by Shri Pro Craft" credit with its services line (text in footerCredit, the same wording as the Super
+// Admin portal). Social icons and the credit leave the site, so they open in a new tab and say so.
 export function SiteFooter({ whatsapp }: { whatsapp?: string | null }) {
   return (
     <footer className="mt-6 border-t border-border bg-card sm:mt-12">
-      <Container className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-4 sm:py-12 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] lg:gap-x-10">
-        <div className="col-span-2 flex flex-wrap items-center justify-between gap-5 sm:col-span-4 lg:col-span-1 lg:flex-col lg:items-start lg:justify-start">
-          <BrandMark className="h-14" />
+      <Container className="grid grid-cols-[1fr_1fr_auto] items-start gap-x-4 gap-y-8 py-10 sm:grid-cols-[auto_1fr_1fr_auto] sm:gap-x-8 sm:py-12 lg:gap-x-20">
+        <div className="col-span-3 flex sm:order-1 sm:col-span-1 sm:self-center">
+          <BrandMark className="h-16 lg:h-20" />
+        </div>
+        <div className="contents sm:order-2 sm:block">
+          <Column id="footer-support" title="Customer support" links={supportLinks} />
+        </div>
+        <div className="contents sm:order-3 sm:block">
+          <Column id="footer-policies" title="Policies" links={policyLinks} />
+        </div>
+        <div className="contents sm:order-4 sm:block">
           <SocialLinks whatsapp={whatsapp} />
         </div>
-        <Column id="footer-support" title="Customer support" links={supportLinks} />
-        <Column id="footer-policies" title="Policies" links={policyLinks} />
-        <Column id="footer-portals" title="Portals" links={portalLinks} />
-        <Column id="footer-opportunities" title="Opportunities" links={opportunityLinks} />
       </Container>
       <div className="border-t border-border bg-band px-4 py-7 text-center sm:py-8">
         <div className="mx-auto max-w-2xl space-y-1 text-[0.8125rem] leading-relaxed text-pretty text-secondary-foreground sm:text-sm">

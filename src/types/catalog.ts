@@ -26,7 +26,7 @@ export interface Category {
   seller_made?: boolean;
 }
 
-/** An aisle inside a category (Organic Groceries > Rice). Only the active ones come from the API. */
+/** An aisle inside a category (Groceries > Rice). Only the active ones come from the API. */
 export interface Subcategory {
   id: string;
   slug: string;
@@ -85,7 +85,7 @@ export interface Product {
   name: string;
   description: string;
   category_id: string;
-  /** The aisle it is in, for categories that have them (Organic Groceries). */
+  /** The aisle it is in, for categories that have them (Groceries). */
   subcategory?: { slug: string; name: string };
   /** Tamil name, for products from the product master. */
   name_ta?: string;
