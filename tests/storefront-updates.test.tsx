@@ -111,6 +111,18 @@ describe("Investor Opportunities page", () => {
     await expect(config.redirects!()).resolves.toContainEqual({ source: "/search", destination: "/products", permanent: false });
   });
 
+  it("sends customer.mithrenagro.com to the same page on www, permanently and before any other redirect", async () => {
+    const { default: config } = await import("../next.config");
+    const [first, ...others] = await config.redirects!();
+    expect(first).toEqual({
+      source: "/:path((?!_next/).*)",
+      has: [{ type: "host", value: "customer.mithrenagro.com" }],
+      destination: "https://www.mithrenagro.com/:path",
+      permanent: true,
+    });
+    expect(others.some((rule) => rule.has)).toBe(false);
+  });
+
   it("never links to the old investor frontend build", () => {
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e): string[] => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
     const hits = files("src").filter((f) => /investor-frontend/.test(readFileSync(f, "latin1")));

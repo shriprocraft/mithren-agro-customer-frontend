@@ -14,6 +14,10 @@ Nothing here has a default production value: no URL was invented. When a value i
 | `NEXT_PUBLIC_VIDEO_GROW_WITH_US_URL` | Homepage video card "Grow With Mithren Agro" | Same |
 | `NEXT_PUBLIC_DEMO_TOOLS` | `true` shows the demo tracking controls in a production build (development always shows them) | Hidden in production |
 
+### Site address
+
+The storefront's address is `https://www.mithrenagro.com`. `customer.mithrenagro.com` redirects there permanently (308, `next.config.ts`), keeping the path and query string; plain `mithrenagro.com` does too, in Vercel's domain settings.
+
 ### Fixed external links
 
 `src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Go to Seller Portal" on `/seller-opportunities`). Both open in a new tab with `rel="noopener noreferrer"`.

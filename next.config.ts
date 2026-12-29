@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
   // and their old URLs show the Coming Soon page. Temporary, so the URLs can return later.
   async redirects() {
     return [
+      // One address for the storefront: www. First, so an old link gets there before any rule below; the path
+      // and query string are kept. Build files (/_next) still answer here for pages opened before a deploy.
+      // Plain mithrenagro.com is redirected by Vercel's domain settings.
+      { source: "/:path((?!_next/).*)", has: [{ type: "host", value: "customer.mithrenagro.com" }], destination: "https://www.mithrenagro.com/:path", permanent: true },
       { source: "/investors/:path+", destination: "/investors", permanent: false },
       // The combined page, now one page each for sellers and delivery partners.
       { source: "/opportunities", destination: "/seller-opportunities", permanent: false },
