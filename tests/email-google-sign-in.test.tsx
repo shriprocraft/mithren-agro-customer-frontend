@@ -72,7 +72,7 @@ describe("auth HTTP adapter", () => {
       ["/auth/google/link/resend", { method: "POST" }],
       ["/auth/google/link/verify", { method: "POST", body: { code: "123456" } }],
     ]);
-    expect(navigate).toHaveBeenCalledWith("https://api.example.com/api/v1/auth/google/start?return_to=%2Flogin%3Fnext%3D%252Fcart");
+    expect(navigate).toHaveBeenCalledWith("https://api.example.com/api/v1/auth/google/start?return_to=%2Flogin%3Fnext%3D%252Fcart&origin=http%3A%2F%2Flocalhost%3A3000");
   });
 });
 

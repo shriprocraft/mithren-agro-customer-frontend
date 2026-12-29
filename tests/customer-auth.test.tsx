@@ -234,7 +234,7 @@ describe("backend adapter", () => {
     const navigate = vi.fn();
     const service = createHttpAuthService(client(vi.fn()), "https://api", navigate);
     await expect(service.startGoogleSignIn("/login?next=/checkout/address")).resolves.toBeUndefined();
-    expect(navigate).toHaveBeenCalledWith("https://api/auth/google/start?return_to=%2Flogin%3Fnext%3D%2Fcheckout%2Faddress");
+    expect(navigate).toHaveBeenCalledWith("https://api/auth/google/start?return_to=%2Flogin%3Fnext%3D%2Fcheckout%2Faddress&origin=http%3A%2F%2Flocalhost%3A3000");
   });
 
   it("the API client sends cookies and normalises failures", async () => {

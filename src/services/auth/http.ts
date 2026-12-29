@@ -59,7 +59,8 @@ export function createHttpAuthService(client: ApiClient, baseUrl: string, naviga
       }
     },
     async startGoogleSignIn(returnTo) {
-      navigate(`${baseUrl}${auth.googleStart}?${new URLSearchParams({ return_to: returnTo }).toString()}`);
+      // The storefront has several addresses; the backend returns the customer to this one (if it is one of them).
+      navigate(`${baseUrl}${auth.googleStart}?${new URLSearchParams({ return_to: returnTo, origin: window.location.origin }).toString()}`);
     },
     async getGoogleLink() {
       try {
