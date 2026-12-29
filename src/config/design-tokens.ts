@@ -51,6 +51,9 @@ export const designTokens = {
     chip: { fill: "rgb(255 255 255 / 0.72)", blur: "12px" },
     field: { fill: "rgb(255 255 255 / 0.85)", blur: "12px" },
     overlay: { fill: "rgb(255 255 255 / 0.94)", blur: "24px" },
+    // A pale tint of Primary Brand Green: the hero's opportunity buttons only, always with Deep Heading Green text.
+    leaf: { fill: "rgb(205 235 208 / 0.66)", blur: "12px" },
+    leafHover: "rgb(222 245 224 / 0.8)",
     edge: "rgb(255 255 255 / 0.78)",
   },
 } as const;

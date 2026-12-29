@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Container } from "@/components/layout/Container";
@@ -16,7 +17,7 @@ const supportLinks = [
 ];
 
 const linkClass =
-  "inline-flex min-h-9 items-center text-foreground/80 underline-offset-4 transition-colors outline-none hover:text-brand hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex min-h-9 items-center py-1 leading-snug text-foreground/80 underline-offset-4 transition-colors outline-none hover:text-brand hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring";
 
 function Column({ id, title, links }: { id: string; title: string; links: readonly { href: string; label: string }[] }) {
   return (
@@ -35,13 +36,23 @@ function Column({ id, title, links }: { id: string; title: string; links: readon
 
 // From sm: the logo at the far left, centred against the height of the columns, then Customer support and Policies,
 // and the column of social icons at the far right. Phones: the logo on top, at the left, then the two link columns with the social
-// icons at the right edge. Then the centred bottom band: copyright and ownership, a short rule, and the "Crafted &
+// icons at the right edge. Behind it all, the page's white turns pale mint and then into a misty paddy field
+// (footer-paddy-field.webp, a drawing whose sky is the footer's own mint; phones show its open middle, without the palms). Across it runs the brand name as a watermark, which the
+// centred bottom band overlaps: copyright and ownership, a short rule, and the "Crafted &
 // Engineered by Shri Pro Craft" credit with its services line (text in footerCredit, the same wording as the Super
 // Admin portal). Social icons and the credit leave the site, so they open in a new tab and say so.
 export function SiteFooter({ whatsapp }: { whatsapp?: string | null }) {
   return (
-    <footer className="mt-6 border-t border-border bg-card sm:mt-12">
-      <Container className="grid grid-cols-[1fr_1fr_auto] items-start gap-x-4 gap-y-8 py-10 sm:grid-cols-[auto_1fr_1fr_auto] sm:gap-x-8 sm:py-12 lg:gap-x-20">
+    <footer className="relative isolate mt-6 overflow-hidden bg-linear-to-b from-background via-soft to-secondary sm:mt-12">
+      <Image
+        src="/images/home/footer-paddy-field.webp"
+        alt=""
+        width={2400}
+        height={560}
+        sizes="(min-width: 1024px) 100vw, 1024px"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-64 w-full object-cover object-[45%_bottom] [mask-image:linear-gradient(to_bottom,transparent,black_22%)] sm:h-auto"
+      />
+      <Container className="grid grid-cols-[1fr_1fr_auto] items-start gap-x-4 gap-y-8 py-10 sm:grid-cols-[auto_1fr_1fr_auto] sm:gap-x-8 sm:pt-12 sm:pb-6 lg:gap-x-20">
         <div className="col-span-3 flex sm:order-1 sm:col-span-1 sm:self-center">
           <BrandMark className="h-16 lg:h-20" />
         </div>
@@ -55,14 +66,20 @@ export function SiteFooter({ whatsapp }: { whatsapp?: string | null }) {
           <SocialLinks whatsapp={whatsapp} />
         </div>
       </Container>
-      <div className="border-t border-border bg-band px-4 py-7 text-center sm:py-8">
-        <div className="mx-auto max-w-2xl space-y-1 text-[0.8125rem] leading-relaxed text-pretty text-secondary-foreground sm:text-sm">
+      <div className="relative px-4 pb-7 text-center sm:pb-8">
+        <div
+          aria-hidden="true"
+          className="-mx-4 bg-linear-to-b from-primary/30 from-20% to-primary/0 to-76% bg-clip-text font-heading text-[9.6vw] leading-[1.1] font-extrabold tracking-[0.03em] whitespace-nowrap text-transparent select-none"
+        >
+          MITHREN AGRO
+        </div>
+        <div className="relative mx-auto mt-1 max-w-2xl space-y-1 text-[0.8125rem] font-medium sm:-mt-[2.2vw] leading-relaxed text-pretty text-secondary-foreground sm:text-sm">
           <p>{footerCredit.copyright}</p>
           <p>{footerCredit.ownership}</p>
         </div>
-        <div aria-hidden="true" className="mx-auto my-4 h-px w-16 bg-border" />
+        <div aria-hidden="true" className="mx-auto my-4 h-px w-16 bg-primary/40" />
         <div className="mx-auto max-w-2xl space-y-1">
-          <p className="text-sm text-muted-foreground sm:text-[0.9375rem]">
+          <p className="text-sm text-foreground/85 sm:text-[0.9375rem]">
             {footerCredit.craftedBy}{" "}
             <a
               href={footerCredit.href}
@@ -74,7 +91,7 @@ export function SiteFooter({ whatsapp }: { whatsapp?: string | null }) {
               {footerCredit.developer}
             </a>
           </p>
-          <p className="text-xs tracking-wide text-pretty text-muted-foreground sm:text-[0.8125rem]">{footerCredit.services}</p>
+          <p className="text-xs tracking-wide text-pretty text-foreground/85 sm:text-[0.8125rem]">{footerCredit.services}</p>
         </div>
       </div>
     </footer>

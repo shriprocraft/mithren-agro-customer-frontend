@@ -69,6 +69,7 @@ Use `<Button>` from `src/components/ui/button.tsx`. Do not restyle buttons per p
 | `ghost`: icon and low-emphasis actions | transparent | `#F5FDF7` | — | inherits; `#2E7D32` on hover |
 | `destructive` | light red | darker light red | — | `#B42318` |
 | `link` | — | underline, `#1B5E20` | — | `#2E7D32` |
+| `glass`: **the hero's four opportunity buttons only** | Light-green glass (`glass-leaf`: `rgb(205 235 208 / 0.66)`, 12px blur), white rim | brighter, `rgb(222 245 224 / 0.8)`, lifts, a sheen crosses it | `rgb(205 235 208 / 0.66)` | `#1F2D21` (at least 6.5:1 over the photograph) |
 | `buy`: **Buy now only** | `#F5A51C` | `#E8960C` | `#D6870A` | `#1F2D21`, semibold |
 
 - **Primary buttons are always `#2E7D32` → `#1B5E20` on hover**, everywhere: one green, no gradients, no per-page variants. The single approved exception is **Buy now**, which uses the logo gold (`variant="buy"`) so it stands apart from Add to cart; do not use gold for any other action. A link styled as a primary CTA uses the `surface-primary` utility with `hover:bg-primary-hover` (see `PromoBanners`).
@@ -81,7 +82,7 @@ Use `<Button>` from `src/components/ui/button.tsx`. Do not restyle buttons per p
 - `#FFFFFF` is the dominant background. Keep the experience light: no large dark-green blocks.
 - `#F5FDF7` for a selected or highlighted section band; `#F0F9F4` selectively for tinted cards and chips.
 - Product and content cards: white (`surface-card`) with a `#E8F1EA` hairline and one soft green-tinted shadow. Product images sit on white; never put colour overlays on product photography.
-- Glass (`glass-*` utilities) is reserved for floating surfaces over imagery: header (near-opaque white), search field, hero card, benefits strip, popovers and dialogs. Do not make ordinary cards translucent. Every backdrop blur is a GPU render pass on each scroll frame, so anything repeated per item (icon chips on product cards) uses `glass-chip-solid` (same look, no blur), and soft blurred decoration is baked into images rather than CSS `filter: blur()` (see docs/PERFORMANCE.md).
+- Glass (`glass-*` utilities) is reserved for floating surfaces over imagery: header (near-opaque white), search field, hero card, the hero's opportunity buttons (`glass-leaf`), benefits strip, popovers and dialogs. Do not make ordinary cards translucent. Every backdrop blur is a GPU render pass on each scroll frame, so anything repeated per item (icon chips on product cards) uses `glass-chip-solid` (same look, no blur), and soft blurred decoration is baked into images rather than CSS `filter: blur()` (see docs/PERFORMANCE.md).
 - Radii: cards `rounded-2xl`, large panels `rounded-3xl`, controls fully rounded.
 
 ## Typography and text colour

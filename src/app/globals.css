@@ -114,6 +114,9 @@
   --glass-field-blur: 12px;
   --glass-overlay: rgb(255 255 255 / 0.94);
   --glass-overlay-blur: 24px;
+  --glass-leaf: rgb(205 235 208 / 0.66);
+  --glass-leaf-blur: 12px;
+  --glass-leaf-hover: rgb(222 245 224 / 0.8);
   --glass-edge: rgb(255 255 255 / 0.78);
   /* The platforms' own colours, for the footer's social icons only (components/layout/SocialLinks.tsx). */
   --social-whatsapp: #25d366;
@@ -255,6 +258,20 @@
   backdrop-filter: blur(var(--glass-chip-blur)) saturate(150%);
 }
 
+/* Light-green glass for the hero's opportunity buttons (Button's "glass" variant): a mint tint over the blurred
+   photograph, a bright top edge, a fine white rim and two soft shadows. Hover brightens the fill and lifts it. */
+@utility glass-leaf {
+  background-color: var(--glass-leaf);
+  background-image: linear-gradient(165deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.08) 42%, rgb(255 255 255 / 0.2) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -10px 18px -14px rgb(46 125 50 / 0.3),
+    0 2px 6px rgb(var(--shadow-tint) / 0.1),
+    0 16px 32px -16px rgb(var(--shadow-tint) / 0.45);
+  -webkit-backdrop-filter: blur(var(--glass-leaf-blur)) saturate(150%);
+  backdrop-filter: blur(var(--glass-leaf-blur)) saturate(150%);
+}
+
 /* glass-chip without the backdrop blur, for chips repeated on every product card (wishlist heart,
    quick view). They sit over white studio photos, where the blur is invisible, but each blurred
    chip is its own GPU render pass on every scroll frame: on /products the backdrop filters were
@@ -351,6 +368,8 @@
     --glass-chip: rgb(255 255 255 / 0.94);
     --glass-field: rgb(255 255 255 / 0.94);
     --glass-overlay: rgb(255 255 255 / 0.98);
+    --glass-leaf: rgb(205 235 208 / 0.94);
+    --glass-leaf-hover: rgb(222 245 224 / 0.96);
   }
 }
 

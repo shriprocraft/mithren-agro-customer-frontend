@@ -73,13 +73,14 @@ describe("design tokens", () => {
     expect(cssVar("elevation-overlay")).toBe(designTokens.shadows.overlay);
   });
 
-  it.each(["header", "panel", "card", "chip", "field", "overlay"] as const)("glass.%s matches its CSS variables", (surface) => {
+  it.each(["header", "panel", "card", "chip", "field", "overlay", "leaf"] as const)("glass.%s matches its CSS variables", (surface) => {
     expect(cssVar(`glass-${surface}`)).toBe(designTokens.glass[surface].fill);
     expect(cssVar(`glass-${surface}-blur`)).toBe(designTokens.glass[surface].blur);
   });
 
   it("glass edge matches --glass-edge", () => {
     expect(cssVar("glass-edge")).toBe(designTokens.glass.edge);
+    expect(cssVar("glass-leaf-hover")).toBe(designTokens.glass.leafHover);
   });
 
   it("radius tokens match the Tailwind radius scale", () => {

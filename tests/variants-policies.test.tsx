@@ -245,6 +245,9 @@ describe("footer", () => {
     expect(credit).toHaveAttribute("target", "_blank");
     expect(credit).toHaveAttribute("rel", "noopener noreferrer");
     const band = container.querySelector("footer")!.lastElementChild!;
+    // The watermark and the field are decoration: screen readers hear neither.
+    expect(within(band as HTMLElement).getByText("MITHREN AGRO")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector('footer img[src*="footer-paddy-field"]')).toHaveAttribute("alt", "");
     expect(band).toHaveClass("text-center");
     const lines = [...band.querySelectorAll("p")].map((p) => p.textContent!.replace(/\s+/g, " ").trim());
     expect(lines).toEqual([
