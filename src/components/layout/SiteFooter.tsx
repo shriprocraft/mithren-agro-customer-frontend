@@ -34,9 +34,8 @@ function Column({ id, title, links }: { id: string; title: string; links: readon
   );
 }
 
-// From sm: the logo at the far left, centred against the height of the columns, then Customer support and Policies,
-// and the column of social icons at the far right. Phones: the logo on top, at the left, then the two link columns with the social
-// icons at the right edge. Behind it all, the page's white turns pale mint and then into a misty paddy field
+// The logo with the social icons in a row beneath it: centred at the top on phones, above the two link columns; from sm
+// at the left, beside Customer support and Policies. Behind it all, the page's white turns pale mint and then into a misty paddy field
 // (footer-paddy-field.webp, a drawing whose sky is the footer's own mint; phones show its open middle, without the palms). Across it runs the brand name as a watermark, which the
 // centred bottom band overlaps: copyright and ownership, a short rule, and the "Crafted &
 // Engineered by Shri Pro Craft" credit with its services line (text in footerCredit, the same wording as the Super
@@ -52,19 +51,13 @@ export function SiteFooter({ whatsapp }: { whatsapp?: string | null }) {
         sizes="(min-width: 1024px) 100vw, 1024px"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-64 w-full object-cover object-[45%_bottom] [mask-image:linear-gradient(to_bottom,transparent,black_22%)] sm:h-auto"
       />
-      <Container className="grid grid-cols-[1fr_1fr_auto] items-start gap-x-4 gap-y-8 py-10 sm:grid-cols-[auto_1fr_1fr_auto] sm:gap-x-8 sm:pt-12 sm:pb-6 lg:gap-x-20">
-        <div className="col-span-3 flex sm:order-1 sm:col-span-1 sm:self-center">
-          <BrandMark className="h-16 lg:h-20" />
-        </div>
-        <div className="contents sm:order-2 sm:block">
-          <Column id="footer-support" title="Customer support" links={supportLinks} />
-        </div>
-        <div className="contents sm:order-3 sm:block">
-          <Column id="footer-policies" title="Policies" links={policyLinks} />
-        </div>
-        <div className="contents sm:order-4 sm:block">
+      <Container className="grid grid-cols-2 items-start gap-x-4 gap-y-8 py-10 sm:grid-cols-[auto_1fr_1fr] sm:gap-x-10 sm:pt-12 sm:pb-6 lg:gap-x-24">
+        <div className="col-span-2 flex flex-col items-center gap-4 sm:col-span-1 sm:self-center">
+          <BrandMark className="h-14 sm:h-16 lg:h-20" />
           <SocialLinks whatsapp={whatsapp} />
         </div>
+        <Column id="footer-support" title="Customer support" links={supportLinks} />
+        <Column id="footer-policies" title="Policies" links={policyLinks} />
       </Container>
       <div className="relative px-4 pb-7 text-center sm:pb-8">
         <div

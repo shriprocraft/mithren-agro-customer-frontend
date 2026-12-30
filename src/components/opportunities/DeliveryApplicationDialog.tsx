@@ -14,7 +14,7 @@ import {
   type FieldErrors,
 } from "@/services/delivery-applications";
 
-// "Apply as a Delivery Agent": a short form in a dialog. The backend emails it to the team; the applicant
+// "Apply as a Delivery Partner": a short form in a dialog. The backend emails it to the team; the applicant
 // only sees a thank-you. Name, phone number, pincode and email are required (red asterisk); the address
 // is optional. Every field is checked here and again on the server.
 
@@ -91,7 +91,7 @@ export function DeliveryApplicationDialog({ className, service = deliveryApplica
       <DialogTrigger asChild>
         <Button type="button" variant="outline" className={className}>
           <Truck aria-hidden="true" />
-          Apply as a Delivery Agent
+          Apply as a Delivery Partner
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-md sm:p-6">
@@ -107,12 +107,12 @@ export function DeliveryApplicationDialog({ className, service = deliveryApplica
         ) : (
           <>
             <DialogHeader className="text-left">
-              <DialogTitle className="font-heading text-xl font-semibold">Apply as a Delivery Agent</DialogTitle>
+              <DialogTitle className="font-heading text-xl font-semibold">Apply as a Delivery Partner</DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground">
                 Share your details and the Mithren Agro team will get in touch. Fields marked <span aria-hidden="true" className="text-destructive">*</span><span className="sr-only">with an asterisk</span> are required.
               </DialogDescription>
             </DialogHeader>
-            <form noValidate onSubmit={onSubmit} className="grid gap-4" aria-label="Delivery Agent application">
+            <form noValidate onSubmit={onSubmit} className="grid gap-4" aria-label="Delivery Partner application">
               <TextField name="name" label="Name" required value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" />
               <TextField name="phone" label="Phone number" required type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel-national" placeholder="10-digit mobile number" />
               <TextField name="address" label="Address" optional value={form.address} onChange={set("address")} error={errors.address} autoComplete="street-address" />

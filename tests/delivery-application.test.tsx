@@ -20,7 +20,7 @@ const fill = (values: Partial<typeof GOOD>) => {
 
 const open = async (service: DeliveryApplicationService | null) => {
   render(<DeliveryApplicationDialog service={service} />);
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: /Apply as a Delivery Agent/ })));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /Apply as a Delivery Partner/ })));
   return screen.getByRole("dialog");
 };
 
@@ -62,7 +62,7 @@ describe("delivery application service", () => {
   });
 });
 
-describe("Apply as a Delivery Agent dialog", () => {
+describe("Apply as a Delivery Partner dialog", () => {
   it("marks the four required fields with a red asterisk and the address as optional", async () => {
     const dialog = await open({ submit: vi.fn() });
     for (const name of ["name", "phone", "pincode", "email"]) {

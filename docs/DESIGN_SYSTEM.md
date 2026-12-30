@@ -119,7 +119,7 @@ Phones are designed first; the same components scale up. Reuse these values inst
 | Price on cards / product page | 15px semibold / 28px | same |
 | Secondary text (pack size, seller) | 12px, `text-muted-foreground` | same; nothing smaller than 11px |
 
-- **Touch targets:** buttons, steppers, filter rows and icon buttons are at least 44 × 44px (`Button` sizes already are). Text links in breadcrumbs and the footer are at least 36px tall.
+- **Touch targets:** buttons, steppers, filter rows and icon buttons are at least 44 × 44px (`Button` sizes already are). Exception by request (31 Dec 2026): the footer's social icons are 36px, 10px apart. Text links in breadcrumbs and the footer are at least 36px tall.
 - **Swipe rows** (category tiles, product rows, combo boxes on phones) scroll inside themselves with `snap-x` and `scroll-px-4`; their arrow buttons are shown from md only. Never hide page overflow to mask a wide element: find it and add `min-w-0` (grid and flex items default to their content width).
 - **No hover-only behaviour:** quick view is a desktop extra (md+); on touch screens the card itself opens the product page.
 - **Route loading states** (Suspense fallbacks for a whole page) must be at least one screen tall (`min-h-svh`, `LoadingState fullHeight`, `ProductDetailSkeleton`). A shorter placeholder lets Next.js keep the previous scroll position, so the new page opens at its bottom.

@@ -36,7 +36,7 @@ const sections: PolicySection[] = [
     content: (
       <p>
         After you place an order, the seller confirms it (“{orderStatusLabels.order_confirmed}”), prepares and packs it
-        (“{orderStatusLabels.preparing}”, then “{orderStatusLabels.ready_for_dispatch}”), and it is handed to a delivery agent
+        (“{orderStatusLabels.preparing}”, then “{orderStatusLabels.ready_for_dispatch}”), and it is handed to a delivery partner
         (“{orderStatusLabels.out_for_delivery}”) until it is “{orderStatusLabels.delivered}”. An order with items from several sellers may arrive in
         more than one delivery.
       </p>
@@ -56,12 +56,12 @@ const sections: PolicySection[] = [
   {
     id: "updates",
     title: "Delivery status updates",
-    content: <p>You can follow each order’s status on its tracking page, in My orders and in Track order. The seller and the delivery agent update the status as your order is prepared, packed, sent and delivered; for an order from several sellers, each seller’s items show their own progress. Tracking shows these status updates, not a live map.</p>,
+    content: <p>You can follow each order’s status on its tracking page, in My orders and in Track order. The seller and the delivery partner update the status as your order is prepared, packed, sent and delivered; for an order from several sellers, each seller’s items show their own progress. Tracking shows these status updates, not a live map.</p>,
   },
   {
     id: "availability",
     title: "Being available to receive your order",
-    content: <p>Please make sure someone is available at the address to receive the order and that the mobile number is reachable. The delivery agent may call you to find the address or hand over the order.</p>,
+    content: <p>Please make sure someone is available at the address to receive the order and that the mobile number is reachable. The delivery partner may call you to find the address or hand over the order.</p>,
   },
   {
     id: "address",
@@ -71,7 +71,7 @@ const sections: PolicySection[] = [
   {
     id: "failed",
     title: "Failed delivery attempts",
-    content: <p>If an order cannot be delivered because no one was available, the address was incorrect, or the order was refused, the delivery agent may try again or the order may be returned to the seller. How re-delivery, perishable items and any charges are handled in that case: <Placeholder>[to be confirmed]</Placeholder>.</p>,
+    content: <p>If an order cannot be delivered because no one was available, the address was incorrect, or the order was refused, the delivery partner may try again or the order may be returned to the seller. How re-delivery, perishable items and any charges are handled in that case: <Placeholder>[to be confirmed]</Placeholder>.</p>,
   },
   {
     id: "delays",

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowUpRight, Sprout } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { InvestmentDomainGrid } from "@/components/opportunities/InvestmentDomainGrid";
@@ -26,16 +25,25 @@ export default async function InvestorsPage() {
         breadcrumb="Investor Opportunities"
         title="Investor Opportunities"
         image={{ src: "/images/home/farm-essentials.jpg", alt: "Young green seedlings growing in rows of soil" }}
-        actions={
-          <Button asChild variant="outline" className="px-6">
-            <Link href="/about">About Mithren Agro</Link>
-          </Button>
-        }
       >
         <p>Mithren Agro works across six agricultural domains. Open a domain to see what it involves and where it is active.</p>
       </OpportunityHero>
 
       <Container className="space-y-8 py-8 sm:space-y-10 sm:py-12">
+        <section aria-labelledby="benefits-title">
+          <SectionTitle id="benefits-title" eyebrow="Benefits">What you gain as an investor</SectionTitle>
+          <div className="mt-3 max-w-3xl space-y-3 leading-relaxed text-foreground/85">
+            <p>
+              As an investor, you put your money behind real farming: crops, livestock, fish and forests, not just figures on a screen. With six
+              domains to choose from, you can back the kind of agriculture you know or care about most.
+            </p>
+            <p>
+              You can see what each domain involves and where it is active before you decide, and the Investor Portal is one place to explore the
+              opportunities in your own time. Your support also helps farms grow and create work in rural communities.
+            </p>
+          </div>
+        </section>
+
         <section aria-labelledby="domains-title">
           <SectionTitle id="domains-title" eyebrow="Our domains">Six agricultural domains</SectionTitle>
           <InvestmentDomainGrid domains={domains} />

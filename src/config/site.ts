@@ -22,11 +22,6 @@ export const socialLinks = [
 ] as const;
 export type SocialPlatform = (typeof socialLinks)[number]["platform"];
 
-/**
- * The Agent Portal, for Agents who introduce investors: the "Go to Agent Portal" button on /agent-benefits. TODO: nothing answers at this address until the portal is built; put its final address here.
- */
-export const agentPortalUrl = "https://agent.mithrenagro.com";
-
 /** The footer's closing lines, word for word as approved (the year is part of the approved text). */
 export const footerCredit = {
   copyright: "© 2026 Mithren Agro. All rights reserved.",

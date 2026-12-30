@@ -69,6 +69,7 @@ const sections: PolicySection[] = [
         <li><strong>Order fulfilment:</strong> to process your order, share the necessary details with the seller and the delivery partner, and keep you updated on its status.</li>
         <li><strong>Payments and refunds:</strong> to record Cash on Delivery payments and pay eligible refunds; if online payments are introduced, to confirm them and handle failed or duplicate payments through the payment provider.</li>
         <li><strong>Customer support:</strong> to respond to questions, complaints, cancellation and return requests.</li>
+        <li><strong>Applications:</strong> if you apply to become an Agent or a delivery partner, to email your details to our team so that they can contact you about it.</li>
         <li><strong>Service operation and security:</strong> to run, maintain and protect the website and prevent misuse or fraud.</li>
         <li><strong>Legal obligations:</strong> to keep records and respond to lawful requests as required by applicable law.</li>
         <li><strong>Marketing:</strong> only if you have chosen to receive offers (see “Marketing preferences”).</li>
@@ -83,7 +84,7 @@ const sections: PolicySection[] = [
         <p>We share personal information only as needed to provide the service:</p>
         <ul>
           <li><strong>Sellers</strong> receive the order details they need to prepare your order.</li>
-          <li><strong>Delivery agents and partners</strong> receive your name, delivery address and mobile number to deliver it.</li>
+          <li><strong>Delivery partners</strong> receive your name, delivery address and mobile number to deliver it.</li>
           <li><strong>Payment providers</strong>, if online payments are introduced, will process them under their own terms and security standards.</li>
           <li><strong>Technology providers</strong> (such as hosting) process information on our behalf to run the website.</li>
           <li><strong>Authorities</strong>, where disclosure is required by law or to protect rights and safety.</li>

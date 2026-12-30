@@ -37,13 +37,13 @@ const fill: Record<SocialPlatform, string> = {
 };
 
 /**
- * The footer's social icons, top to bottom. On hover a badge lifts, glows in its own colour and a sheen crosses it;
+ * The footer's social icons, in a row. On hover a badge lifts, glows in its own colour and a sheen crosses it;
  * with reduced motion only the glow shows. `whatsapp`: the saved support number.
  */
 export function SocialLinks({ whatsapp }: { whatsapp?: string | null }) {
   const number = whatsapp || supportWhatsApp;
   return (
-    <ul aria-label="Mithren Agro on social media" className="flex shrink-0 flex-col items-center gap-2.5">
+    <ul aria-label="Mithren Agro on social media" className="flex items-center justify-center gap-2.5">
       {socialLinks.map(({ platform, label, href }) => (
         <li key={platform}>
           <a
@@ -52,7 +52,7 @@ export function SocialLinks({ whatsapp }: { whatsapp?: string | null }) {
             rel="noopener noreferrer"
             aria-label={`${label} (opens in a new tab)`}
             className={cn(
-              "group/social relative grid size-11 place-items-center overflow-hidden rounded-full shadow-[var(--elevation-card)] transition duration-300 outline-none hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_10px_24px_-6px_color-mix(in_oklab,var(--glow),transparent_30%)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:transform-none",
+              "group/social relative grid size-9 place-items-center overflow-hidden rounded-full shadow-[var(--elevation-card)] transition duration-300 outline-none hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_10px_24px_-6px_color-mix(in_oklab,var(--glow),transparent_30%)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:transform-none",
               fill[platform],
             )}
           >
@@ -60,7 +60,7 @@ export function SocialLinks({ whatsapp }: { whatsapp?: string | null }) {
               aria-hidden="true"
               className="absolute inset-y-0 -left-full w-3/4 -skew-x-12 bg-linear-to-r from-transparent via-white/45 to-transparent transition-[left] duration-700 group-hover/social:left-[130%] motion-reduce:hidden"
             />
-            <svg viewBox="0 0 24 24" className="relative size-5" aria-hidden="true">{marks[platform]}</svg>
+            <svg viewBox="0 0 24 24" className="relative size-4" aria-hidden="true">{marks[platform]}</svg>
           </a>
         </li>
       ))}

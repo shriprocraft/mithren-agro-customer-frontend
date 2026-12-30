@@ -1,7 +1,7 @@
 import { apiBaseUrl, apiEndpoints } from "@/config/api";
 import { ApiError, createApiClient, type ApiClient } from "@/lib/api-client";
 
-// Delivery Agent applications from the Delivery Opportunities page. The backend emails them to the Mithren Agro team;
+// Delivery Partner applications from the Delivery Opportunities page. The backend emails them to the Mithren Agro team;
 // the browser never sees where they go, and nothing is stored here.
 
 export interface DeliveryApplication {
@@ -43,37 +43,37 @@ export function validateDeliveryApplication(form: DeliveryApplication): FieldErr
   return errors;
 }
 
-export type SubmitResult = { ok: true } | { ok: false; message: string; fields?: FieldErrors };
+export type SubmitResult<Fields = FieldErrors> = { ok: true } | { ok: false; message: string; fields?: Fields };
 
 const UNAVAILABLE = "We couldn’t send your application right now. Please try again in a moment.";
 
+/** Posts an application (this form or the Agent form) and turns every failure into a message for the applicant. */
+export async function sendApplication<Fields>(client: ApiClient, path: string, body: object): Promise<SubmitResult<Fields>> {
+  try {
+    await client.request(path, { method: "POST", body });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "validation_error") {
+        return { ok: false, message: "Please check the highlighted details.", fields: (error.details?.fields ?? {}) as Fields };
+      }
+      if (error.code === "rate_limited") return { ok: false, message: error.message };
+    }
+    return { ok: false, message: UNAVAILABLE };
+  }
+}
+
 export function createDeliveryApplicationService(client: ApiClient) {
   return {
-    async submit(form: DeliveryApplication): Promise<SubmitResult> {
-      try {
-        await client.request(apiEndpoints.deliveryApplications, {
-          method: "POST",
-          body: {
-            name: form.name.trim(),
-            phone: form.phone.trim(),
-            address: form.address.trim(),
-            pincode: form.pincode.trim(),
-            email: form.email.trim(),
-            website: form.website ?? "",
-          },
-        });
-        return { ok: true };
-      } catch (error) {
-        if (error instanceof ApiError) {
-          if (error.code === "validation_error") {
-            const fields = (error.details?.fields ?? {}) as FieldErrors;
-            return { ok: false, message: "Please check the highlighted details.", fields };
-          }
-          if (error.code === "rate_limited") return { ok: false, message: error.message };
-        }
-        return { ok: false, message: UNAVAILABLE };
-      }
-    },
+    submit: (form: DeliveryApplication): Promise<SubmitResult> =>
+      sendApplication(client, apiEndpoints.deliveryApplications, {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        pincode: form.pincode.trim(),
+        email: form.email.trim(),
+        website: form.website ?? "",
+      }),
   };
 }
 

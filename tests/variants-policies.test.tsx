@@ -221,12 +221,13 @@ describe("policy rules", () => {
 });
 
 describe("footer", () => {
-  it("has Customer support and Policies only, the logo, and five social badges in a column", () => {
+  it("has Customer support and Policies only, the logo, and five social badges in a row under it", () => {
     render(<SiteFooter />);
     expect(screen.getAllByRole("navigation").map((nav) => within(nav).getByRole("heading").textContent)).toEqual(["Customer support", "Policies"]);
     expect(document.querySelector('footer a[href*="opportunities"], footer a[href="/agent-benefits"], footer a[href*="mithrenagro.com"]')).toBeNull();
     const list = screen.getByRole("list", { name: "Mithren Agro on social media" });
-    expect(list).toHaveClass("flex-col");
+    expect(list).not.toHaveClass("flex-col");
+    expect(list.parentElement!.querySelector("img")).not.toBeNull();
     const social = within(list).getAllByRole("link");
     expect(social.map((a) => a.getAttribute("aria-label")!.split(" ")[0])).toEqual(["WhatsApp", "Instagram", "YouTube", "LinkedIn", "Facebook"]);
     for (const link of social) {

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Compass, FileText, Handshake, HeartHandshake, MessagesSquare, ShieldCheck, Sprout, UserPlus, type LucideIcon } from "lucide-react";
+import { ArrowDown, Compass, FileText, Handshake, HeartHandshake, MessagesSquare, ShieldCheck, Sprout, UserPlus, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/layout/Container";
+import { AgentApplicationForm } from "@/components/opportunities/AgentApplicationForm";
 import { FaqList, type Faq } from "@/components/opportunities/FaqList";
 import { OpportunityHero } from "@/components/opportunities/OpportunityHero";
 import { ProvisionalNotice } from "@/components/opportunities/ProvisionalNotice";
 import { SectionTitle } from "@/components/opportunities/SectionTitle";
 import { Button } from "@/components/ui/button";
-import { agentPortalUrl } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Agent Benefits",
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 };
 
 // For Agents who introduce investors, and nobody else: sellers have /seller-opportunities and delivery partners /delivery-opportunities.
-// No commission, return or legal status is stated, because none has been confirmed. The one button opens the
-// Agent Portal (agentPortalUrl in config/site.ts).
+// No commission, return or legal status is stated, because none has been confirmed. The one button leads to
+// the application form at the end of the page, which the backend emails to the team.
 
 interface Point {
   Icon: LucideIcon;
@@ -47,6 +47,7 @@ const promises = [
 ];
 
 const faqs: Faq[] = [
+  { q: "How do I apply?", a: "Fill in the form on this page. Someone from the Mithren Agro team will contact you." },
   { q: "What does an Agent do?", a: "An Agent introduces people who may want to invest in agriculture to Mithren Agro. The company then explains the opportunity, and each person decides for themselves." },
   { q: "How much will I earn?", a: "That hasn’t been confirmed, so no figure is given here. It will be in the agent terms. Nothing on this page is a promise of income." },
   { q: "Can I tell people what return they will get?", a: "No. Returns aren’t guaranteed, and an Agent should never suggest that they are." },
@@ -63,10 +64,9 @@ export default function AgentBenefitsPage() {
         image={{ src: "/images/investors/crop-production.jpg", alt: "Rows of crops growing in a field" }}
         actions={
           <Button asChild size="lg" className="px-8">
-            <a href={agentPortalUrl} target="_blank" rel="noopener noreferrer">
-              Go to Agent Portal
-              <ArrowUpRight aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
+            <a href="#apply">
+              Apply to become an Agent
+              <ArrowDown aria-hidden="true" />
             </a>
           </Button>
         }
@@ -122,6 +122,12 @@ export default function AgentBenefitsPage() {
         <section aria-labelledby="faq-title" className="max-w-3xl">
           <SectionTitle id="faq-title" eyebrow="FAQ">Questions about being an Agent</SectionTitle>
           <div className="mt-5"><FaqList faqs={faqs} /></div>
+        </section>
+
+        <section id="apply" aria-labelledby="apply-title" className="scroll-mt-6 lg:scroll-mt-36">
+          <SectionTitle id="apply-title" eyebrow="Apply">Become a Mithren Agro Agent</SectionTitle>
+          <p className="mt-3 mb-6 max-w-2xl text-muted-foreground">Interested? Leave your details and the Mithren Agro team will contact you.</p>
+          <AgentApplicationForm />
         </section>
       </Container>
     </main>

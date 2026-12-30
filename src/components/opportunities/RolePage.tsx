@@ -6,7 +6,6 @@ import {
   CircleCheck,
   ClipboardList,
   FileText,
-  Handshake,
   PackageCheck,
   UserCheck,
   type LucideIcon,
@@ -19,58 +18,57 @@ import { SectionTitle } from "@/components/opportunities/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/typography";
 
-// The layout shared by /seller-opportunities and /delivery-opportunities; each page passes its own copy.
+// The layout shared by /seller-opportunities and /delivery-opportunities; each page passes its own copy. The portal and
+// apply buttons are in the hero only, not repeated further down.
 // Benefits and responsibilities are proposals, not company policy: no earnings, salary, employment
 // status, insurance, amount of work or eligibility is promised.
 
 export interface RoleContent {
   /** Breadcrumb and page name, e.g. "Seller Opportunities". */
   page: string;
-  /** The role, e.g. "Seller Agent". */
+  /** The role, e.g. "Delivery Partner". */
   name: string;
-  Icon: LucideIcon;
-  ResponsibilitiesIcon: LucideIcon;
+  /** The role inside a sentence, e.g. "delivery partner". */
+  noun: string;
   title: string;
   intro: string;
-  summary: string;
   image: { src: string; alt: string };
-  benefits: readonly string[];
-  responsibilities: readonly string[];
+  notice: { title: string; text: string };
+  /** The role's proposed benefits and responsibilities. Leave out to show no such section (Seller Opportunities). */
+  details?: {
+    Icon: LucideIcon;
+    ResponsibilitiesIcon: LucideIcon;
+    summary: string;
+    benefits: readonly string[];
+    responsibilities: readonly string[];
+  };
   /** The site for this role: { label: "Seller Portal", href } from src/config/external-links.ts. */
   portal: { label: string; href: string };
   eligibility: string;
   applyStep: string;
-  policies: readonly string[];
+  onboarding: readonly string[];
+  /** Documents still to be published. Leave out to show no Terms and policies section. */
+  policies?: readonly string[];
   faqs: readonly Faq[];
-  ctaText: string;
   other: { href: string; question: string; label: string };
 }
 
-const onboarding = [
-  "An introduction to the marketplace, its sellers and how orders flow.",
-  "Platform policies, quality standards and verification procedures.",
-  "How to use the agent tools for listings, assignments and status updates.",
-  "The confirmed earnings, commission or payment terms for your role.",
-];
-
-const sharedFaqs: Faq[] = [
+const sharedFaqs = (noun: string): Faq[] => [
   { q: "How much will I earn?", a: "Earnings, commissions and payment terms have not been set. They will be confirmed during onboarding, and nothing on this page is a guarantee of income or of a minimum amount of work." },
-  { q: "Am I employed by Mithren Agro as an agent?", a: "This page does not describe an employment relationship. The nature of the agent relationship will be defined in the official terms, which will be published before registration opens." },
-  { q: "Who can become an agent?", a: "Eligibility and verification requirements will be announced. Meeting them will be required before onboarding." },
-  { q: "Can I be both a Seller Agent and a Delivery Agent?", a: "That has not been decided. The official terms will say whether one person can hold both roles." },
+  { q: `Does being a ${noun} make me an employee?`, a: "This page does not describe an employment relationship. How we work together will be defined in the official terms." },
+  { q: `Who can become a ${noun}?`, a: "Eligibility and verification requirements will be announced. Meeting them will be required before onboarding." },
+  { q: "Can I be both a seller and a delivery partner?", a: "That has not been decided. The official terms will say whether one person can hold both roles." },
   { q: "Are insurance or other benefits included?", a: "No such benefit is offered on this page. Any benefit that applies will be stated in the official terms." },
 ];
 
-const onDark = "border-transparent bg-card text-primary hover:bg-soft";
-
-/** `apply`: another way in besides the portal (the Delivery Agent form), given the button classes for its place. */
+/** `apply`: another way in besides the portal (the Delivery Partner form), given its button classes. Both appear once, at the top. */
 export function RolePage({ role, apply }: { role: RoleContent; apply?: (className: string) => ReactNode }) {
-  const { Icon, ResponsibilitiesIcon } = role;
+  const { details } = role;
   const steps: { Icon: LucideIcon; title: string; text: string }[] = [
-    { Icon: ClipboardList, title: "Read about the role", text: `See what a ${role.name} does, and whether it suits you.` },
+    { Icon: ClipboardList, title: "Read about the role", text: `See what being a ${role.noun} involves, and whether it suits you.` },
     { Icon: FileText, title: "Apply", text: role.applyStep },
     { Icon: UserCheck, title: "Verification", text: "Mithren Agro reviews eligibility and completes the verification steps it announces." },
-    { Icon: BookOpen, title: "Onboarding", text: "Approved agents receive onboarding, the platform guidelines and the confirmed terms." },
+    { Icon: BookOpen, title: "Onboarding", text: "Once approved, you receive onboarding, the platform guidelines and the confirmed terms." },
   ];
   return (
     <main id="main-content" className="flex-1">
@@ -86,7 +84,7 @@ export function RolePage({ role, apply }: { role: RoleContent; apply?: (classNam
               apply("px-6")
             ) : (
               <Button asChild variant="outline" className="px-6">
-                <Link href="#role">See benefits and responsibilities</Link>
+                <Link href="#how">See how it works</Link>
               </Button>
             )}
           </>
@@ -96,51 +94,44 @@ export function RolePage({ role, apply }: { role: RoleContent; apply?: (classNam
       </OpportunityHero>
 
       <Container className="space-y-12 py-8 sm:space-y-16 sm:py-12">
-        <ProvisionalNotice title="Proposed benefits — subject to final company policy">
-          The benefits and responsibilities below are proposals, not confirmed terms. Earnings and payment terms will be confirmed during onboarding,
-          eligibility and verification requirements will be announced, and final terms and conditions will be published before registration opens.
-        </ProvisionalNotice>
+        <ProvisionalNotice title={role.notice.title}>{role.notice.text}</ProvisionalNotice>
 
-        <section id="role" aria-labelledby="role-title" className="scroll-mt-6 lg:scroll-mt-36">
-          <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Icon className="size-7" aria-hidden="true" /></span>
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-brand uppercase">Agent role</p>
-              <Heading id="role-title" variant="h2" className="mt-0.5 lg:text-3xl">{role.name}</Heading>
+        {details && (
+          <section aria-labelledby="role-title">
+            <div className="flex items-center gap-4">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><details.Icon className="size-7" aria-hidden="true" /></span>
+              <div>
+                <p className="text-xs font-semibold tracking-wide text-brand uppercase">The role</p>
+                <Heading id="role-title" variant="h2" className="mt-0.5 lg:text-3xl">{role.name}</Heading>
+              </div>
             </div>
-          </div>
-          <p className="mt-3 max-w-2xl text-muted-foreground">{role.summary}</p>
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <div className="surface-card rounded-3xl p-5 sm:p-6">
-              <h3 className="flex flex-wrap items-center gap-2 font-heading text-base font-semibold">
-                <PackageCheck className="size-5 text-brand" aria-hidden="true" />
-                Proposed benefits
-                <span className="rounded-full bg-highlight/40 px-2.5 py-0.5 text-xs font-medium text-foreground">Subject to final policy</span>
-              </h3>
-              <div className="mt-4"><CheckList items={role.benefits} /></div>
+            <p className="mt-3 max-w-2xl text-muted-foreground">{details.summary}</p>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <div className="surface-card rounded-3xl p-5 sm:p-6">
+                <h3 className="flex flex-wrap items-center gap-2 font-heading text-base font-semibold">
+                  <PackageCheck className="size-5 text-brand" aria-hidden="true" />
+                  Proposed benefits
+                  <span className="rounded-full bg-highlight/40 px-2.5 py-0.5 text-xs font-medium text-foreground">Subject to final policy</span>
+                </h3>
+                <div className="mt-4"><CheckList items={details.benefits} /></div>
+              </div>
+              <div className="surface-card rounded-3xl p-5 sm:p-6">
+                <h3 className="flex items-center gap-2 font-heading text-base font-semibold">
+                  <details.ResponsibilitiesIcon className="size-5 text-brand" aria-hidden="true" />
+                  Responsibilities
+                </h3>
+                <div className="mt-4"><CheckList items={details.responsibilities} Icon={ArrowRight} /></div>
+              </div>
             </div>
-            <div className="surface-card rounded-3xl p-5 sm:p-6">
-              <h3 className="flex items-center gap-2 font-heading text-base font-semibold">
-                <ResponsibilitiesIcon className="size-5 text-brand" aria-hidden="true" />
-                Responsibilities
-              </h3>
-              <div className="mt-4"><CheckList items={role.responsibilities} Icon={ArrowRight} /></div>
-            </div>
-          </div>
-          <p className="mt-5 text-sm text-muted-foreground">
-            {role.other.question}{" "}
-            <Link href={role.other.href} className="font-medium text-primary underline underline-offset-4 outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring">
-              {role.other.label}
-            </Link>
-          </p>
-        </section>
+          </section>
+        )}
 
         <section aria-labelledby="eligibility-title" className="surface-card rounded-3xl p-5 sm:p-8">
           <SectionTitle id="eligibility-title" eyebrow="Eligibility">Who can apply</SectionTitle>
           <p className="mt-3 max-w-2xl text-muted-foreground">{role.eligibility}</p>
         </section>
 
-        <section aria-labelledby="how-title">
+        <section id="how" aria-labelledby="how-title" className="scroll-mt-6 lg:scroll-mt-36">
           <SectionTitle id="how-title" eyebrow="How it works">From interest to onboarding</SectionTitle>
           <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ Icon: StepIcon, title, text }, index) => (
@@ -161,46 +152,44 @@ export function RolePage({ role, apply }: { role: RoleContent; apply?: (classNam
             <SectionTitle id="onboarding-title" eyebrow="Onboarding">What onboarding is planned to cover</SectionTitle>
             <p className="mt-3 text-muted-foreground">Onboarding resources are being prepared and may change before launch.</p>
           </div>
-          <CheckList items={onboarding} />
+          <CheckList items={role.onboarding} />
         </section>
 
-        <section aria-labelledby="policies-title">
-          <SectionTitle id="policies-title" eyebrow="Official policies">Terms and policies</SectionTitle>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            These documents will be published here before registration opens. Until then, nothing on this page is a contractual commitment.
-          </p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {role.policies.map((policy) => (
-              <li key={policy} className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-input/60 bg-card px-4 py-3.5 text-sm">
-                <span className="flex items-center gap-3 font-medium"><FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{policy}</span>
-                <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">Not yet published</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {role.policies && (
+          <section aria-labelledby="policies-title">
+            <SectionTitle id="policies-title" eyebrow="Official policies">Terms and policies</SectionTitle>
+            <p className="mt-3 max-w-2xl text-muted-foreground">
+              These documents will be published here before registration opens. Until then, nothing on this page is a contractual commitment.
+            </p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {role.policies.map((policy) => (
+                <li key={policy} className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-input/60 bg-card px-4 py-3.5 text-sm">
+                  <span className="flex items-center gap-3 font-medium"><FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{policy}</span>
+                  <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">Not yet published</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="faq-title" className="max-w-3xl">
-          <SectionTitle id="faq-title" eyebrow="FAQ">Questions about becoming a {role.name}</SectionTitle>
-          <div className="mt-5"><FaqList faqs={[...role.faqs, ...sharedFaqs]} /></div>
-        </section>
-
-        <section aria-labelledby="cta-title" className="surface-primary relative overflow-hidden rounded-3xl p-6 sm:p-10">
-          <Handshake className="absolute -right-6 -bottom-6 size-40 text-primary-foreground/10" aria-hidden="true" />
-          <Heading id="cta-title" variant="h2" className="text-primary-foreground lg:text-3xl">Become a {role.name}</Heading>
-          <p className="mt-2 max-w-xl text-sm text-primary-foreground/85 sm:text-base">{role.ctaText}</p>
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-            <PortalButton {...role.portal} variant="outline" className={onDark} />
-            {apply?.(onDark)}
-          </div>
+          <SectionTitle id="faq-title" eyebrow="FAQ">Questions about becoming a {role.noun}</SectionTitle>
+          <div className="mt-5"><FaqList faqs={[...role.faqs, ...sharedFaqs(role.noun)]} /></div>
+          <p className="mt-5 text-sm text-muted-foreground">
+            {role.other.question}{" "}
+            <Link href={role.other.href} className="font-medium text-primary underline underline-offset-4 outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring">
+              {role.other.label}
+            </Link>
+          </p>
         </section>
       </Container>
     </main>
   );
 }
 
-function PortalButton({ label, href, variant, className }: RoleContent["portal"] & { variant?: "outline"; className?: string }) {
+function PortalButton({ label, href, className }: RoleContent["portal"] & { className?: string }) {
   return (
-    <Button asChild variant={variant} className={className}>
+    <Button asChild className={className}>
       <a href={href} target="_blank" rel="noopener noreferrer">
         Go to {label}
         <ArrowRight aria-hidden="true" />

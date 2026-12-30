@@ -22,20 +22,23 @@ The storefront's address is `https://www.mithrenagro.com`. `customer.mithrenagro
 
 `src/config/external-links.ts` holds two fixed addresses, not environment variables: `INVESTOR_SITE_URL` (`https://investor.mithrenagro.com`, Investor Opportunities' "Explore more" and "Visit the Investor Portal") and `SELLER_SITE_URL` (`https://seller.mithrenagro.com`, "Go to Seller Portal" on `/seller-opportunities`). Both open in a new tab with `rel="noopener noreferrer"`.
 
-The same file has `DELIVERY_SITE_URL` ("Go to Delivery Portal" on `/delivery-opportunities`). The Agent Portal's address is `agentPortalUrl` in `src/config/site.ts` ("Go to Agent Portal" on `/agent-benefits`). The footer has no portal or opportunity links: the homepage's hero links to the four opportunity pages.
+The same file has `DELIVERY_SITE_URL` ("Go to Delivery Portal" on `/delivery-opportunities`).
 
 ### Placeholders to replace before launch
 
 | What | Where | Now |
 |---|---|---|
 | Social profiles (WhatsApp, Instagram, YouTube, LinkedIn, Facebook) | `socialLinks` in `src/config/site.ts` | Each platform's own home page. WhatsApp uses the support number once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
-| Agent Portal address | `agentPortalUrl` in `src/config/site.ts` | `https://agent.mithrenagro.com`, where nothing answers until the portal is built |
 | The 18 completed projects | `src/config/completed-projects.ts` | Sample names, texts and pictures, labelled as samples on the About page until `placeholder` is `false` |
 | The company story | `src/app/about/page.tsx`, or the `about-us` page in the Super Admin Portal | Draft copy without dates or figures |
 
-### Delivery Agent applications
+### Delivery Partner applications
 
-The "Apply as a Delivery Agent" form posts to `POST {NEXT_PUBLIC_API_BASE_URL}/delivery-applications`. The **backend** emails it to the team: set `DELIVERY_APPLICATIONS_EMAIL` there (defaults to `mithrenagro@gmail.com`) alongside its existing `EMAIL_PROVIDER` / SMTP settings. No address or mail setting is ever sent to the browser. Without `NEXT_PUBLIC_API_BASE_URL` the form says applications can't be sent right now.
+The "Apply as a Delivery Partner" form posts to `POST {NEXT_PUBLIC_API_BASE_URL}/delivery-applications`. The **backend** emails it to the team: set `DELIVERY_APPLICATIONS_EMAIL` there (defaults to `mithrenagro@gmail.com`) alongside its existing `EMAIL_PROVIDER` / SMTP settings. No address or mail setting is ever sent to the browser. Without `NEXT_PUBLIC_API_BASE_URL` the form says applications can't be sent right now.
+
+### Agent applications
+
+The form on `/agent-benefits` posts to `POST {NEXT_PUBLIC_API_BASE_URL}/agent-applications` and is emailed the same way, to the backend's `AGENT_APPLICATIONS_EMAIL` or, when that isn't set, to `DELIVERY_APPLICATIONS_EMAIL`. Deploy the backend first: without that endpoint the form says the application couldn't be sent.
 
 ## Running sign-in locally
 
