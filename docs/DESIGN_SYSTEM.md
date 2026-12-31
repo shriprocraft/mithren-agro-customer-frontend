@@ -81,7 +81,7 @@ Use `<Button>` from `src/components/ui/button.tsx`. Do not restyle buttons per p
 
 - `#FFFFFF` is the dominant background. Keep the experience light: no large dark-green blocks.
 - `#F5FDF7` for a selected or highlighted section band; `#F0F9F4` selectively for tinted cards and chips.
-- Product and content cards: white (`surface-card`) with a `#E8F1EA` hairline and one soft green-tinted shadow. Product images sit on white; never put colour overlays on product photography.
+- Product and content cards: white (`surface-card`) with a `#E8F1EA` hairline and one soft green-tinted shadow. Product images sit on white; never put colour overlays on product photography. **One exception, requested by the owner (31 Dec 2026):** the homepage's combo tiles (`ComboCard`), whose photograph fades at its foot into `bg-primary-hover` (`#1B5E20`) carrying white text, `bg-white/15` chips and a white `outline` Add to cart (the primary green would disappear on it); the rest of the photograph stays untouched.
 - Glass (`glass-*` utilities) is reserved for floating surfaces over imagery: header (near-opaque white), search field, hero card, the hero's opportunity buttons (`glass-leaf`), benefits strip, popovers and dialogs. Do not make ordinary cards translucent. Every backdrop blur is a GPU render pass on each scroll frame, so anything repeated per item (icon chips on product cards) uses `glass-chip-solid` (same look, no blur), and soft blurred decoration is baked into images rather than CSS `filter: blur()` (see docs/PERFORMANCE.md).
 - Radii: cards `rounded-2xl`, large panels `rounded-3xl`, controls fully rounded.
 

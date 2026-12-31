@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HomeContent as Home } from "@/components/home/HomeContent";
 import { AppProviders } from "@/context/AppProviders";
@@ -76,15 +76,16 @@ describe("homepage", () => {
     expect(sections[sections.indexOf(about!) + 1]).toBe(videos);
   });
 
-  it("shows each product in one section only, every card linking to its details page", async () => {
+  it("shows each combo box once, its list linking to its details page", async () => {
     render(<AppProviders>{await Home()}</AppProviders>);
-    // A card may link to its product twice (name and "Details"), but no product appears in two cards.
-    const perCard = [...document.querySelectorAll("main article")]
-      .map((card) => [...new Set([...card.querySelectorAll('a[href^="/products/"]')].map((a) => a.getAttribute("href")))])
-      .filter((hrefs) => hrefs.length > 0);
-    expect(perCard.length).toBeGreaterThanOrEqual(3);
-    for (const hrefs of perCard) expect(hrefs).toHaveLength(1);
-    const all = perCard.flat();
+    const all = screen.getAllByRole("button", { name: /^View all \d+ products/ }).map((open) => {
+      fireEvent.click(open);
+      const href = screen.getByRole("link", { name: "Combo details" }).getAttribute("href");
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      return href;
+    });
+    expect(all).toHaveLength(3);
+    for (const href of all) expect(href).toMatch(/^\/products\/.+/);
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -174,7 +175,7 @@ describe("homepage", () => {
     const cards = within(offers).getAllByRole("article");
     expect(cards).toHaveLength(3);
     expect(cards.slice(0, 3).map((card) => card.textContent?.match(/₹[0-9,]+/)?.[0])).toEqual(["₹1,000", "₹5,000", "₹10,000"]);
-    for (const card of cards.slice(0, 3)) expect(within(card).getAllByRole("listitem").length).toBeGreaterThan(5);
+    for (const card of cards.slice(0, 3)) expect(within(card).getByRole("button", { name: /^View all \d+ products/ })).toBeInTheDocument();
     for (const card of cards) expect(within(card).getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
     expect(screen.queryByText("Smaller everyday packs")).toBeNull();
     // The separate "Combo boxes" section is gone.

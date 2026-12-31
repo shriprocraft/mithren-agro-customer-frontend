@@ -24,12 +24,14 @@ interface AddToCartButtonProps {
   quantity?: number;
   /** Stock and the seller's limits for one cart line (lib/cart.ts quantityLimits). */
   limits?: QuantityLimits;
+  /** "outline" (white, green text) on a green surface, where the primary green would disappear. */
+  variant?: "default" | "outline";
   className?: string;
 }
 
 const FEEDBACK_MS = 1600;
 
-export function AddToCartButton({ productId, productName, variantId, defaultVariantId, optionLabel, stockStatus, quantity = 1, limits, className }: AddToCartButtonProps) {
+export function AddToCartButton({ productId, productName, variantId, defaultVariantId, optionLabel, stockStatus, quantity = 1, limits, variant = "default", className }: AddToCartButtonProps) {
   const { addItem } = useCart();
   const toast = useToast();
   const [justAdded, setJustAdded] = useState(false);
@@ -80,8 +82,9 @@ export function AddToCartButton({ productId, productName, variantId, defaultVari
 
   return (
     <Button
+      variant={variant}
       onClick={handleAdd}
-      className={cn("w-full", justAdded && "bg-primary-hover hover:bg-primary-hover", className)}
+      className={cn("w-full", justAdded && variant === "default" && "bg-primary-hover hover:bg-primary-hover", className)}
     >
       {justAdded ? <Check aria-hidden="true" /> : <ShoppingCart aria-hidden="true" />}
       {justAdded ? "Added" : "Add to cart"}

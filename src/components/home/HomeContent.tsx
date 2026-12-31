@@ -41,7 +41,7 @@ export async function HomeContent() {
         </Container>
       </section>
       <CategoryGrid categories={ownCategories} productCounts={productCounts} />
-      <ComboOffersSection boxes={boxes} offer={site?.combo_offer} availability={site?.combo_availability} vendorNames={vendorNames} />
+      <ComboOffersSection boxes={boxes} products={products} offer={site?.combo_offer} availability={site?.combo_availability} vendorNames={vendorNames} />
     </main>
   );
 }

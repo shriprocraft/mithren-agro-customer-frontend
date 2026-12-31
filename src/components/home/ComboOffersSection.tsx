@@ -5,12 +5,15 @@ import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Heading, Text } from "@/components/ui/typography";
 import { shopHref } from "@/lib/browse";
+import { comboItems } from "@/lib/combo-items";
 import type { ComboAvailability, ComboOffer } from "@/services/site-content";
 import type { Product } from "@/types/catalog";
 
 interface ComboOffersSectionProps {
   /** The combo boxes on sale, from the catalogue (the backend decides what a box may hold). */
   boxes: Product[];
+  /** The catalogue, for the pictures of what is in each box. */
+  products: Product[];
   vendorNames: Record<string, string>;
   /** The Super Admin's special offer (Promotions > Combo offers), while it runs. */
   offer?: ComboOffer | null;
@@ -21,8 +24,9 @@ interface ComboOffersSectionProps {
 // The homepage's combo section, open on the page (no panel around it). Only real boxes from the catalogue,
 // with the prices and products the Super Admin gave them; Add to cart puts the box in the cart. Without any it
 // says so; nothing is made up. The special offer and the availability line show only with boxes to go with them.
-export function ComboOffersSection({ boxes, vendorNames, offer, availability }: ComboOffersSectionProps) {
+export function ComboOffersSection({ boxes, products, vendorNames, offer, availability }: ComboOffersSectionProps) {
   const onSale = boxes.length > 0;
+  const byId = new Map(products.map((product) => [product.id, product]));
   return (
     <section id="combo-offers" aria-labelledby="combo-offers-title" className="scroll-mt-4 py-8 sm:py-12 lg:scroll-mt-32">
       <Container>
@@ -33,7 +37,7 @@ export function ComboOffersSection({ boxes, vendorNames, offer, availability }: 
           </Heading>
           {onSale && (
             <Text variant="muted" className="mx-auto mt-2 max-w-xl">
-              One price for everything in the box, with every item and quantity listed.
+              One price for everything in the box. Touch a combo to see all its products.
             </Text>
           )}
         </div>
@@ -47,10 +51,10 @@ export function ComboOffersSection({ boxes, vendorNames, offer, availability }: 
           </p>
         )}
         {onSale ? (
-          <ul className="mt-7 grid gap-4 sm:mt-9 md:grid-cols-3 lg:gap-6">
+          <ul className="mx-auto mt-7 grid max-w-md gap-6 sm:mt-9 lg:max-w-none lg:grid-cols-3">
             {boxes.map((box) => (
               <li key={box.id}>
-                <ComboCard bundle={box} layout="box" vendorName={vendorNames[box.vendor_id] ?? "Independent seller"} />
+                <ComboCard bundle={box} items={comboItems(box, byId)} vendorName={vendorNames[box.vendor_id] ?? "Independent seller"} />
               </li>
             ))}
           </ul>

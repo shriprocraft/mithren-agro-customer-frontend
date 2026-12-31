@@ -217,8 +217,29 @@ describe("combo offers", () => {
     ];
     const cards = within(await section()).getAllByRole("article");
     expect(cards.map((card) => card.textContent!.match(/₹[0-9,]+/)![0])).toEqual(["₹60", "₹1,000"]);
-    expect(cards[1]).toHaveTextContent("List price of these items: ₹1,250");
+    expect(cards[1]).toHaveTextContent("Bought one by one ₹1,250");
+    expect(cards[1]).toHaveTextContent("Save ₹250");
+    expect(cards[0]!.querySelector("s")).toBeNull(); // nothing saved, nothing struck through
     expect(cards[1]!.querySelector("img")).toBeNull(); // no picture yet: words alone
+  });
+
+  it("list every product, with its amount, when a tile is touched, and add the whole box to the cart", async () => {
+    data.products = [product({ id: "p1", name: "Rice, Ponni" })];
+    data.boxes = [box({
+      name: "Family Box",
+      bundle_contents: ["Rice, Ponni, 2 × 1 kg", ...Array.from({ length: 7 }, (_, i) => `Item ${i + 1}, 100 g`)],
+      bundle_items: Array.from({ length: 8 }, (_, i) => ({ product_id: `p${i + 1}`, quantity: i ? 1 : 2 })),
+    })];
+    const tile = within(await section()).getByRole("article", { name: "Family Box" });
+    expect(within(tile).getAllByRole("listitem")).toHaveLength(5); // a few on the tile
+    fireEvent.click(within(tile).getByRole("button", { name: /^View all 8 products/ }));
+    const dialog = screen.getByRole("dialog", { name: "Family Box" });
+    const rows = within(dialog).getAllByRole("listitem");
+    expect(rows).toHaveLength(8);
+    expect(rows[0]).toHaveTextContent("Rice, Ponni2 × 1 kg");
+    expect(within(rows[0]!).getByRole("link", { name: "Rice, Ponni" })).toHaveAttribute("href", "/products/p1");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Add to cart/ }));
+    expect(await screen.findByText("Family Box is now in your cart.")).toBeInTheDocument();
   });
 
   it("say where they are available at the bottom of the section, as saved in the Super Admin Portal", async () => {
