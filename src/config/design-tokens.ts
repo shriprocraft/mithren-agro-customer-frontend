@@ -23,6 +23,7 @@ export const designTokens = {
     secondary: "#F0F9F4", // Card Background: tinted cards, chips, highlighted containers
     secondaryForeground: "#1B5E20", // text on #F0F9F4 (7.33:1)
     band: "#F0F9F4", // announcement bar and copyright bar
+    pastel: "#CDEBD0", // combo tiles only
     border: "#E8F1EA", // Borders and Dividers (decorative, 1.15:1)
     inputBorder: "#7A8C7D", // form-control outlines need 3:1 (WCAG 1.4.11): 3.57:1
     // Text
@@ -52,8 +53,8 @@ export const designTokens = {
     field: { fill: "rgb(255 255 255 / 0.85)", blur: "12px" },
     overlay: { fill: "rgb(255 255 255 / 0.94)", blur: "24px" },
     // A pale tint of Primary Brand Green: the hero's opportunity buttons only, always with Deep Heading Green text.
-    leaf: { fill: "rgb(205 235 208 / 0.66)", blur: "12px" },
-    leafHover: "rgb(222 245 224 / 0.8)",
+    leaf: { fill: "rgb(244 250 242 / 0.74)", blur: "12px" },
+    leafHover: "rgb(255 255 255 / 0.88)",
     edge: "rgb(255 255 255 / 0.78)",
   },
 } as const;

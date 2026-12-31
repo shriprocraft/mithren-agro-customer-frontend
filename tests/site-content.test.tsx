@@ -53,4 +53,19 @@ describe("content published in the Super Admin Portal", () => {
     render(<SiteFooter whatsapp="919876543210" />);
     expect(screen.getByRole("link", { name: /^WhatsApp/ })).toHaveAttribute("href", expect.stringContaining("https://wa.me/919876543210"));
   });
+
+  it("links the footer's icons to Mithren Agro's own accounts, in a new tab", () => {
+    render(<SiteFooter />);
+    for (const [name, href] of [
+      ["WhatsApp", "https://wa.me/917010580848"],
+      ["Instagram", "https://www.instagram.com/mithrenagro/"],
+      ["YouTube", "https://www.youtube.com/@MithrenAgro"],
+      ["LinkedIn", "https://www.linkedin.com/in/mithren-agro-79a0a5450/"],
+      ["Facebook", "https://www.facebook.com/profile.php?id=61596656160650"],
+    ]) {
+      const link = screen.getByRole("link", { name: new RegExp(`^${name}`) });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
 });

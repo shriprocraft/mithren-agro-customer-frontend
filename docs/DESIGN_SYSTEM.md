@@ -35,6 +35,7 @@ To change a colour, change it in **both** `design-tokens.ts` and `:root`, and ke
 | Borders and Dividers | `#E8F1EA` | `border-border` | Card edges, dividers, outline buttons |
 | Card Background | `#F0F9F4` | `bg-secondary`, `bg-muted`, `bg-band` | Tinted cards, chips, highlighted containers, announcement bar |
 | Highlight / Warm Accent | `#FFD88A` | `bg-highlight` | Decorative fills and badges with dark text. **Never** a primary button |
+| Pastel Green | `#CDEBD0` | `bg-pastel` | **Combo tiles only** (owner's request, 31 Dec 2026). Dark text on it |
 | Logo Gold | `#F5A51C` (hover `#E8960C`, pressed `#D6870A`) | `bg-gold`, `bg-gold-hover`, `bg-gold-active` | **Buy now only** (`<Button variant="buy">`), always with Deep Heading Green text: 7.06:1, hover 6.05:1, pressed 5.04:1. Sampled from the warm band of `public/images/mithren-agro-logo.png` (#C07800–#F8A818); approved by the owner on 27 Oct 2026 |
 | Platform colours | WhatsApp `#25D366`, YouTube `#FF0000`, LinkedIn `#0A66C2`, Facebook `#1877F2`, Instagram gradient | `--social-*` in `globals.css` | **The footer's social icons only** (`SocialLinks.tsx`): each platform's mark in white on a circle filled with its colour, no outline. Requested by the owner on 28 Dec 2026 |
 
@@ -69,7 +70,7 @@ Use `<Button>` from `src/components/ui/button.tsx`. Do not restyle buttons per p
 | `ghost`: icon and low-emphasis actions | transparent | `#F5FDF7` | — | inherits; `#2E7D32` on hover |
 | `destructive` | light red | darker light red | — | `#B42318` |
 | `link` | — | underline, `#1B5E20` | — | `#2E7D32` |
-| `glass`: **the hero's four opportunity buttons only** | Light-green glass (`glass-leaf`: `rgb(205 235 208 / 0.66)`, 12px blur), white rim | brighter, `rgb(222 245 224 / 0.8)`, lifts, a sheen crosses it | `rgb(205 235 208 / 0.66)` | `#1F2D21` (at least 6.5:1 over the photograph) |
+| `glass`: **the hero's four opportunity buttons only** | White glass with a hint of green (`glass-leaf`: `rgb(244 250 242 / 0.74)`, 12px blur), white rim | brighter, `rgb(255 255 255 / 0.88)`, lifts, a sheen crosses it | `rgb(244 250 242 / 0.74)` | `#1F2D21` (at least 6.5:1 over the photograph) |
 | `buy`: **Buy now only** | `#F5A51C` | `#E8960C` | `#D6870A` | `#1F2D21`, semibold |
 
 - **Primary buttons are always `#2E7D32` → `#1B5E20` on hover**, everywhere: one green, no gradients, no per-page variants. The single approved exception is **Buy now**, which uses the logo gold (`variant="buy"`) so it stands apart from Add to cart; do not use gold for any other action. A link styled as a primary CTA uses the `surface-primary` utility with `hover:bg-primary-hover` (see `PromoBanners`).
@@ -81,7 +82,7 @@ Use `<Button>` from `src/components/ui/button.tsx`. Do not restyle buttons per p
 
 - `#FFFFFF` is the dominant background. Keep the experience light: no large dark-green blocks.
 - `#F5FDF7` for a selected or highlighted section band; `#F0F9F4` selectively for tinted cards and chips.
-- Product and content cards: white (`surface-card`) with a `#E8F1EA` hairline and one soft green-tinted shadow. Product images sit on white; never put colour overlays on product photography. **One exception, requested by the owner (31 Dec 2026):** the homepage's combo tiles (`ComboCard`), whose photograph fades at its foot into `bg-primary-hover` (`#1B5E20`) carrying white text, `bg-white/15` chips and a white `outline` Add to cart (the primary green would disappear on it); the rest of the photograph stays untouched.
+- Product and content cards: white (`surface-card`) with a `#E8F1EA` hairline and one soft green-tinted shadow. Product images sit on white; never put colour overlays on product photography. **One exception, requested by the owner (31 Dec 2026):** the homepage's combo tiles (`ComboCard`), whose photograph takes about three quarters of the tile and fades at its foot into Pastel Green (`bg-pastel`) carrying dark text and the usual primary Add to cart, over a deeper `shadow-tile`; the rest of the photograph stays untouched.
 - Glass (`glass-*` utilities) is reserved for floating surfaces over imagery: header (near-opaque white), search field, hero card, the hero's opportunity buttons (`glass-leaf`), benefits strip, popovers and dialogs. Do not make ordinary cards translucent. Every backdrop blur is a GPU render pass on each scroll frame, so anything repeated per item (icon chips on product cards) uses `glass-chip-solid` (same look, no blur), and soft blurred decoration is baked into images rather than CSS `filter: blur()` (see docs/PERFORMANCE.md).
 - Radii: cards `rounded-2xl`, large panels `rounded-3xl`, controls fully rounded.
 

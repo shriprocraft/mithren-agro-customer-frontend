@@ -41,12 +41,14 @@ describe("homepage", () => {
     expect(screen.queryByRole("navigation", { name: "Product categories" })).toBeNull();
   });
 
-  it("hero is the static original: one image, Investor Opportunities and Agent Benefits, no slider", async () => {
+  it("hero slides through its photos by itself, with Investor Opportunities and Agent Benefits and no controls", async () => {
     render(<AppProviders>{await Home()}</AppProviders>);
     const hero = document.querySelector<HTMLElement>('section[aria-labelledby="hero-title"]')!;
-    expect(hero.querySelector("#hero-title")).toHaveTextContent("Good FoodGrows a BetterTomorrow");
-    expect(hero.querySelectorAll("img")).toHaveLength(1);
-    expect(hero.querySelector("img")!.getAttribute("src")).toContain("mithren-hero-crate");
+    expect(hero.querySelector("#hero-title")).toHaveTextContent("From Farm Fresh to Future Ready");
+    expect(hero.querySelectorAll("[aria-hidden] img")).toHaveLength(3);
+    // Only the photo on show is announced.
+    expect(within(hero).getAllByRole("img")).toHaveLength(1);
+    expect(hero.querySelector("img")!.getAttribute("src")).toContain("hero-slide-irrigation");
     expect(within(hero).getByRole("link", { name: /Investor Opportunities/ })).toHaveAttribute("href", "/investors");
     expect(within(hero).getByRole("link", { name: /Agent Benefits/ })).toHaveAttribute("href", "/agent-benefits");
     expect(hero.querySelector('[aria-roledescription="carousel"], [aria-roledescription="slide"]')).toBeNull();

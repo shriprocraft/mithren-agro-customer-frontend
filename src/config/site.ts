@@ -1,6 +1,8 @@
 // Brand settings live here so the storefront name can change without code edits elsewhere.
 export const siteConfig = {
   name: "Mithren Agro",
+  /** The storefront's one public address; customer. redirects to it. */
+  url: "https://www.mithrenagro.com",
   legalName: "Mithren Agro Pvt. Ltd.",
   description:
     "Farm-to-home marketplace for fresh produce, organic staples, combo boxes and fertilizers.",
@@ -9,16 +11,15 @@ export const siteConfig = {
 } as const;
 
 /**
- * The footer's social icons. PLACEHOLDERS: each href is only the platform's own address until the official
- * Mithren Agro profile is known. TODO before launch: replace every href with the real profile. (WhatsApp uses the
- * support number instead as soon as one is saved in the Super Admin Portal or config/support.ts.)
+ * Mithren Agro's own accounts (from the owner, 31 Dec 2026): the footer's social icons, and `sameAs` in the homepage's
+ * structured data. A support number saved in the Super Admin Portal (or config/support.ts) replaces the WhatsApp one.
  */
 export const socialLinks = [
-  { platform: "whatsapp", label: "WhatsApp", href: "https://www.whatsapp.com/" },
-  { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
-  { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/" },
-  { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/" },
-  { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/" },
+  { platform: "whatsapp", label: "WhatsApp", href: "https://wa.me/917010580848" },
+  { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/mithrenagro/" },
+  { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/@MithrenAgro" },
+  { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/mithren-agro-79a0a5450/" },
+  { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596656160650" },
 ] as const;
 export type SocialPlatform = (typeof socialLinks)[number]["platform"];
 

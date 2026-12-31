@@ -32,6 +32,7 @@ const colorVars: Record<keyof typeof designTokens.colors, string> = {
   secondary: "secondary",
   secondaryForeground: "secondary-foreground",
   band: "band",
+  pastel: "pastel",
   border: "border",
   inputBorder: "input",
   textPrimary: "foreground",

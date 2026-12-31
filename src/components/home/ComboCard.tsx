@@ -18,11 +18,8 @@ interface ComboCardProps {
   vendorName: string;
 }
 
-/** Products named on the tile itself; the rest are in the list it opens. */
-const CHIPS = 5;
-
-// One combo box as a picture tile: its photograph fades into the brand's deep green (#1B5E20), which carries the price, a few of
-// the products and two actions. "View all" is stretched over the tile, so touching it anywhere lists every product;
+// One combo box as a picture tile: the photograph takes about three quarters of it and melts into pastel green, which
+// carries the price and two actions. "View all" is stretched over the tile, so touching it anywhere lists every product;
 // Add to cart sits above that and puts the whole box in the cart as one line. The struck-through price is what the
 // same products cost bought one by one today (the API works it out), so it is never a made-up "was" price.
 export function ComboCard({ bundle, items, vendorName }: ComboCardProps) {
@@ -35,13 +32,13 @@ export function ComboCard({ bundle, items, vendorName }: ComboCardProps) {
       <article
         aria-labelledby={titleId}
         className={cn(
-          "group/combo relative isolate flex h-full flex-col overflow-hidden rounded-[2rem] text-primary-foreground shadow-(--elevation-overlay)",
-          // White behind the photograph, green behind the words, so neither shows as a line round the other's edge.
-          image ? "bg-linear-to-b from-card from-50% to-primary-hover to-50%" : "bg-primary-hover",
+          "group/combo relative isolate flex h-full flex-col overflow-hidden rounded-[2rem] text-foreground shadow-tile",
+          // White behind the photograph, pastel behind the words, so neither shows as a line round the other's edge.
+          image ? "bg-linear-to-b from-card from-50% to-pastel to-50%" : "bg-pastel",
         )}
       >
         {image && (
-          <div className="relative -z-10 -mb-20 aspect-square">
+          <div className="relative -z-10 -mb-6 aspect-4/5">
             <div className="absolute inset-0 overflow-hidden">
               <CatalogImage
                 image={image}
@@ -50,7 +47,7 @@ export function ComboCard({ bundle, items, vendorName }: ComboCardProps) {
                 className="transition-transform duration-500 group-hover/combo:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/combo:scale-100"
               />
             </div>
-            <div aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-1/2 bg-linear-to-t from-primary-hover from-30% via-primary-hover/70 via-55% to-transparent" />
+            <div aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-1/4 bg-linear-to-t from-pastel from-15% to-transparent" />
           </div>
         )}
 
@@ -62,24 +59,16 @@ export function ComboCard({ bundle, items, vendorName }: ComboCardProps) {
         </div>
 
         <div className={cn("flex flex-1 flex-col px-5 pb-5", !image && "pt-1")}>
-          <ComboPrice bundle={bundle} className="text-primary-foreground" mutedClassName="text-primary-foreground/85" />
-
-          <p className="mt-4 text-sm font-semibold">What’s inside</p>
-          <ul aria-label={`Some of what’s in ${bundle.name}`} className="mt-2 flex flex-wrap gap-2">
-            {highlights(items).map((item) => (
-              <li key={item.key} className="max-w-full truncate rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-medium">
-                {item.name}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-auto grid gap-2.5 pt-5">
-            <DialogTrigger className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 text-sm font-medium transition-colors outline-none after:absolute after:inset-0 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-primary-foreground">
-              {items.length === 1 ? "View the product" : `View all ${items.length} products`}
-              <span className="sr-only"> in {bundle.name}</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
+          <ComboPrice bundle={bundle} className="text-foreground" mutedClassName="text-foreground/75" />
+          <div className="mt-auto grid grid-cols-2 gap-2.5 pt-4">
+            <DialogTrigger
+              aria-label={`${items.length === 1 ? "View product" : `View all ${items.length} products`} in ${bundle.name}`}
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-primary bg-card px-3 text-sm font-medium text-primary transition-colors outline-none after:absolute after:inset-0 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              {items.length === 1 ? "View product" : `View all ${items.length}`}
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </DialogTrigger>
-            <div className="relative z-10"><AddToCartButton {...cart} variant="outline" className="min-h-12 font-semibold" /></div>
+            <div className="relative z-10"><AddToCartButton {...cart} className="min-h-12 px-3" /></div>
           </div>
         </div>
       </article>
@@ -110,11 +99,6 @@ export function ComboCard({ bundle, items, vendorName }: ComboCardProps) {
       </DialogContent>
     </Dialog>
   );
-}
-
-/** A few products from across the box, not just its first ones, which are often all of a kind. */
-function highlights(items: ComboItem[]): ComboItem[] {
-  return items.length <= CHIPS ? items : Array.from({ length: CHIPS }, (_, i) => items[Math.floor((i * items.length) / CHIPS)]!);
 }
 
 function ComboPrice({ bundle, className, mutedClassName }: { bundle: Product; className: string; mutedClassName: string }) {

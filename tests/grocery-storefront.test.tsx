@@ -231,7 +231,6 @@ describe("combo offers", () => {
       bundle_items: Array.from({ length: 8 }, (_, i) => ({ product_id: `p${i + 1}`, quantity: i ? 1 : 2 })),
     })];
     const tile = within(await section()).getByRole("article", { name: "Family Box" });
-    expect(within(tile).getAllByRole("listitem")).toHaveLength(5); // a few on the tile
     fireEvent.click(within(tile).getByRole("button", { name: /^View all 8 products/ }));
     const dialog = screen.getByRole("dialog", { name: "Family Box" });
     const rows = within(dialog).getAllByRole("listitem");

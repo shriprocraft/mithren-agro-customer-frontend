@@ -18,6 +18,7 @@
   --color-band: var(--band);
   --color-highlight: var(--highlight);
   --color-gold: var(--gold);
+  --color-pastel: var(--pastel);
   --color-gold-hover: var(--gold-hover);
   --color-gold-active: var(--gold-active);
   --color-success: var(--success);
@@ -25,6 +26,7 @@
   --color-info: var(--info);
   --shadow-card: var(--elevation-card);
   --shadow-overlay: var(--elevation-overlay);
+  --shadow-tile: var(--elevation-tile);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -83,6 +85,7 @@
   --secondary: #f0f9f4;
   --secondary-foreground: #1b5e20;
   --band: #f0f9f4;
+  --pastel: #cdebd0;
   --highlight: #ffd88a;
   --gold: #f5a51c;
   --gold-hover: #e8960c;
@@ -102,6 +105,7 @@
   --shadow-tint: 31 45 33;
   --elevation-card: 0 1px 2px rgb(31 45 33 / 0.04), 0 4px 16px rgb(31 45 33 / 0.06);
   --elevation-overlay: 0 12px 40px rgb(31 45 33 / 0.14);
+  --elevation-tile: 0 4px 10px rgb(31 45 33 / 0.08), 0 18px 40px -6px rgb(31 45 33 / 0.28);
   --glass-header: rgb(255 255 255 / 0.92);
   --glass-header-blur: 18px;
   --glass-panel: rgb(255 255 255 / 0.62);
@@ -114,9 +118,9 @@
   --glass-field-blur: 12px;
   --glass-overlay: rgb(255 255 255 / 0.94);
   --glass-overlay-blur: 24px;
-  --glass-leaf: rgb(205 235 208 / 0.66);
+  --glass-leaf: rgb(244 250 242 / 0.74);
   --glass-leaf-blur: 12px;
-  --glass-leaf-hover: rgb(222 245 224 / 0.8);
+  --glass-leaf-hover: rgb(255 255 255 / 0.88);
   --glass-edge: rgb(255 255 255 / 0.78);
   /* The platforms' own colours, for the footer's social icons only (components/layout/SocialLinks.tsx). */
   --social-whatsapp: #25d366;
@@ -258,7 +262,15 @@
   backdrop-filter: blur(var(--glass-chip-blur)) saturate(150%);
 }
 
-/* Light-green glass for the hero's opportunity buttons (Button's "glass" variant): a mint tint over the blurred
+/* A soft lift for the hero's title and the line under it, over the white and the photograph. */
+@utility text-shadow-hero {
+  text-shadow: 0 2px 3px rgb(var(--shadow-tint) / 0.12), 0 8px 20px rgb(var(--shadow-tint) / 0.2);
+}
+@utility text-shadow-hero-soft {
+  text-shadow: 0 1px 2px rgb(var(--shadow-tint) / 0.14);
+}
+
+/* White glass with a hint of green for the hero's opportunity buttons (Button's "glass" variant): a near-white tint over the blurred
    photograph, a bright top edge, a fine white rim and two soft shadows. Hover brightens the fill and lifts it. */
 @utility glass-leaf {
   background-color: var(--glass-leaf);
@@ -368,8 +380,8 @@
     --glass-chip: rgb(255 255 255 / 0.94);
     --glass-field: rgb(255 255 255 / 0.94);
     --glass-overlay: rgb(255 255 255 / 0.98);
-    --glass-leaf: rgb(205 235 208 / 0.94);
-    --glass-leaf-hover: rgb(222 245 224 / 0.96);
+    --glass-leaf: rgb(244 250 242 / 0.95);
+    --glass-leaf-hover: rgb(255 255 255 / 0.97);
   }
 }
 

@@ -11,7 +11,7 @@ const opportunities = [
   { Icon: Truck, title: "Delivery Opportunities", text: "Deliver orders in your area", href: "/delivery-opportunities" },
 ];
 
-// Four light-green glass buttons across the bottom of the hero: the photograph shows through, blurred. On hover a
+// Four white glass buttons, a hint of green, across the bottom of the hero: the photograph shows through, blurred. On hover a
 // button lifts, brightens and a sheen crosses it. Phones show the titles only, in a 2 × 2 grid.
 export function OpportunityStrip() {
   return (
@@ -34,8 +34,8 @@ export function OpportunityStrip() {
                     <Icon className="size-[1.125rem] sm:size-5" aria-hidden="true" />
                   </span>
                   <span className="relative min-w-0 flex-1 leading-snug">
-                    <span className="block text-[0.8125rem] font-semibold sm:text-base lg:text-[0.9375rem]">{title}</span>
-                    <span className="mt-0.5 hidden text-sm font-medium sm:block lg:hidden xl:block">{text}</span>
+                    <span className="block text-[0.8125rem] font-semibold sm:text-base lg:text-[0.9375rem] xl:text-sm 2xl:text-[0.9375rem]">{title}</span>
+                    <span className="mt-0.5 hidden text-sm font-medium sm:block lg:hidden xl:block xl:text-xs 2xl:text-sm">{text}</span>
                   </span>
                   <ArrowRight className="relative hidden size-5 shrink-0 text-primary-hover transition-transform group-hover:translate-x-1 motion-reduce:transition-none sm:block" aria-hidden="true" />
                 </Link>

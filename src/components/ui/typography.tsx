@@ -10,7 +10,7 @@ const headingVariants = cva("text-foreground text-balance", {
       // Hero 34–38px on phones, 44px at 1024px and 56px from 1280px, sized for the spacious landing hero; 22px section titles.
       // The hero alone is set in the editorial serif (font-display, Playfair Display); every other heading
       // uses font-heading (Montserrat), like the body.
-      display: "font-display text-[2.125rem] leading-[1.08] min-[375px]:text-[2.375rem] font-semibold tracking-[-0.01em] sm:text-5xl lg:text-[2.875rem] lg:leading-[1.06] xl:text-[3.625rem] xl:leading-[1.04]",
+      display: "font-display text-[2.125rem] leading-[1.08] min-[375px]:text-[2.5625rem] font-semibold tracking-[-0.01em] sm:text-[3.25rem] lg:text-[3.25rem] lg:leading-[1.06] xl:text-[4.25rem] xl:leading-[1.04]",
       h1: "font-heading text-3xl leading-tight font-medium tracking-tight sm:text-4xl",
       h2: "font-heading text-xl leading-tight font-semibold tracking-tight sm:text-[1.375rem]",
       h3: "font-heading text-xl leading-snug font-medium",

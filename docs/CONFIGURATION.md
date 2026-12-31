@@ -28,7 +28,7 @@ The same file has `DELIVERY_SITE_URL` ("Go to Delivery Portal" on `/delivery-opp
 
 | What | Where | Now |
 |---|---|---|
-| Social profiles (WhatsApp, Instagram, YouTube, LinkedIn, Facebook) | `socialLinks` in `src/config/site.ts` | Each platform's own home page. WhatsApp uses the support number once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
+| Social profiles (WhatsApp, Instagram, YouTube, LinkedIn, Facebook) | `socialLinks` in `src/config/site.ts` | Mithren Agro's own accounts; also listed in the homepage's structured data. WhatsApp uses the support number instead once one is saved in the Super Admin Portal (or `src/config/support.ts`) |
 | The 18 completed projects | `src/config/completed-projects.ts` | Sample names, texts and pictures, labelled as samples on the About page until `placeholder` is `false` |
 | The company story | `src/app/about/page.tsx`, or the `about-us` page in the Super Admin Portal | Draft copy without dates or figures |
 

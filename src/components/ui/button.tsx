@@ -28,7 +28,7 @@ const buttonVariants = cva(
         // Buy now only: logo gold (#F5A51C), hover #E8960C, pressed #D6870A, Deep Heading Green text (7.06:1).
         buy:
           "bg-gold font-semibold text-foreground shadow-[0_6px_16px_-8px_rgb(214_135_10/0.6)] hover:bg-gold-hover active:bg-gold-active disabled:bg-border disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none",
-        // Over the hero photograph only (OpportunityStrip): light-green glass with Deep Heading Green text.
+        // Over the hero photograph only (OpportunityStrip): white glass, a hint of green, with Deep Heading Green text.
         glass:
           "glass-leaf border-white/60 text-foreground hover:border-white/85 hover:bg-[var(--glass-leaf-hover)] active:bg-[var(--glass-leaf)]",
         link: "text-primary underline-offset-4 hover:text-primary-hover hover:underline",
